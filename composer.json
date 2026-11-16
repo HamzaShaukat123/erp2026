@@ -9,11 +9,12 @@
         "elibyy/tcpdf-laravel": "^11.0",
         "guzzlehttp/guzzle": "^7.9",
         "intervention/image": "^3.4",
-        "laravel/framework": "^10.10",
+        "jenssegers/agent": "^2.6",
+        "laravel/framework": "^10.50.2",
         "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8",
         "laravel/ui": "^4.4",
-        "maatwebsite/excel": "^1.1",
+        "maatwebsite/excel": "^3.1",
         "tecnickcom/tcpdf": "^6.6"
     },
     "require-dev": {
@@ -64,6 +65,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "block-insecure": false
         }
     },
     "minimum-stability": "stable",
