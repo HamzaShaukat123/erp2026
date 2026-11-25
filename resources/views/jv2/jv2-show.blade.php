@@ -351,7 +351,7 @@
 							<div class="row mt-4">
 								<div class="col-12">
 									<div class="d-flex justify-content-end">
-										<a onclick="window.location='{{ route('all-jv2') }}'" class="btn btn-primary me-2">
+										<a onclick="window.location='{{ route('all-jv2-paginate') }}'" class="btn btn-primary me-2">
 											<i class="fas fa-arrow-left"></i> Back
 										</a>
 										<a href="{{ route('edit-jv2', $jv2->jv_no) }}" class="btn btn-warning me-2">
