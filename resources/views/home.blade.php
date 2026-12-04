@@ -7,33 +7,54 @@
 
 
 	<style>
-		 .au-card .card-body { position: relative; }
-    .au-card .au-watermark {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        width: 56px;
-        opacity: .15;
-    }
-    .au-card .au-count {
-        font-size: 30px;
+	
+
+	 .au-card .au-count {
+        min-width: 28px;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 14px;
+        background: #198754;
+        color: #fff;
         font-weight: 700;
-        color: #212529;
-        margin-bottom: 8px;
+        line-height: 28px;
+        text-align: center;
     }
-    .au-card .au-scroll {
-        max-height: 180px;
+    .au-card .au-list {
+        height: 66px;
         overflow-y: auto;
+        margin: 8px 0;
     }
-    .au-card th {
-        position: sticky;
-        top: 0;
-        background: #fff;
+    .au-card .au-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 22px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    .au-card .au-dot {
+        flex-shrink: 0;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #198754;
+    }
+    .au-card .au-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #212529;
+        font-weight: 600;
+    }
+    .au-card .au-role {
+        max-width: 45%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #8a8f94;
         font-size: 11px;
-        text-transform: uppercase;
-        color: #6c757d;
     }
-    .au-card td { font-size: 12px; }
 
 
 	/* ///////////// */
@@ -416,40 +437,28 @@
 								</section>
 							</div>
 
-							<div class="col-12 col-md-3 mb-2">
+							<div class="col-12 col-md-2 mb-2">
     <section class="card card-featured-left card-featured-success au-card">
         <div class="card-body">
-            <img src="/assets/img/all-user-icon.png" class="au-watermark" alt="">
 
-            <div class="text-muted text-uppercase small fw-bold">Active Users</div>
-            <div class="au-count">{{ $login_users->count() }}</div>
-
-            <div class="au-scroll">
-                <table class="table table-sm table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th class="text-end">Role</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($login_users as $row)
-                            <tr>
-                                <td>{{ $row->user_name }}</td>
-                                <td class="text-end text-muted">{{ $row->user_role }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="2" class="text-center text-muted">No active users</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="amount text-dark m-0"><strong>Active Users</strong></h3>
+                <span class="au-count">{{ $login_users->count() }}</span>
             </div>
 
-            <div class="text-end mt-2">
-                <a class="text-primary small fw-bold" href="{{ route('all-users') }}">View All &rarr;</a>
+            <div class="au-list">
+                @forelse ($login_users as $row)
+                    <div class="au-row" title="{{ $row->user_name }} - {{ $row->user_role }}">
+                        <span class="au-dot"></span>
+                        <span class="au-name">{{ $row->user_name }}</span>
+                        <span class="au-role">{{ $row->user_role }}</span>
+                    </div>
+                @empty
+                    <div class="au-row text-muted">No active users</div>
+                @endforelse
             </div>
+
+            <a class="text-primary text-uppercase" href="{{ route('all-users') }}">View All</a>
         </div>
     </section>
 </div>
