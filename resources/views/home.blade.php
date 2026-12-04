@@ -1,4 +1,66 @@
 @include('layouts.header')
+
+
+	<!-- active user  -->
+
+	<style>
+		.active-users-card .au-list {
+			max-height: 220px;
+			overflow-y: auto;
+		}
+		.active-users-card .au-item {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 6px 2px;
+		}
+		.active-users-card .au-item + .au-item {
+			border-top: 1px solid #f1f1f1;
+		}
+		.active-users-card .au-avatar {
+			position: relative;
+			flex-shrink: 0;
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			background: #e8f5ec;
+			color: #1e7e34;
+			font-weight: 700;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.active-users-card .au-dot {
+			position: absolute;
+			right: 0;
+			bottom: 0;
+			width: 9px;
+			height: 9px;
+			border-radius: 50%;
+			background: #28a745;
+			border: 2px solid #fff;
+		}
+		.active-users-card .au-info {
+			min-width: 0;
+			line-height: 1.3;
+		}
+		.active-users-card .au-name,
+		.active-users-card .au-role {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.active-users-card .au-name {
+			font-weight: 600;
+			color: #212529;
+		}
+		.active-users-card .au-role {
+			font-size: 11px;
+			color: #6c757d;
+		}
+	</style>
+
+
 	<style>
 		h3{
 			margin-top: 7px;
@@ -378,32 +440,38 @@
 							</div>
 
 							<div class="col-12 col-md-2 mb-2">
-								<section class="card card-featured-left card-featured-success">
-									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/all-user-icon.png');background-position: top right;background-size: 44%;">
-										<h3 class="amount text-dark"><strong>Active Users</strong></h3>
+								<section class="card card-featured-left card-featured-success active-users-card">
+									<div class="card-body">
 
-										<table class="table table-responsive-md table-striped mb-0">
-											<thead>
-												<tr>
-													<th>Name</th>
-													<th>Role</th>
-												</tr>
-											</thead>
-											<tbody>
-												@foreach ($login_users as $key => $row)
-												<tr>
-													<td>{{$row->user_name}}</td>
-													<td>{{$row->user_role}}</td>
-												</tr>
-												@endforeach
-											</tbody>
-										</table>
-										<div class="summary-footer text-end mt-1">
-											<a class="text-primary text-uppercase" href="{{ route('all-users')}}">View All</a>
+										<div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+											<h5 class="m-0 text-dark fw-bold">Active Users</h5>
+											<span class="badge bg-success rounded-pill">{{ $login_users->count() }}</span>
 										</div>
+
+										<ul class="list-unstyled mb-0 au-list">
+											@forelse ($login_users as $row)
+												<li class="au-item">
+													<div class="au-avatar">
+														{{ mb_strtoupper(mb_substr($row->user_name, 0, 1)) }}
+														<span class="au-dot"></span>
+													</div>
+													<div class="au-info">
+														<div class="au-name" title="{{ $row->user_name }}">{{ $row->user_name }}</div>
+														<div class="au-role" title="{{ $row->user_role }}">{{ $row->user_role }}</div>
+													</div>
+												</li>
+											@empty
+												<li class="text-center text-muted py-3">No active users</li>
+											@endforelse
+										</ul>
+
+										<div class="text-center border-top pt-2 mt-2">
+											<a class="text-primary text-uppercase small fw-bold" href="{{ route('all-users') }}">View All</a>
+										</div>
+
 									</div>
 								</section>
-							</div>	
+							</div>
 						@endif
 					
 						<!-- summaries ends here -->
