@@ -56,11 +56,10 @@
                                                 @foreach($users as $key => $row)
                                                     <tr>
                                                         <td>{{$row->id}}</td>
-                                                        @if($row->is_login==0)
-                                                            <td>{{$row->name}} <span class="status-circle gray-circle"> </span> </td>
-                                                        @elseif($row->is_login==1)
-                                                            <td>{{$row->name}} <span class="status-circle green-circle"> </span> </td>
-                                                        @endif
+                                                        <td>
+                                                            {{ $row->name }}
+                                                            <span class="status-circle {{ $row->is_online ? 'green-circle' : 'gray-circle' }}"></span>
+                                                        </td>
                                                         <td>{{$row->username}}</td>
                                                         <td>{{$row->role_name}}</td>
                                                         <td>{{$row->cnic_no}}</td>
