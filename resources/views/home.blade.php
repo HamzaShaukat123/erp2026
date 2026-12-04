@@ -3,65 +3,42 @@
 
 	<!-- active user  -->
 
-	<style>
-		.active-users-card .au-list {
-			max-height: 220px;
-			overflow-y: auto;
-		}
-		.active-users-card .au-item {
-			display: flex;
-			align-items: center;
-			gap: 10px;
-			padding: 6px 2px;
-		}
-		.active-users-card .au-item + .au-item {
-			border-top: 1px solid #f1f1f1;
-		}
-		.active-users-card .au-avatar {
-			position: relative;
-			flex-shrink: 0;
-			width: 32px;
-			height: 32px;
-			border-radius: 50%;
-			background: #e8f5ec;
-			color: #1e7e34;
-			font-weight: 700;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-		}
-		.active-users-card .au-dot {
-			position: absolute;
-			right: 0;
-			bottom: 0;
-			width: 9px;
-			height: 9px;
-			border-radius: 50%;
-			background: #28a745;
-			border: 2px solid #fff;
-		}
-		.active-users-card .au-info {
-			min-width: 0;
-			line-height: 1.3;
-		}
-		.active-users-card .au-name,
-		.active-users-card .au-role {
-			white-space: nowrap;
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
-		.active-users-card .au-name {
-			font-weight: 600;
-			color: #212529;
-		}
-		.active-users-card .au-role {
-			font-size: 11px;
-			color: #6c757d;
-		}
-	</style>
+	
 
 
 	<style>
+		 .au-card .card-body { position: relative; }
+    .au-card .au-watermark {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 56px;
+        opacity: .15;
+    }
+    .au-card .au-count {
+        font-size: 30px;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 8px;
+    }
+    .au-card .au-scroll {
+        max-height: 180px;
+        overflow-y: auto;
+    }
+    .au-card th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #6c757d;
+    }
+    .au-card td { font-size: 12px; }
+
+
+	/* ///////////// */
+
+
 		h3{
 			margin-top: 7px;
 			margin-bottom: 10px;
@@ -439,39 +416,44 @@
 								</section>
 							</div>
 
-							<div class="col-12 col-md-2 mb-2">
-								<section class="card card-featured-left card-featured-success active-users-card">
-									<div class="card-body">
+							<div class="col-12 col-md-3 mb-2">
+    <section class="card card-featured-left card-featured-success au-card">
+        <div class="card-body">
+            <img src="/assets/img/all-user-icon.png" class="au-watermark" alt="">
 
-										<div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
-											<h5 class="m-0 text-dark fw-bold">Active Users</h5>
-											<span class="badge bg-success rounded-pill">{{ $login_users->count() }}</span>
-										</div>
+            <div class="text-muted text-uppercase small fw-bold">Active Users</div>
+            <div class="au-count">{{ $login_users->count() }}</div>
 
-										<ul class="list-unstyled mb-0 au-list">
-											@forelse ($login_users as $row)
-												<li class="au-item">
-													<div class="au-avatar">
-														{{ mb_strtoupper(mb_substr($row->user_name, 0, 1)) }}
-														<span class="au-dot"></span>
-													</div>
-													<div class="au-info">
-														<div class="au-name" title="{{ $row->user_name }}">{{ $row->user_name }}</div>
-														<div class="au-role" title="{{ $row->user_role }}">{{ $row->user_role }}</div>
-													</div>
-												</li>
-											@empty
-												<li class="text-center text-muted py-3">No active users</li>
-											@endforelse
-										</ul>
+            <div class="au-scroll">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th class="text-end">Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($login_users as $row)
+                            <tr>
+                                <td>{{ $row->user_name }}</td>
+                                <td class="text-end text-muted">{{ $row->user_role }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">No active users</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
 
-										<div class="text-center border-top pt-2 mt-2">
-											<a class="text-primary text-uppercase small fw-bold" href="{{ route('all-users') }}">View All</a>
-										</div>
+            <div class="text-end mt-2">
+                <a class="text-primary small fw-bold" href="{{ route('all-users') }}">View All &rarr;</a>
+            </div>
+        </div>
+    </section>
+</div>
 
-									</div>
-								</section>
-							</div>
 						@endif
 					
 						<!-- summaries ends here -->
