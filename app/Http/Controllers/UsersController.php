@@ -31,12 +31,21 @@ class UsersController extends Controller
     public function index()
     {
         $users = users::join('user_roles', 'user_roles.user_id', '=', 'users.id')
-        ->leftjoin('roles', 'roles.id', '=', 'user_roles.role_id')
-        ->select('users.*', 'roles.name as role_name')
-        ->get();
+            ->leftJoin('roles', 'roles.id', '=', 'user_roles.role_id')
+            ->select('users.*', 'roles.name as role_name')
+            ->get();
+
+        // Online: last_activity within the last 3 minutes
+        $limit = now()->subMinutes(3);
+
+        foreach ($users as $user) {
+            $user->is_online = $user->last_activity
+                && \Carbon\Carbon::parse($user->last_activity)->gte($limit);
+        }
+
         $roles = roles::get();
 
-        return view('users.users',compact('roles','users'));
+        return view('users.users', compact('roles', 'users'));
     }
 
     public function createValidation(Request $request){
