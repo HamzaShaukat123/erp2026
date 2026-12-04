@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 
 use App\Models\users;
 use App\Models\roles;
@@ -300,9 +301,9 @@ class UsersController extends Controller
             // Regenerate session to ensure security
             $request->session()->regenerate();
     
-            // Update user login status
-            users::where('id', $user->id)->update([
-                'is_login' => 1,
+            // Mark the user as active (last_activity is used for Active Users and idle logout)
+            DB::table('users')->where('id', $user->id)->update([
+                'last_activity' => now(),
             ]);
     
             // Get user roles and permissions
@@ -389,27 +390,65 @@ class UsersController extends Controller
         ]);
     }
 
+    /* ===========================
+       ACTIVE USERS: HEARTBEAT
+    =========================== */
+
+    // Called by custom.js every 60 seconds while the browser tab is open
+    public function heartbeat(Request $request)
+    {
+        $userId = Auth::id();
+
+        if (!$userId) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
+        }
+
+        // DB::table avoids touching updated_at every minute
+        DB::table('users')->where('id', $userId)->update([
+            'last_activity' => now(),
+        ]);
+
+        return response()->noContent();
+    }
+
+    // Users with a heartbeat in the last 3 minutes
+    public function getActiveUsers()
+    {
+        $activeUsers = users::join('user_roles', 'user_roles.user_id', '=', 'users.id')
+            ->leftJoin('roles', 'roles.id', '=', 'user_roles.role_id')
+            ->where('users.last_activity', '>=', now()->subMinutes(3))
+            ->select('users.id', 'users.name', 'roles.name as role_name')
+            ->orderBy('users.name')
+            ->get();
+
+        return response()->json($activeUsers);
+    }
+
     public function logout(Request $request)
     {
-        users::where('id', session('user_id'))->update([
-            'is_login'=>0,
+        DB::table('users')->where('id', session('user_id'))->update([
+            'last_activity' => null,
         ]);
+
         // Log the user out
         Auth::logout();
-                
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         // Redirect to the login page
         return redirect()->route('login');
     }
 
     public function logoutBrowser(Request $request)
     {
-        $userId = session('user_id');
+        DB::table('users')->where('id', session('user_id'))->update([
+            'last_activity' => null,
+        ]);
 
-        if ($userId) {
-            users::where('id', $userId)->update(['is_login' => 0]);
-        }
         Auth::logout();
-        
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 

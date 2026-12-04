@@ -167,8 +167,10 @@ function convertTens(number) {
    CONFIGURATION
 =========================== */
 
-const timeoutWarning  = 28 * 60 * 1000; // 28 minute (change as needed)
-const timeoutRedirect = 30 * 60 * 1000; // 30 minutes (change as needed)
+// TEST VALUES: 1 minute warning, 2 minutes logout
+// For production change to: 28 * 60 * 1000 and 30 * 60 * 1000
+const timeoutWarning  = 28 * 60 * 1000;
+const timeoutRedirect = 30 * 60 * 1000;
 
 /* ===========================
    VARIABLES
@@ -295,6 +297,9 @@ document.addEventListener('visibilitychange', () => {
 =========================== */
 let throttle;
 $(document).on('mousemove keypress click scroll', function () {
+    // once the warning is on screen, only the Continue button can extend the session
+    if ($('#timeoutModal').is(':visible')) return;
+
     clearTimeout(throttle);
     throttle = setTimeout(resetTimer, 300);
 });
@@ -305,52 +310,93 @@ $(document).on('mousemove keypress click scroll', function () {
 resetTimer();
 initializeTimers();
 
-document.getElementById('changePasswordForm').addEventListener('submit', function(event) {
-    // Prevent the default form submission
-    event.preventDefault();
+/* ===========================
+   HEARTBEAT (ACTIVE USERS)
+=========================== */
+const HEARTBEAT_INTERVAL = 60 * 1000; // every 60 seconds
+const csrfToken = () => document.querySelector('meta[name="csrf-token"]').content;
+const onLoginPage = () => window.location.pathname.startsWith('/login');
 
-    const newPassword = document.getElementById('new_password').value;
-    const confirmPassword = document.getElementById('confirm_new_password').value;
-    const currentPassword = document.getElementById('current_password').value;
+function sendHeartbeat() {
+    if (onLoginPage()) return; // never ping when not logged in
 
-    // Basic validation to ensure all fields are filled
-    if (!currentPassword || !newPassword || !confirmPassword) {
-        alert('All fields are required.');
-        return false; // Stop execution
-    }
+    // idle timeout already passed: expireSession() handles it
+    const last = parseInt(localStorage.getItem('lastActivityTime') || Date.now());
+    if (Date.now() - last >= timeoutRedirect) return;
 
-    // CSRF Token setup
-    $.ajaxSetup({
+    fetch('/heartbeat', {
+        method: 'POST',
         headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        }
-    });
-
-    // AJAX request to validate current password
-    $.ajax({
-        type: 'GET',
-        url: '/validate-user-password/',
-        data: { 'password': currentPassword },
-        success: function (response) {
-            if (response == 1) {
-                // Check if newPassword matches confirmPassword
-                if (newPassword !== confirmPassword) {
-                    alert('New Password and Confirm New Password do not match.');
-                    return false; // Stop execution
-                } else {
-                    // Submit the form programmatically if everything is valid
-                    const form = document.getElementById('changePasswordForm');
-                    form.submit();
-                }
-            } else if (response == 0) {
-                alert("Current Password is not correct.");
-            }
+            'X-CSRF-TOKEN': csrfToken(),
+            'X-Requested-With': 'XMLHttpRequest'
         },
-        error: function () {
-            alert("An error occurred while validating the current password.");
+        credentials: 'same-origin',
+        keepalive: true
+    })
+    .then(r => {
+        if ((r.status === 401 || r.status === 419) && !onLoginPage()) {
+            window.location.href = '/login';
         }
-    });
+    })
+    .catch(() => {});
+}
 
-    // Return false to prevent form submission by default
-    return false;
-});
+sendHeartbeat();
+setInterval(sendHeartbeat, HEARTBEAT_INTERVAL);
+
+/* ===========================
+   CHANGE PASSWORD FORM
+=========================== */
+const changePwdForm = document.getElementById('changePasswordForm');
+
+if (changePwdForm) {
+    changePwdForm.addEventListener('submit', function(event) {
+        // Prevent the default form submission
+        event.preventDefault();
+
+        const newPassword = document.getElementById('new_password').value;
+        const confirmPassword = document.getElementById('confirm_new_password').value;
+        const currentPassword = document.getElementById('current_password').value;
+
+        // Basic validation to ensure all fields are filled
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            alert('All fields are required.');
+            return false; // Stop execution
+        }
+
+        // CSRF Token setup
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+
+        // AJAX request to validate current password
+        $.ajax({
+            type: 'GET',
+            url: '/validate-user-password/',
+            data: { 'password': currentPassword },
+            success: function (response) {
+                if (response == 1) {
+                    // Check if newPassword matches confirmPassword
+                    if (newPassword !== confirmPassword) {
+                        alert('New Password and Confirm New Password do not match.');
+                        return false; // Stop execution
+                    } else {
+                        // Submit the form programmatically if everything is valid
+                        const form = document.getElementById('changePasswordForm');
+                        form.submit();
+                    }
+                } else if (response == 0) {
+                    alert("Current Password is not correct.");
+                }
+            },
+            error: function () {
+                alert("An error occurred while validating the current password.");
+            }
+        });
+
+        // Return false to prevent form submission by default
+        return false;
+    });
+}
