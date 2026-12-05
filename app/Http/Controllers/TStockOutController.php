@@ -209,8 +209,8 @@ class TStockOutController extends Controller
             abort(404);
         }
 
-        // pur_inv has a value, so don't allow editing
-        if (filled($tstock_out->pur_inv)) {
+        // Block if pur_inv has a value, unless the user is admin (ID 2)
+        if (filled($tstock_out->pur_inv) && auth()->id() != 2) {
             return redirect('/unauthorized');
         }
 
