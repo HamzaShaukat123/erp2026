@@ -210,7 +210,7 @@ class TStockOutController extends Controller
         }
 
         // Block if pur_inv has a value, unless the user is admin (ID 2)
-        if (filled($tstock_out->pur_inv) && auth()->id() != 2) {
+        if (filled($tstock_out->pur_inv) && auth()->user()?->role_id != 2) {
             return redirect('/unauthorized');
         }
 
