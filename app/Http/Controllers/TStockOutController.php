@@ -188,14 +188,38 @@ class TStockOutController extends Controller
         return view('tstock_out.view',compact('tstock_out','tstock_out_items'));
     }
 
+    // public function edit($id)
+    // {
+    //     $tstock_out = tstock_out::where('Sal_inv_no',$id)->first();
+    //     $tstock_out_items = tstock_out_2::where('sales_inv_cod',$id)->get();
+
+    //     $items = Item_entry2::orderBy('item_name', 'asc')->get();
+    //     $coa = AC::orderBy('ac_name', 'asc')->get();
+    //     return view('tstock_out.edit', compact('tstock_out','tstock_out_items','items','coa'));
+    // }
+
+
+
     public function edit($id)
     {
-        $tstock_out = tstock_out::where('Sal_inv_no',$id)->first();
-        $tstock_out_items = tstock_out_2::where('sales_inv_cod',$id)->get();
+        $tstock_out = tstock_out::where('Sal_inv_no', $id)->first();
+
+        // Record not found
+        if (!$tstock_out) {
+            abort(404);
+        }
+
+        // pur_inv has a value, so don't allow editing
+        if (filled($tstock_out->pur_inv)) {
+            return redirect('/unauthorized');
+        }
+
+        $tstock_out_items = tstock_out_2::where('sales_inv_cod', $id)->get();
 
         $items = Item_entry2::orderBy('item_name', 'asc')->get();
         $coa = AC::orderBy('ac_name', 'asc')->get();
-        return view('tstock_out.edit', compact('tstock_out','tstock_out_items','items','coa'));
+
+        return view('tstock_out.edit', compact('tstock_out', 'tstock_out_items', 'items', 'coa'));
     }
 
     public function update(Request $request)
