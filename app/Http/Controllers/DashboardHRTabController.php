@@ -25,9 +25,9 @@ class DashboardHRTabController extends Controller
         ->orderBy('weight', 'desc')
         ->get();
 
-        $spm = pur_pipe_summary_of_party_by_mill::leftjoin('ac','ac.ac_code','=','pur_pipe_summary_of_party_by_mill.account_name')
-        ->where('dat',$request->month)
-        ->where('company_code',[10, 326])
+        $spm = pur_pipe_summary_of_party_by_mill::leftJoin('ac', 'ac.ac_code', '=', 'pur_pipe_summary_of_party_by_mill.account_name')
+        ->where('dat', $request->month)
+        ->whereIn('company_code', [10, 326])
         ->orderBy('weight', 'desc')
         ->get();
 
