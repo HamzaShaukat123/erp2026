@@ -1,17 +1,12 @@
 @include('layouts.header')
 
 
-	
-
-	
-
-
 	<style>
-	
-	<!-- active user  -->
+		
+		<!-- active user  -->
 		.au-card {
-			--au-row-h: 34px;      /* height of one row */
-			--au-visible: 6;       /* how many users to show before scrolling */
+			--au-row-h: 34px;   /* height of one row */
+			--au-visible: 6;    /* users shown before the scrollbar appears */
 		}
 
 		.au-list {
@@ -20,22 +15,27 @@
 			overflow-x: hidden;
 			margin: 10px 0;
 			padding-right: 4px;
-			scrollbar-width: thin; /* Firefox */
+			scrollbar-width: thin;
 		}
-
 		.au-list::-webkit-scrollbar { width: 6px; }
-		.au-list::-webkit-scrollbar-thumb {
-			background: #c4c4c4;
-			border-radius: 3px;
-		}
+		.au-list::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 3px; }
 
 		.au-row {
 			display: flex;
 			align-items: center;
-			height: var(--au-row-h);   /* fixed so 6 rows fit exactly */
+			height: var(--au-row-h);
 			box-sizing: border-box;
 			white-space: nowrap;
 			overflow: hidden;
+		}
+
+		.au-dot {
+			flex: 0 0 auto;
+			width: 8px;
+			height: 8px;
+			margin-right: 8px;
+			border-radius: 50%;
+			background: #28a745;   /* online green */
 		}
 
 		.au-name {
@@ -43,52 +43,57 @@
 			min-width: 0;
 			overflow: hidden;
 			text-overflow: ellipsis;
+			color: #6c757d;
 		}
 
-		.au-role { flex: 0 0 auto; margin-left: 8px; }
-
-
-	<!-- active user  -->
-
-
-		h3{
-			margin-top: 7px;
-			margin-bottom: 10px;
+		.au-role {
+			flex: 0 0 auto;
+			margin-left: 8px;
+			color: #6c757d;
 		}
 
-		.icon-container {
-			background-size: auto; /* Adjust the size of the icon to fit within the div */
-			background-repeat: no-repeat; /* Ensure the icon doesn't repeat */
-			background-position: right bottom; /* Align the icon to the center-right */
-		}
-		/* Initially hide the masked data */
-		.masked-data {
-			display: none;
-		}
+		.au-count { color: #6c757d; }
+			<!-- active user  -->
 
-		/* When the switch is toggled ON, show the masked data and hide the actual data */
-		.switch-off .actual-data {
-			display: none;
-		}
 
-		.switch-off .masked-data {
-			display: block;
-		}
-		.scrollable-div{
-			height: 300px;
-			overflow-y: auto;
-			padding: 0px !important;
-		}
-		.scrollable-div2{
-			height: 900px;
-			overflow-y: auto;
-			padding: 0px !important;
-		}
-		.sticky-tbl-header{
-			position: sticky;
-			top: 0;
-			background-color: white;
-		}
+			h3{
+				margin-top: 7px;
+				margin-bottom: 10px;
+			}
+
+			.icon-container {
+				background-size: auto; /* Adjust the size of the icon to fit within the div */
+				background-repeat: no-repeat; /* Ensure the icon doesn't repeat */
+				background-position: right bottom; /* Align the icon to the center-right */
+			}
+			/* Initially hide the masked data */
+			.masked-data {
+				display: none;
+			}
+
+			/* When the switch is toggled ON, show the masked data and hide the actual data */
+			.switch-off .actual-data {
+				display: none;
+			}
+
+			.switch-off .masked-data {
+				display: block;
+			}
+			.scrollable-div{
+				height: 300px;
+				overflow-y: auto;
+				padding: 0px !important;
+			}
+			.scrollable-div2{
+				height: 900px;
+				overflow-y: auto;
+				padding: 0px !important;
+			}
+			.sticky-tbl-header{
+				position: sticky;
+				top: 0;
+				background-color: white;
+			}
 	</style>
 	<body>
 		<section class="body">
