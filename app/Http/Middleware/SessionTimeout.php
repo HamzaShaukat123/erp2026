@@ -59,9 +59,11 @@ class SessionTimeout
             }
 
             // Keep last_activity fresh on normal requests (at most once per 30 seconds)
-            if (!$last || Carbon::parse($last)->lt(now()->subSeconds(30))) {
-                DB::table('users')->where('id', $userId)->update(['last_activity' => now()]);
-            }
+// The widget auto-refresh must not count as user activity
+if (!$request->routeIs('active-users')
+    && (!$last || Carbon::parse($last)->lt(now()->subSeconds(30)))) {
+    DB::table('users')->where('id', $userId)->update(['last_activity' => now()]);
+}
         }
 
         return $next($request);
