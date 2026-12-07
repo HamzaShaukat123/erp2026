@@ -5,55 +5,136 @@
 		
 		<!-- active user  -->
 		.au-card {
-			--au-row-h: 34px;   /* height of one row */
+			--au-row-h: 52px;   /* height of one row */
 			--au-visible: 6;    /* users shown before the scrollbar appears */
+			border-radius: 10px;
+			box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
 		}
 
+		/* Header */
+		.au-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 12px;
+		}
+		.au-title { margin: 0; font-size: 1.5rem; color: #1f2937; }
+
+		/* Green circle count */
+		.au-count {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			min-width: 28px;
+			height: 28px;
+			padding: 0 6px;
+			border-radius: 50%;
+			background: #22c55e;
+			color: #fff;
+			font-size: 13px;
+			font-weight: 600;
+			box-shadow: 0 0 0 4px rgba(34, 197, 94, .18);
+		}
+
+		/* Scrollable list (6 rows visible) */
 		.au-list {
 			max-height: calc(var(--au-row-h) * var(--au-visible));
 			overflow-y: auto;
 			overflow-x: hidden;
-			margin: 10px 0;
 			padding-right: 4px;
 			scrollbar-width: thin;
+			scrollbar-color: #cbd5e1 transparent;
 		}
-		.au-list::-webkit-scrollbar { width: 6px; }
-		.au-list::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 3px; }
+		.au-list::-webkit-scrollbar { width: 5px; }
+		.au-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 
+		/* Row */
 		.au-row {
 			display: flex;
 			align-items: center;
 			height: var(--au-row-h);
 			box-sizing: border-box;
+			padding: 0 6px;
+			border-radius: 8px;
+			border-bottom: 1px solid #f1f5f9;
+			transition: background .15s;
+		}
+		.au-row:hover { background: #f8fafc; }
+
+		/* Avatar with online dot */
+		.au-avatar {
+			position: relative;
+			flex: 0 0 auto;
+			width: 34px;
+			height: 34px;
+			margin-right: 10px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #e0f2fe, #dbeafe);
+			color: #2563eb;
+			font-size: 12px;
+			font-weight: 600;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.au-dot {
+			position: absolute;
+			right: -1px;
+			bottom: -1px;
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: #22c55e;
+			border: 2px solid #fff;
+			animation: au-pulse 2s infinite;
+		}
+		@keyframes au-pulse {
+			0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, .6); }
+			70%  { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+			100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+		}
+
+		/* Name + role stacked */
+		.au-info {
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+			line-height: 1.25;
+		}
+		.au-name {
+			font-size: 13px;
+			font-weight: 600;
+			color: #1f2937;
 			white-space: nowrap;
 			overflow: hidden;
+			text-overflow: ellipsis;
 		}
-
-		.au-dot {
-			flex: 0 0 auto;
-			width: 8px;
-			height: 8px;
-			margin-right: 8px;
-			border-radius: 50%;
-			background: #28a745;   /* online green */
-		}
-
-		.au-name {
-			flex: 1 1 auto;
-			min-width: 0;
+		.au-role {
+			font-size: 11px;
+			color: #64748b;
+			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
-			color: #6c757d;
 		}
 
-		.au-role {
-			flex: 0 0 auto;
-			margin-left: 8px;
-			color: #6c757d;
-		}
+		.au-empty { padding: 14px 0; text-align: center; color: #94a3b8; font-size: 13px; }
 
-		.au-count { color: #6c757d; }
-			<!-- active user  -->
+		/* View all */
+		.au-viewall {
+			display: block;
+			margin-top: 10px;
+			padding-top: 10px;
+			border-top: 1px solid #eef2f7;
+			text-align: center;
+			font-size: 12px;
+			font-weight: 600;
+			letter-spacing: .5px;
+			text-transform: uppercase;
+			color: #2563eb;
+			text-decoration: none;
+		}
+		.au-viewall:hover { color: #1d4ed8; }
+		<!-- active user  -->
 
 
 			h3{
@@ -437,24 +518,29 @@
 								<section class="card card-featured-left card-featured-success au-card">
 									<div class="card-body">
 
-										<div class="d-flex justify-content-between align-items-center">
-											<h3 class="amount text-dark m-0"><strong>Active Users</strong></h3>
-											<span class="au-count">{{ $login_users->count() }}</span>
+										<div class="au-header">
+											<h3 class="au-title"><strong>Active Users</strong></h3>
+											<span class="au-count" title="Users online now">{{ $login_users->count() }}</span>
 										</div>
 
 										<div class="au-list">
 											@forelse ($login_users as $row)
 												<div class="au-row" title="{{ $row->user_name }} - {{ $row->user_role }}">
-													<span class="au-dot"></span>
-													<span class="au-name">{{ $row->user_name }}</span>
-													<span class="au-role">{{ $row->user_role }}</span>
+													<div class="au-avatar">
+														{{ collect(explode(' ', trim($row->user_name)))->take(2)->map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}
+														<span class="au-dot"></span>
+													</div>
+													<div class="au-info">
+														<span class="au-name">{{ $row->user_name }}</span>
+														<span class="au-role">{{ $row->user_role }}</span>
+													</div>
 												</div>
 											@empty
-												<div class="au-row text-muted">No active users</div>
+												<div class="au-empty">No active users</div>
 											@endforelse
 										</div>
 
-										<a class="text-primary text-uppercase" href="{{ route('all-users') }}">View All</a>
+										<a class="au-viewall" href="{{ route('all-users') }}">View All <i class="fas fa-arrow-right"></i></a>
 									</div>
 								</section>
 							</div>
