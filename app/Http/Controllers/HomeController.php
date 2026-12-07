@@ -49,11 +49,11 @@ class HomeController extends Controller
     
             // Active users: heartbeat (last_activity) within the last 3 minutes
             $login_users = users::where('users.last_activity', '>=', now()->subMinutes(3))
-        ->join('user_roles', 'user_roles.user_id', '=', 'users.id')
-        ->join('roles', 'roles.id', '=', 'user_roles.role_id')
-        ->select('users.name as user_name', 'roles.name as user_role')
-        ->orderBy('users.name')
-        ->get();
+            ->join('user_roles','user_roles.user_id','=','users.id')
+            ->join('roles','roles.id','=','user_roles.role_id')
+            ->select('users.name as user_name','roles.name as user_role')
+            ->orderBy('users.name')
+            ->get();
     
             $currentDate = Carbon::now();
             $previousMonth = $currentDate->subMonth();

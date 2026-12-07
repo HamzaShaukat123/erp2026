@@ -423,14 +423,21 @@ class UsersController extends Controller
     // Users with a heartbeat in the last 3 minutes
     public function getActiveUsers()
     {
-        $activeUsers = users::join('user_roles', 'user_roles.user_id', '=', 'users.id')
-            ->leftJoin('roles', 'roles.id', '=', 'user_roles.role_id')
-            ->where('users.last_activity', '>=', now()->subMinutes(3))
-            ->select('users.id', 'users.name', 'roles.name as role_name')
+        // same rule as HomeController: only roles 1 and 2
+        if (!in_array(session('user_role'), [1, 2])) {
+            abort(403);
+        }
+
+        $login_users = users::where('users.last_activity', '>=', now()->subMinutes(3))
+            ->join('user_roles', 'user_roles.user_id', '=', 'users.id')
+            ->join('roles', 'roles.id', '=', 'user_roles.role_id')
+            ->select('users.name as user_name', 'roles.name as user_role')
             ->orderBy('users.name')
+            ->distinct()
             ->get();
 
-        return response()->json($activeUsers);
+        return response(view('partials.active-users', compact('login_users')))
+            ->header('Cache-Control', 'no-store');
     }
 
     public function logout(Request $request)
