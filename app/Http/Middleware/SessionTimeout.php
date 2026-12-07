@@ -22,23 +22,19 @@ class SessionTimeout
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Ensure the user is authenticated
-        // if (!Auth::check()) {
-        //     return redirect('/login'); // or wherever you want to redirect unauthenticated users
-        // }
-
         // ---- Existing session based timeout (unchanged) ----
         if (session()->has('lastActivity')) {
-            $timeout = config('session.lifetime') * 60; // Convert minutes to seconds
+            $timeout = config('session.lifetime') * 60; // minutes to seconds
+
             if (time() - session('lastActivity') > $timeout) {
-                session()->flush(); // Clear the session
-                return redirect('/login'); // Redirect to login or any page
+                session()->flush();
+                return redirect('/login');
             }
         }
 
-        session(['lastActivity' => time()]); // Update last activity time
+        session(['lastActivity' => time()]);
 
-        // ---- NEW: database based idle check using users.last_activity ----
+        // ---- Database based idle check using users.last_activity ----
         if (Auth::check()) {
             $userId = Auth::id();
             $last   = DB::table('users')->where('id', $userId)->value('last_activity');
@@ -58,12 +54,14 @@ class SessionTimeout
                 return redirect('/login');
             }
 
-            // Keep last_activity fresh on normal requests (at most once per 30 seconds)
-// The widget auto-refresh must not count as user activity
-if (!$request->routeIs('active-users')
-    && (!$last || Carbon::parse($last)->lt(now()->subSeconds(30)))) {
-    DB::table('users')->where('id', $userId)->update(['last_activity' => now()]);
-}
+            // Keep last_activity fresh (at most once per 30 seconds).
+            // The widget auto-refresh must not count as user activity.
+            if (
+                !$request->routeIs('active-users')
+                && (!$last || Carbon::parse($last)->lt(now()->subSeconds(30)))
+            ) {
+                DB::table('users')->where('id', $userId)->update(['last_activity' => now()]);
+            }
         }
 
         return $next($request);

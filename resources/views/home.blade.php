@@ -515,15 +515,15 @@
 							</div>
 
 							<div class="col-12 col-md-2 mb-2">
-    <section class="card card-featured-left card-featured-success au-card">
-        <div class="card-body">
-            <div id="active-users-box">
-                @include('partials.active-users', ['login_users' => $login_users])
-            </div>
-            <a class="au-viewall" href="{{ route('all-users') }}">View All <i class="fas fa-arrow-right"></i></a>
-        </div>
-    </section>
-</div>
+								<section class="card card-featured-left card-featured-success au-card">
+									<div class="card-body">
+										<div id="active-users-box">
+											@include('partials.active-users', ['login_users' => $login_users])
+										</div>
+										<a class="au-viewall" href="{{ route('all-users') }}">View All <i class="fas fa-arrow-right"></i></a>
+									</div>
+								</section>
+							</div>
 
 						@endif
 					
