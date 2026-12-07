@@ -29,7 +29,7 @@
 			height: 28px;
 			padding: 0 6px;
 			border-radius: 50%;
-			background: #175e31;
+			background: #22c55e;
 			color: #fff;
 			font-size: 13px;
 			font-weight: 600;
