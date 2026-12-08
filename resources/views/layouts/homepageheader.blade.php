@@ -128,11 +128,6 @@
 	<!-- fOR DEKTOP HOME -->
 	<div class="logo-container d-none d-md-flex align-items-center justify-content-end gap-3">
 
-		<!-- POS Button -->
-		<a class="btn btn-success px-3 py-2 fw-semibold shadow-sm d-flex align-items-center"
-		href="/pos">
-			<i class="bx bx-cart me-1"></i> POS System
-		</a>
 
 		<!-- User Dropdown -->
 		<div id="userbox" class="dropdown userbox">

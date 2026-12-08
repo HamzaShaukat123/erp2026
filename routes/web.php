@@ -690,11 +690,7 @@
     Route::post('/fingerprint', [App\Http\Controllers\UsersController::class, 'fingerprint']);
     Route::get('/send-email', [App\Http\Controllers\UsersController::class, 'sendEmail']);
     
-    Route::get('/pos', [App\Http\Controllers\POSController::class, 'index'])->name('pos');
-
-
-
-
+    
 
     Route::get('/salesageing/all-salesageing', [App\Http\Controllers\SalesAgeingController::class, 'index'])->name('all-salesageing');
     Route::post('/salesageing/delete', [App\Http\Controllers\SalesAgeingController::class, 'destroy'])->name('delete-salesageing');
