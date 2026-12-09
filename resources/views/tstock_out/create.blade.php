@@ -64,12 +64,12 @@
 											</div>
 
                                             <div class="col-sm-12 col-md-2">
-												<label class="col-form-label">Item Type</label>
-												<select data-plugin-selecttwo class="form-control select2-js mb-3" name="item_type">
-													<option value="1">Pipes</option>
-													<option value="2">Garder / TR</option>
-												</select>												
-											</div>
+    <label class="col-form-label">Item Type</label>
+    <select data-plugin-selecttwo class="form-control select2-js mb-3" name="item_type">
+        <option value="1" {{ request('item_type', 1) == 1 ? 'selected' : '' }}>Pipes</option>
+        <option value="2" {{ request('item_type') == 2 ? 'selected' : '' }}>Garder / TR</option>
+    </select>
+</div>
 
 
 											<div class="col-sm-12 col-md-7 mb-2">
