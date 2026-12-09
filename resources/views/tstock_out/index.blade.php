@@ -11,20 +11,22 @@
                                 <header class="card-header d-flex justify-content-between align-items-center">
     <h2 class="card-title mb-0">All Pipe/Garder Stock out</h2>
 
-    <div class="d-flex gap-2">
-        <form action="{{ route('create-tstock-out-invoice') }}" method="GET">
-            <input type="hidden" name="item_type" value="1">
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-plus"></i> New Stock Out Pipes
-            </button>
-        </form>
-
-        <form action="{{ route('create-tstock-out-invoice') }}" method="GET">
-            <input type="hidden" name="item_type" value="2">
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-plus"></i> New Stock Out Garders
-            </button>
-        </form>
+    <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-plus"></i> New Stock Out
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <a class="dropdown-item" href="{{ route('create-tstock-out-invoice', ['item_type' => 1]) }}">
+                    Pipes
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="{{ route('create-tstock-out-invoice', ['item_type' => 2]) }}">
+                    Garders / TR
+                </a>
+            </li>
+        </ul>
     </div>
 </header>
                                 <div class="card-body">
