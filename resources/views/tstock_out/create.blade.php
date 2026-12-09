@@ -62,16 +62,17 @@
 												<label class="col-form-label">File Attached</label>
 												<input type="file" class="form-control" name="att[]" multiple accept=".zip, appliation/zip, application/pdf, image/png, image/jpeg">
 											</div>
-@php $itemType = request('item_type') == 2 ? 2 : 1; @endphp
+                                            
+                                            @php $itemType = request('item_type') == 2 ? 2 : 1; @endphp
 
-<div class="col-sm-12 col-md-2">
-    <label class="col-form-label">Item Type</label>
-    <select data-plugin-selecttwo class="form-control select2-js mb-3" disabled>
-        <option value="1" {{ $itemType == 1 ? 'selected' : '' }}>Pipes</option>
-        <option value="2" {{ $itemType == 2 ? 'selected' : '' }}>Garder / TR</option>
-    </select>
-    <input type="hidden" name="item_type" value="{{ $itemType }}">
-</div>
+                                            <div class="col-sm-12 col-md-2">
+                                                <label class="col-form-label">Item Type</label>
+                                                <select data-plugin-selecttwo class="form-control select2-js mb-3" disabled>
+                                                    <option value="1" {{ $itemType == 1 ? 'selected' : '' }}>Pipes</option>
+                                                    <option value="2" {{ $itemType == 2 ? 'selected' : '' }}>Garder / TR</option>
+                                                </select>
+                                                <input type="hidden" name="item_type" value="{{ $itemType }}">
+                                            </div>
 
 
 											<div class="col-sm-12 col-md-7 mb-2">

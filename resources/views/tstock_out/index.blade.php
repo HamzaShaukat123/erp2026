@@ -8,18 +8,24 @@
                     <div class="row">
                         <div class="col">
                             <section class="card">
-                                <header class="card-header" style="display: flex;justify-content: space-between;">
-    <h2 class="card-title">All Pipe/Garder Stock out</h2>
+                                <header class="card-header d-flex justify-content-between align-items-center">
+    <h2 class="card-title mb-0">All Pipe/Garder Stock out</h2>
 
-    <form class="text-end" action="{{ route('create-tstock-out-invoice') }}" method="GET">
-        <input type="hidden" name="item_type" value="1">
-        <button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-plus"></i> New Stock Out Pipes</button>
-    </form>
+    <div class="d-flex gap-2">
+        <form action="{{ route('create-tstock-out-invoice') }}" method="GET">
+            <input type="hidden" name="item_type" value="1">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Stock Out Pipes
+            </button>
+        </form>
 
-    <form class="text-end" action="{{ route('create-tstock-out-invoice') }}" method="GET">
-        <input type="hidden" name="item_type" value="2">
-        <button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-plus"></i> New Stock Out Garders</button>
-    </form>
+        <form action="{{ route('create-tstock-out-invoice') }}" method="GET">
+            <input type="hidden" name="item_type" value="2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Stock Out Garders
+            </button>
+        </form>
+    </div>
 </header>
                                 <div class="card-body">
                                     <div>
