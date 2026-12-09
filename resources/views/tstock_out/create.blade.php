@@ -76,7 +76,7 @@
                                                     <option value="2" {{ $itemType == 2 ? 'selected' : '' }}>Garder / TR</option>
                                                 </select>
                                                 <input type="hidden" name="item_type" value="{{ $itemType }}">
-                                            </div>>
+                                            </div>
 
 
 											<div class="col-sm-12 col-md-7 mb-2">
