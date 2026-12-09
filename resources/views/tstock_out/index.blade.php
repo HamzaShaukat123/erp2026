@@ -10,26 +10,26 @@
                             <section class="card">
 
                                 <header class="card-header d-flex justify-content-between align-items-center">
-    <h2 class="card-title mb-0">All Pipe/Garder Stock out</h2>
+                                    <h2 class="card-title mb-0">All Pipe/Garder Stock out</h2>
 
-    <div class="dropdown">
-        <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fas fa-plus"></i> New Stock Out
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end" style="inset: auto 100% 100% auto; transform: translateX(-8px);">
-            <li>
-                <a class="dropdown-item text-success fw-semibold" href="{{ route('create-tstock-out-invoice', ['item_type' => 1]) }}">
-                    <i class="fas fa-plus me-2"></i> New Stock Out Pipes
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item text-success fw-semibold" href="{{ route('create-tstock-out-invoice', ['item_type' => 2]) }}">
-                    <i class="fas fa-plus me-2"></i> New Stock Out Garders / TR
-                </a>
-            </li>
-        </ul>
-    </div>
-</header>
+                                    <div class="dropdown">
+                                        <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="fas fa-plus"></i> New Stock Out
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end" style="inset: auto 100% 100% auto; transform: translateX(-8px);">
+                                            <li>
+                                                <a class="dropdown-item text-success fw-semibold" href="{{ route('create-tstock-out-invoice', ['item_type' => 1]) }}">
+                                                    <i class="fas fa-plus me-2"></i> Pipes
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item text-success fw-semibold" href="{{ route('create-tstock-out-invoice', ['item_type' => 2]) }}">
+                                                    <i class="fas fa-plus me-2"></i> Garders / TR
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </header>
 
                                 <div class="card-body">
                                     <div>
