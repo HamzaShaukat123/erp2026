@@ -9,12 +9,18 @@
 						<div class="row">
 							<div class="col-12 mb-3">								
 								<section class="card">
-									<header class="card-header">
-										<h2 class="card-title">New Stock Out Pipe/Garder</h2>
+									@php $itemType = request('item_type') == 2 ? 2 : 1; @endphp
+
+                                    <header class="card-header">
+                                        <h2 class="card-title">
+                                            {{ $itemType == 2 ? 'New Stock Out Garders / TR' : 'New Stock Out Pipes' }}
+                                        </h2>
                                         <div class="card-actions">
-                                            <button type="button" class="btn btn-primary" onclick="addNewRow_btn()"> <i class="fas fa-plus"></i> Add New Row </button>
+                                            <button type="button" class="btn btn-primary" onclick="addNewRow_btn()">
+                                                <i class="fas fa-plus"></i> Add New Row
+                                            </button>
                                         </div>
-									</header>
+                                    </header>
                                    
 									<div class="card-body">
 										<div class="row form-group mb-2">
@@ -62,8 +68,6 @@
 												<label class="col-form-label">File Attached</label>
 												<input type="file" class="form-control" name="att[]" multiple accept=".zip, appliation/zip, application/pdf, image/png, image/jpeg">
 											</div>
-                                            
-                                            @php $itemType = request('item_type') == 2 ? 2 : 1; @endphp
 
                                             <div class="col-sm-12 col-md-2">
                                                 <label class="col-form-label">Item Type</label>
@@ -72,7 +76,7 @@
                                                     <option value="2" {{ $itemType == 2 ? 'selected' : '' }}>Garder / TR</option>
                                                 </select>
                                                 <input type="hidden" name="item_type" value="{{ $itemType }}">
-                                            </div>
+                                            </div>>
 
 
 											<div class="col-sm-12 col-md-7 mb-2">
