@@ -128,7 +128,7 @@
                                     </table>
                                 </div>
                                 <footer class="card-footer">
-                                    <<div class="row mb-3" style="float:right; margin-right: 10%;">
+                                    <div class="row mb-3" style="float:right; margin-right: 10%;">
                                         <div class="col-6 col-md-6 pb-sm-3 pb-md-0">
                                             <label class="col-form-label">Total Qty</label>
                                             <input type="number" id="total_qty" placeholder="Total Qty" class="form-control" step="any" disabled>
