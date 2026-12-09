@@ -72,7 +72,18 @@ class TStockOutController extends Controller
 
     public function create(Request $request)
     {
-        $items = Item_entry2::orderBy('item_name', 'asc')->get();
+        // $items = Item_entry2::orderBy('item_name', 'asc')->get();
+
+
+        $itemType = $request->item_type == 2 ? 2 : 1;
+
+        $items = Item_entry2::when($itemType == 2,
+                fn ($q) => $q->whereIn('item_group', [10, 11]),      // Garders / TR
+                fn ($q) => $q->whereNotIn('item_group', [10, 11])    // Pipes (everything else)
+            )
+            ->orderBy('item_name', 'asc')
+            ->get();
+
         $coa = AC::orderBy('ac_name', 'asc')->get();
         return view('tstock_out.create',compact('items','coa'));
     }
