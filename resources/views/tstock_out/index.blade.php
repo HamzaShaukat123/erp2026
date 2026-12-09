@@ -8,19 +8,16 @@
                     <div class="row">
                         <div class="col">
                             <section class="card">
-                                <header class="card-header" style="display: flex;justify-content: space-between;">
-    <h2 class="card-title">All Pipe/Garder Stock out</h2>
+                                @php $itemType = request('item_type') == 2 ? 2 : 1; @endphp
 
-    <form class="text-end" action="{{ route('create-tstock-out-invoice') }}" method="GET">
-        <input type="hidden" name="item_type" value="1">
-        <button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-plus"></i> New Stock Out Pipes</button>
-    </form>
-
-    <form class="text-end" action="{{ route('create-tstock-out-invoice') }}" method="GET">
-        <input type="hidden" name="item_type" value="2">
-        <button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-plus"></i> New Stock Out Garders</button>
-    </form>
-</header>
+<div class="col-sm-12 col-md-2">
+    <label class="col-form-label">Item Type</label>
+    <select data-plugin-selecttwo class="form-control select2-js mb-3" disabled>
+        <option value="1" {{ $itemType == 1 ? 'selected' : '' }}>Pipes</option>
+        <option value="2" {{ $itemType == 2 ? 'selected' : '' }}>Garder / TR</option>
+    </select>
+    <input type="hidden" name="item_type" value="{{ $itemType }}">
+</div>
                                 <div class="card-body">
                                     <div>
                                         <div class="col-md-5" style="display:flex;">
