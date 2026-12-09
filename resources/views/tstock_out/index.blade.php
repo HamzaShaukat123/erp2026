@@ -12,7 +12,10 @@
                                     <h2 class="card-title">All Pipe/Garder Stock out
                                     </h2>
                                     <form class="text-end" action="{{ route('create-tstock-out-invoice') }}" method="GET">
-                                        <button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-plus"></i> New Stock Out</button>
+                                        <button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-plus"></i> New Stock Out Pipes</button>
+                                    </form>
+                                    <form class="text-end" action="{{ route('create-tstock-out-invoice') }}" method="GET">
+                                        <button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-plus"></i> New Stock Out Garders</button>
                                     </form>
                                 </header>
                                 <div class="card-body">
