@@ -130,7 +130,7 @@
 													<th width="7%">%<span style="color: red;"><strong>*</strong></span></th>
 													<th width="7%">Weight</th>
 													<th width="7%">Amount</th>
-													<th width="7%">Sale Date</th>
+													<th width="7%">Price Date</th>
 													<th width=""></th>
 												</tr>
 											</thead>
