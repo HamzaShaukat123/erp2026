@@ -4,6 +4,37 @@
 			<div class="inner-wrapper">
 				<section role="main" class="content-body" style="margin:0px;padding:75px 10px !important">
 					@include('../layouts.pageheader')
+
+					@php
+						// Totals are calculated once, before rendering
+						$subtotal = 0;
+						$total_quantity = 0;
+						$total_weight = 0;
+						$rows = [];
+
+						foreach ($pur2 as $pur2_item) {
+							$qty      = (float) $pur2_item->Sales_qty2;
+							$price    = (float) $pur2_item->sales_price;
+							$percent  = (float) $pur2_item->discount;
+							$length   = (float) $pur2_item->length;
+							$weightPc = (float) $pur2_item->weight_pc;
+
+							$base      = $qty * $price;
+							$rowAmount = ($base + ($base * ($percent / 100))) * $length;
+
+							$subtotal       += $rowAmount;
+							$total_quantity += $qty;
+							$total_weight   += $qty * $weightPc;
+
+							$rows[] = ['item' => $pur2_item, 'amount' => $rowAmount];
+						}
+
+						$labourCharges   = (float) ($pur->LaborCharges ?? 0);
+						$conveyCharges   = (float) ($pur->ConvanceCharges ?? 0);
+						$billDiscount    = (float) ($pur->Bill_discount ?? 0);
+						$netamount       = round($subtotal + $labourCharges + $conveyCharges - $billDiscount);
+					@endphp
+
                     <section class="card">
 						<div class="card-body">
 							<div class="invoice">
@@ -60,7 +91,7 @@
 													<span style="color:#17365D">Name Of Person: &nbsp </span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->Cash_pur_name}}</span>
 												</h4>
-												
+
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
 													<span style="color:#17365D">Person Address: &nbsp </span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->cash_Pur_address}}</span>
@@ -92,25 +123,18 @@
 											<th class="text-center font-weight-semibold" style="color:#17365D">Amount</th>
 										</tr>
 									</thead>
-									@php($subtotal = 0)
-									@php($total_quantity = 0)
-									@php($total_weight = 0)
 									<tbody>
-										@foreach($pur2 as $key => $pur2_item)
+										@foreach($rows as $key => $row)
 										<tr>
 											<td>{{$key+1}}</td>
-											<td class="font-weight-semibold text-dark">{{$pur2_item->item_name}}</td>
-											<td>{{$pur2_item->remarks}}</td>
-											<td class="text-center">{{$pur2_item->Sales_qty2}}</td>
-											<td class="text-center">{{$pur2_item->sales_price}}</td>
-											<td class="text-center">{{$pur2_item->length}}</td>
-											<td class="text-center">{{$pur2_item->discount}}</td>
-											<td class="text-center">{{(($pur2_item->Sales_qty2 * $pur2_item->sales_price)+( ($pur2_item->Sales_qty2 * $pur2_item->sales_price) * ($pur2_item->discount/100))) * $pur2_item->length}}</td>
+											<td class="font-weight-semibold text-dark">{{$row['item']->item_name}}</td>
+											<td>{{$row['item']->remarks}}</td>
+											<td class="text-center">{{$row['item']->Sales_qty2}}</td>
+											<td class="text-center">{{$row['item']->sales_price}}</td>
+											<td class="text-center">{{$row['item']->length}}</td>
+											<td class="text-center">{{$row['item']->discount}}</td>
+											<td class="text-center">{{number_format($row['amount'], 2)}}</td>
 										</tr>
-										<?php $subtotal=$subtotal+((($pur2_item->Sales_qty2 * $pur2_item->sales_price)+( ($pur2_item->Sales_qty2 * $pur2_item->sales_price) * ($pur2_item->discount/100))) * $pur2_item->length) ?>
-										<?php $total_weight=$total_weight+($pur2_item->Sales_qty2*$pur2_item->weight_pc) ?>
-										<?php $total_quantity=$total_quantity+ $pur2_item->Sales_qty2 ?>
-
 										@endforeach
 									</tbody>
 								</table>
@@ -121,22 +145,22 @@
 											<tbody>
 												<tr class="b-top-0">
 													<td colspan="2" style="color:#17365D">Total Quantity</td>
-													<td class="text-left">{{$total_quantity}}</td>
+													<td class="text-left">{{ rtrim(rtrim(number_format($total_quantity, 3, '.', ''), '0'), '.') }}</td>
 												</tr>
 												<tr>
 													<td colspan="2" style="color:#17365D">Total Weight(KGs)</td>
-													<td class="text-left">{{$total_weight}}</td>
+													<td class="text-left">{{ rtrim(rtrim(number_format($total_weight, 3, '.', ''), '0'), '.') }}</td>
 												</tr>
-	
+
 											</tbody>
 										</table>
-										<h3 class="d-none d-md-block" style="color:#17365D; text-decoration: underline;" id="numberInWords"></h3>
+										<h3 class="d-none d-md-block number-in-words" style="color:#17365D; text-decoration: underline;"></h3>
 
 										<h2 class="mb-0 h6 mb-1 text-dark font-weight-semibold d-none d-md-block">
 											<span style="color:#17365D; font-size:20px; font-weight:bold; font-style:italic; text-decoration:underline;">
 												Terms And Conditions:&nbsp
 											</span><br><br>
-											<span style="font-weight:400;color:rgb(224, 8, 8);white-space: pre-wrap;word-wrap: break-word;" class="value">{{ htmlspecialchars($pur->tc) }}</span>
+											<span style="font-weight:400;color:rgb(224, 8, 8);white-space: pre-wrap;word-wrap: break-word;" class="value">{{ $pur->tc }}</span>
 										</h2>
 									</div>
 									<div class="col-12 col-md-4">
@@ -144,20 +168,20 @@
 											<tbody>
 												<tr class="b-top-0">
 													<td colspan="2" style="color:#17365D">Subtotal</td>
-													<td class="text-left">{{$subtotal}}</td>
+													<td class="text-left">{{ number_format($subtotal, 2) }}</td>
 												</tr>
 												<tr>
 													<td colspan="2" style="color:#17365D">Labour Charges</td>
-													<td class="text-left" style="color:#17365D">{{$pur->LaborCharges}} PKR</td>
+													<td class="text-left" style="color:#17365D">{{ number_format($labourCharges, 2) }} PKR</td>
 												</tr>
-													<td colspan="2" style="color:#17365D">Convance Charges</td>
-													<td class="text-left">{{$pur->ConvanceCharges}} PKR</td>
+												<tr>
+													<td colspan="2" style="color:#17365D">Conveyance Charges</td>
+													<td class="text-left">{{ number_format($conveyCharges, 2) }} PKR</td>
 												</tr>
-												</tr>
+												<tr>
 													<td colspan="2" style="color:#17365D">Discount</td>
-													<td class="text-left">{{$pur->Bill_discount}} PKR</td>
+													<td class="text-left">{{ number_format($billDiscount, 2) }} PKR</td>
 												</tr>
-												<?php $netamount=round($subtotal + $pur->LaborCharges + $pur->ConvanceCharges - $pur->Bill_discount) ?>
 												<tr class="h5">
 													<td colspan="2" style="color:#17365D">Net Amount</td>
 													<td class="text-left text-danger" style="font-weight:700">{{number_format($netamount)}} PKR</td>
@@ -166,25 +190,24 @@
 										</table>
 									</div>
 									<div class="col-12">
-										<h3 class="d-block d-md-none" style="color:#17365D; text-decoration: underline;" id="numberInWords"></h3>
+										<h3 class="d-block d-md-none number-in-words" style="color:#17365D; text-decoration: underline;"></h3>
 										<h2 class="mb-0 h6 mb-1 text-dark font-weight-semibold d-block d-md-none">
 											<span style="color:#17365D; font-size:20px; font-weight:bold; font-style:italic; text-decoration:underline;">
 												Terms And Conditions:&nbsp
 											</span><br><br>
-											<span style="font-weight:400;color:rgb(224, 8, 8);white-space: pre-wrap;word-wrap: break-word;" class="value">{{ htmlspecialchars($pur->tc) }}</span>
+											<span style="font-weight:400;color:rgb(224, 8, 8);white-space: pre-wrap;word-wrap: break-word;" class="value">{{ $pur->tc }}</span>
 										</h2>
 										<div class="text-end">
-											<a onclick="window.location='{{ route('all-tquotation') }}'" class="btn btn-primary mt-2 mb-2"> <i class="fas fa-arrow-left"></i> Back</a>
+											<a href="{{ route('all-tquotation') }}" class="btn btn-primary mt-2 mb-2"> <i class="fas fa-arrow-left"></i> Back</a>
 											<a class="btn btn-danger mt-2 mb-2 mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal" onclick="setPrintId({{$pur->Sale_inv_no}})" href="#printModal"><i class="fas fa-print"></i> Print</a>
 										</div>
-									</div>		
+									</div>
 								</div>
 							</div>
 						</div>
 
 						<div id="printModal" class="zoom-anim-dialog modal-block modal-block-danger mfp-hide" style="max-width: 350px;">
-							<form method="get" action="{{ route('print-tqout-invoice') }}" target="_blank" enctype="multipart/form-data">
-								@csrf
+							<form method="get" action="{{ route('print-tqout-invoice') }}" target="_blank">
 								<section class="card">
 									<header class="card-header">
 										<h2 class="card-title">Select Print Format</h2>
@@ -195,8 +218,8 @@
 												<option value="" disabled selected>Select Print Format</option>
 												<option value="1" >Show All</option>
 												<option value="2" >Exclude Item Length</option>
-												<option value="3" >Only Quantity & Price</option>
-												<option value="4" >Only Weight & Quantity</option>
+												<option value="3" >Only Quantity &amp; Price</option>
+												<option value="4" >Only Weight &amp; Quantity</option>
 											</select>
 											<input type="hidden" name="print_sale2" id="printID" >
 										</div>
@@ -205,7 +228,7 @@
 										<div class="row">
 											<div class="col-md-12 text-end">
 												<button type="submit" class="btn btn-danger">Print</button>
-												<button class="btn btn-default modal-dismiss">Cancel</button>
+												<button type="button" class="btn btn-default modal-dismiss">Cancel</button>
 											</div>
 										</div>
 									</footer>
@@ -216,18 +239,23 @@
 				</section>
 			</div>
 		</section>
+
         @include('../layouts.footerlinks')
+
+		<script>
+			var netAmount = @json($netamount);
+
+			// Fill both "amount in words" headings (desktop and mobile copies)
+			(function () {
+				var words = (typeof convertCurrencyToWords === 'function') ? convertCurrencyToWords(netAmount) : '';
+				document.querySelectorAll('.number-in-words').forEach(function (el) {
+					el.textContent = words;
+				});
+			})();
+
+			function setPrintId(id) {
+				$('#printID').val(id);
+			}
+		</script>
 	</body>
-
-	<script>
-		var netAmount = <?php echo json_encode($netamount); ?>;
-		var words = convertCurrencyToWords(netAmount);
-		document.getElementById('numberInWords').innerHTML = words;
-
-
-		function setPrintId(id){
-			$('#printID').val(id);
-		}
-	</script>
-	
 </html>
