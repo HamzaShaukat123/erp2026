@@ -1,8 +1,9 @@
 @include('layouts.header')
 
-	<style>
 
-		/* ===== Active users ===== */
+	<style>
+		
+		<!-- active user  -->
 		.au-card {
 			--au-row-h: 52px;   /* height of one row */
 			--au-visible: 6;    /* users shown before the scrollbar appears */
@@ -133,92 +134,49 @@
 			text-decoration: none;
 		}
 		.au-viewall:hover { color: #1d4ed8; }
-		/* ===== /Active users ===== */
+		<!-- active user  -->
 
 
-		h3{
-			margin-top: 7px;
-			margin-bottom: 10px;
-		}
+			h3{
+				margin-top: 7px;
+				margin-bottom: 10px;
+			}
 
-		.icon-container {
-			background-size: auto; /* Adjust the size of the icon to fit within the div */
-			background-repeat: no-repeat; /* Ensure the icon doesn't repeat */
-			background-position: right bottom; /* Align the icon to the center-right */
-		}
-		/* Initially hide the masked data */
-		.masked-data {
-			display: none;
-		}
+			.icon-container {
+				background-size: auto; /* Adjust the size of the icon to fit within the div */
+				background-repeat: no-repeat; /* Ensure the icon doesn't repeat */
+				background-position: right bottom; /* Align the icon to the center-right */
+			}
+			/* Initially hide the masked data */
+			.masked-data {
+				display: none;
+			}
 
-		/* When the switch is toggled ON, show the masked data and hide the actual data */
-		.switch-off .actual-data {
-			display: none;
-		}
+			/* When the switch is toggled ON, show the masked data and hide the actual data */
+			.switch-off .actual-data {
+				display: none;
+			}
 
-		.switch-off .masked-data {
-			display: block;
-		}
-		.scrollable-div{
-			height: 300px;
-			overflow-y: auto;
-			padding: 0px !important;
-		}
-		.scrollable-div2{
-			height: 900px;
-			overflow-y: auto;
-			padding: 0px !important;
-		}
-		.sticky-tbl-header{
-			position: sticky;
-			top: 0;
-			background-color: white;
-		}
+			.switch-off .masked-data {
+				display: block;
+			}
+			.scrollable-div{
+				height: 300px;
+				overflow-y: auto;
+				padding: 0px !important;
+			}
+			.scrollable-div2{
+				height: 900px;
+				overflow-y: auto;
+				padding: 0px !important;
+			}
+			.sticky-tbl-header{
+				position: sticky;
+				top: 0;
+				background-color: white;
+			}
 	</style>
 	<body>
-		@php
-			// Safe defaults so the page still renders if the controller doesn't pass something
-			$activeUserId = $activeUserId ?? null;
-			$login_users  = $login_users ?? [];
-			$coa          = $coa ?? [];
-			$emply        = $emply ?? [];
-
-			// Read a property from an object/array/null, 0 when missing
-			$v = function ($obj, $key) {
-				return data_get($obj, $key) ?? 0;
-			};
-
-			// One dashboard summary card. $values = [[amount, 'unit'], ...]
-			$stat = function ($color, $icon, $title, array $values, $extra = '') {
-				$h  = '<section class="card card-featured-left card-featured-' . e($color) . ' ' . e($extra) . '">';
-				$h .= '<div class="card-body icon-container data-container" style="background-image: url(\'/assets/img/' . e($icon) . '\');">';
-				$h .= '<h3 class="amount text-dark"><strong>' . e($title) . '</strong></h3>';
-				foreach ($values as $pair) {
-					$h .= '<h2 class="amount m-0 text-' . e($color) . ' actual-data"><strong data-value="' . e((string) $pair[0]) . '">0</strong>'
-						. '<span class="title text-end text-dark h6"> ' . e($pair[1]) . '</span></h2>';
-					$h .= '<h2 class="amount m-0 text-' . e($color) . ' masked-data"><strong>******</strong></h2>';
-				}
-				$h .= '<div class="summary-footer"><a class="text-primary text-uppercase" href="#">View Details</a></div>';
-				$h .= '</div></section>';
-				return $h;
-			};
-
-			// One table card whose <tbody id="..."> is filled by JavaScript
-			$card = function ($id, $title, array $heads, $col = 'col-12 col-md-3', $scroll = 'scrollable-div', $flex = false) {
-				$th = '';
-				foreach ($heads as $head) {
-					$th .= '<th>' . e($head) . '</th>';
-				}
-				return '<div class="' . e($col) . ' mb-3' . ($flex ? ' d-flex' : '') . '">'
-					. '<section class="card' . ($flex ? ' flex-fill' : '') . '">'
-					. '<header class="card-header"><div class="card-actions"><a href="#" class="card-action card-action-toggle" data-card-toggle></a></div>'
-					. '<h2 class="card-title">' . e($title) . '</h2></header>'
-					. '<div class="card-body ' . e($scroll) . '">'
-					. '<table class="table table-responsive-md table-striped mb-0"><thead class="sticky-tbl-header"><tr>' . $th . '</tr></thead>'
-					. '<tbody id="' . e($id) . '" class="table-body-scroll"></tbody></table>'
-					. '</div></section></div>';
-			};
-		@endphp
 		<section class="body">
 			<div class="inner-wrapper">
 				@include('layouts.leftmenu')
@@ -237,68 +195,323 @@
 						@if(session('user_role')==1 || session('user_role')==2)
 							<div class="col-12 col-md-3 mb-2">
 								<section class="card card-featured-left card-featured-primary">
-									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/cheque-icon.png');">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/cheque-icon.png'); ">
 										<h3 class="amount text-dark"><strong>Post Dated Cheques</strong></h3>
-										<h2 class="amount m-0 text-primary actual-data">
-											<strong data-value="{{ $v($pdc ?? null, 'Total_Balance') }}">0</strong>
-											<span class="title text-end text-dark h6"> PKR</span>
-											/
-											<strong data-value="{{ $v($bal_pdc ?? null, 'bal_pdc') }}">0</strong>
-											<span class="title text-end text-dark h6"> PKR</span>
-										</h2>
-										<h2 class="amount m-0 text-primary masked-data"><strong>******</strong></h2>
+
+										@if((isset($pdc) && isset($pdc->Total_Balance)) || (isset($bal_pdc) && isset($bal_pdc->bal_pdc)))
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="{{ isset($pdc->Total_Balance) ? $pdc->Total_Balance : 0 }}">
+													0
+												</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+												/
+												<strong data-value="{{ isset($bal_pdc->bal_pdc) ? $bal_pdc->bal_pdc : 0 }}">
+													0
+												</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+
+											<h2 class="amount m-0 text-primary masked-data">
+												<strong>******</strong>
+											</h2>
+										@else
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+												/
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+
+											<h2 class="amount m-0 text-primary masked-data">
+												<strong>******</strong>
+											</h2>
+										@endif
+
 										<div class="summary-footer">
 											<a class="text-primary text-uppercase" href="#">View Details</a>
 										</div>
 									</div>
 								</section>
 
-								<div class="mt-3">
-									{!! $stat('primary', 'rec-icon.png', 'Total Receivables', [[$v($receivables ?? null, 'total_balance'), 'PKR']]) !!}
-								</div>
-								<div class="mt-3">
-									{!! $stat('primary', 'last-month-sale-icon.png', 'Last Month Sale', [
-										[$v($last_month_sale ?? null, 'total_dr_amt'), 'PKR'],
-										[$v($last_month_sale ?? null, 'total_weight'), 'M-Ton'],
-									]) !!}
-								</div>
+
+								<section class="card card-featured-left card-featured-primary mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/rec-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Total Receivables</strong></h3>
+										@if(isset($receivables) && isset($receivables->total_balance))
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="{{ $receivables->total_balance }}">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-primary masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-primary masked-data"><strong>******</strong></h2>
+										@endif
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+
+								<section class="card card-featured-left card-featured-primary mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/last-month-sale-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Last Month Sale</strong></h3>
+										@if(isset($last_month_sale) && isset($last_month_sale->total_dr_amt) && isset($last_month_sale->total_weight))
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="{{ $last_month_sale->total_dr_amt }}">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span></h2>
+											<h2 class="amount m-0 text-primary masked-data"><strong>******</strong></h2>
+
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="{{ $last_month_sale->total_weight }}">0</strong>
+												<span class="title text-end text-dark h6"> M-Ton</span></h2>
+											<h2 class="amount m-0 text-primary masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span></h2>
+											<h2 class="amount m-0 text-primary masked-data">
+												<strong>******</strong></h2>
+
+											<h2 class="amount m-0 text-primary actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> M-Ton</span></h2>
+											<h2 class="amount m-0 text-primary masked-data">
+												<strong>******</strong>
+											</h2>
+										@endif
+
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+
 							</div>
 
 							<div class="col-12 col-md-3 mb-2">
-								{!! $stat('danger', 'bank-icon.png', 'Bank', [[$v($banks ?? null, 'Total_Balance'), 'PKR']]) !!}
-								<div class="mt-3">
-									{!! $stat('danger', 'pay-icon.png', 'Total Payables', [[$v($payables ?? null, 'total_balance'), 'PKR']]) !!}
-								</div>
-								<div class="mt-3">
-									{!! $stat('danger', 'last-month-pur-icon.png', 'Last Month Purchase', [
-										[$v($last_month_purchase ?? null, 'total_cr_amt'), 'PKR'],
-										[$v($last_month_purchase ?? null, 'total_weight'), 'M-Ton'],
-									]) !!}
-								</div>
+								<section class="card card-featured-left card-featured-danger">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/bank-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Bank</strong></h3>
+										@if(isset($banks) && isset($banks->Total_Balance))
+											<h2 class="amount m-0 text-danger actual-data">
+												<strong data-value="{{ $banks->Total_Balance }}">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-danger masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-danger actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-danger masked-data"><strong>******</strong></h2>
+										@endif
+
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+
+								<section class="card card-featured-left card-featured-danger mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/pay-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Total Payables</strong></h3>
+										@if(isset($payables) && isset($payables->total_balance))
+											<h2 class="amount m-0 text-danger actual-data">
+												<strong data-value="{{ $payables->total_balance }}">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-danger masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-danger actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-danger masked-data"><strong>******</strong></h2>
+										@endif
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+
+								<section class="card card-featured-left card-featured-danger mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/last-month-pur-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Last Month Purchase</strong></h3>
+										@if(isset($last_month_purchase) && isset($last_month_purchase->total_cr_amt) && isset($last_month_purchase->total_weight))
+										<h2 class="amount m-0 text-danger actual-data">
+											<strong data-value="{{ $last_month_purchase->total_cr_amt }}">0</strong>
+											<span class="title text-end text-dark h6"> PKR</span></h2>
+										<h2 class="amount m-0 text-danger masked-data"><strong>******</strong></h2>
+
+										<h2 class="amount m-0 text-danger actual-data">
+											<strong data-value="{{ $last_month_purchase->total_weight }}">0</strong>
+											<span class="title text-end text-dark h6"> M-Ton</span></h2>
+										<h2 class="amount m-0 text-danger masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-danger actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span></h2>
+											<h2 class="amount m-0 text-danger masked-data">
+												<strong>******</strong></h2>
+
+											<h2 class="amount m-0 text-danger actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> M-Ton</span></h2>
+											<h2 class="amount m-0 text-danger masked-data">
+												<strong>******</strong>
+											</h2>
+										@endif
+
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
 							</div>
 
 							<div class="col-12 col-md-2 mb-2">
-								{!! $stat('success', 'cash-icon.png', 'Cash', [[$v($cash ?? null, 'Total_Balance'), 'PKR']]) !!}
-								<div class="mt-3 mb-2">
-									{!! $stat('success', 'long-term-loan-icon.png', 'Long Term Loan', [[$v($long_term_loan ?? null, 'total_balance'), 'PKR']]) !!}
-								</div>
-								<div class="mt-3">
-									{{-- TODO: this card reads $long_term_loan (copied from the card above). Replace with the real "last month cash in" variable. --}}
-									{!! $stat('success', 'cash-in-icon.png', 'Last Month Cash In', [[$v($long_term_loan ?? null, 'total_balance'), 'PKR']]) !!}
-								</div>
+								<section class="card card-featured-left card-featured-success">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/cash-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Cash</strong></h3>
+										@if(isset($cash) && isset($cash->Total_Balance))
+										<h2 class="amount m-0 text-success actual-data">
+											<strong data-value="{{ $cash->Total_Balance }}">0</strong>
+											<span class="title text-end text-dark h6"> PKR</span>
+										</h2>
+										<h2 class="amount m-0 text-success masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-success actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-success masked-data"><strong>******</strong></h2>
+										@endif
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+								
+								<section class="card card-featured-left card-featured-success mb-2 mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/long-term-loan-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Long Term Loan</strong></h3>
+
+										@if(isset($long_term_loan) && isset($long_term_loan->total_balance))
+										<h2 class="amount m-0 text-success actual-data">
+											<strong data-value="{{ $long_term_loan->total_balance }}">0</strong>
+											<span class="title text-end text-dark h6"> PKR</span>
+										</h2>
+										<h2 class="amount m-0 text-success masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-success actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-success masked-data"><strong>******</strong></h2>
+										@endif
+
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+
+								<section class="card card-featured-left card-featured-success mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/cash-in-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Last Month Cash In</strong></h3>
+										@if(isset($long_term_loan) && isset($long_term_loan->total_balance))
+										<h2 class="amount m-0 text-success actual-data">
+											<strong data-value="{{ $long_term_loan->total_balance }}">0</strong>
+											<span class="title text-end text-dark h6"> PKR</span>
+										</h2>
+										<h2 class="amount m-0 text-success masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-success actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-success masked-data"><strong>******</strong></h2>
+										@endif
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
 							</div>
 
 							<div class="col-12 col-md-2 mb-2">
-								<div class="mb-2">
-									{!! $stat('tertiary', 'fc-icon.png', 'Foreign Currency', [[$v($foreign ?? null, 'Total_Balance'), 'PKR']]) !!}
-								</div>
-								<div class="mt-3">
-									{!! $stat('tertiary', 'short-term-loan-icon.png', 'Short Term Loan', [[$v($short_term_loan ?? null, 'total_balance'), 'PKR']]) !!}
-								</div>
-								<div class="mt-3">
-									{{-- TODO: this card reads $short_term_loan (copied from the card above). Replace with the real "last month cash out" variable. --}}
-									{!! $stat('tertiary', 'cash-out-icon.png', 'Last Month Cash Out', [[$v($short_term_loan ?? null, 'total_balance'), 'PKR']]) !!}
-								</div>
+								<section class="card card-featured-left card-featured-tertiary mb-2">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/fc-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Foreign Currency</strong></h3>
+
+										@if(isset($foreign) && isset($foreign->Total_Balance))
+										<h2 class="amount m-0 text-tertiary actual-data">
+											<strong data-value="{{ $foreign->Total_Balance }}">0</strong>
+											<span class="title text-end text-dark h6"> PKR</span>
+										</h2>
+										<h2 class="amount m-0 text-tertiary masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-tertiary actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-tertiary masked-data"><strong>******</strong></h2>
+										@endif
+
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+
+								<section class="card card-featured-left card-featured-tertiary mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/short-term-loan-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Short Term Loan</strong></h3>
+										@if(isset($short_term_loan) && isset($short_term_loan->total_balance))
+										<h2 class="amount m-0 text-tertiary actual-data">
+											<strong data-value="{{ $short_term_loan->total_balance }}">0</strong>
+											<span class="title text-end text-dark h6"> PKR</span>
+										</h2>
+										<h2 class="amount m-0 text-tertiary masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-tertiary actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-tertiary masked-data"><strong>******</strong></h2>
+										@endif
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
+
+								<section class="card card-featured-left card-featured-tertiary mt-3">
+									<div class="card-body icon-container data-container" style="background-image: url('/assets/img/cash-out-icon.png'); ">
+										<h3 class="amount text-dark"><strong>Last Month Cash Out</strong></h3>
+										@if(isset($short_term_loan) && isset($short_term_loan->total_balance))
+										<h2 class="amount m-0 text-tertiary actual-data">
+											<strong data-value="{{ $short_term_loan->total_balance }}">0</strong>
+											<span class="title text-end text-dark h6"> PKR</span>
+										</h2>
+										<h2 class="amount m-0 text-tertiary masked-data"><strong>******</strong></h2>
+										@else
+											<h2 class="amount m-0 text-tertiary actual-data">
+												<strong data-value="0">0</strong>
+												<span class="title text-end text-dark h6"> PKR</span>
+											</h2>
+											<h2 class="amount m-0 text-tertiary masked-data"><strong>******</strong></h2>
+										@endif
+										<div class="summary-footer">
+											<a class="text-primary text-uppercase" href="#">View Details</a>
+										</div>
+									</div>
+								</section>
 							</div>
 
 							<div class="col-12 col-md-2 mb-2">
@@ -313,7 +526,7 @@
 							</div>
 
 						@endif
-
+					
 						<!-- summaries ends here -->
 						<div class="tabs mt-3">
 							<ul class="nav nav-tabs">
@@ -321,7 +534,7 @@
 									<a class="nav-link nav-link-dashboard-tab" data-bs-target="#PENDING_INVOICES" href="#PENDING_INVOICES" data-bs-toggle="tab">Pending Invoices </a>
 								</li>
 								<li class="nav-item">
-									<a class="nav-link nav-link-dashboard-tab" data-bs-target="#BILL_NOT_RECVD" href="#BILL_NOT_RECVD" data-bs-toggle="tab">Bill Not Received</a>
+									<a class="nav-link nav-link-dashboard-tab" data-bs-target="#BILL_NOT_RECVD" href="#BILL_NOT_RECVD" data-bs-toggle="tab">Bill Not Recieved</a>
 								</li>
 								@if(session('user_role')==1 || session('user_role')==2)
 								<li class="nav-item">
@@ -331,7 +544,7 @@
 									<a class="nav-link nav-link-dashboard-tab" data-bs-target="#IIL" href="#IIL" data-bs-toggle="tab">IIL</a>
 								</li>
 								<li class="nav-item">
-									<a class="nav-link nav-link-dashboard-tab" data-bs-target="#GARDER" href="#GARDER" data-bs-toggle="tab">Girder</a>
+									<a class="nav-link nav-link-dashboard-tab" data-bs-target="#GARDER" href="#GARDER" data-bs-toggle="tab">Garder</a>
 								</li>
 								<li class="nav-item">
 									<a class="nav-link nav-link-dashboard-tab" data-bs-target="#ITEM_OF_MONTH" href="#ITEM_OF_MONTH" data-bs-toggle="tab">Item Of The Month</a>
@@ -357,35 +570,222 @@
 								</li>
 							</ul>
 							<div class="tab-content">
-
-								<!-- ============ PENDING INVOICES ============ -->
 								<div id="PENDING_INVOICES" class="tab-pane">
 									<div class="row form-group pb-3">
-										{!! $card('Sale1NotTable', 'Sale 1 Not Final', ['Invoice#', 'Date', 'Bill#', 'Account Name', 'Name Of Person', 'Remarks'], 'col-12 col-md-6', 'scrollable-div', true) !!}
-										{!! $card('Pur1NotTable', 'Purchase 1 Not Final', ['Invoice#', 'Date', 'Account Name', 'Name Of Person', 'Remarks'], 'col-12 col-md-6', 'scrollable-div', true) !!}
-										{!! $card('PendingSaleAgainstPur2Table', 'Pending Sale Against Pur 2', ['Invoice#', 'Date', 'Company Name', 'Customer Name', 'Name Of Person'], 'col-12 col-md-6', 'scrollable-div', true) !!}
-										{!! $card('PendingSaleAgainstGodwonTable', 'Pending Sale Against Godown', ['Stock Out#', 'Date', 'Gate Pass#', 'Account Name', 'Name Of Person', 'Item Type'], 'col-12 col-md-6', 'scrollable-div', true) !!}
-										{!! $card('Sale2NotTable', 'Sale 2 Not Final', ['Invoice#', 'Date', 'Pur Inv#', 'Account Name', 'Name Of Person', 'Remarks'], 'col-12 col-md-6', 'scrollable-div', true) !!}
+										<!-- First Pair: Sale 1 Not Final and Purchase 1 Not Final -->
+										<div class="col-12 col-md-6 mb-3 d-flex">
+											<section class="card flex-fill">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+													<h2 class="card-title">Sale 1 Not Final</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th>Invoice#</th>
+																<th class="text-center">Date</th>
+																<th>Bill#</th>
+																<th>Account Name</th>
+																<th>Name Of Person</th>
+																<th>Remarks</th>
+															</tr>
+														</thead>
+														<tbody id="Sale1NotTable" class="table-body-scroll">
+															<!-- Table rows will be populated dynamically -->
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-6 mb-3 d-flex">
+											<section class="card flex-fill">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+													<h2 class="card-title">Purchase 1 Not Final</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th>Invoice#</th>
+																<th class="text-center">Date</th>
+																<th>Account Name</th>
+																<th>Name Of Person</th>
+																<th>Remarks</th>
+															</tr>
+														</thead>
+														<tbody id="Pur1NotTable" class="table-body-scroll">
+															<!-- Table rows will be populated dynamically -->
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<!-- Second Pair:-->
+										<div class="col-12 col-md-6 mb-3 d-flex">
+											<section class="card flex-fill">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+													<h2 class="card-title">Pending Sale Against Pur 2</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th>Invoice#</th>
+																<th class="text-center">Date</th>
+																<th>Company Name</th>
+																<th>Customer Name</th>
+																<th>Name Of Person</th>
+															</tr>
+														</thead>
+														<tbody id="PendingSaleAgainstPur2Table" class="table-body-scroll">
+															<!-- Table rows will be populated dynamically -->
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-6 mb-3 d-flex">
+											<section class="card flex-fill">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+													<h2 class="card-title">Pending Sale Against Godwon</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th>Stock Out#</th>
+																<th class="text-center">Date</th>
+																<th>Gate Pass#</th>
+																<th>Account Name</th>
+																<th>Name Of Person</th>
+																<th>Item Type</th>
+															</tr>
+														</thead>
+														<tbody id="PendingSaleAgainstGodwonTable" class="table-body-scroll">
+															<!-- Table rows will be populated dynamically -->
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+									</div>
+									<!-- Third Pair:  -->
+									<div class="row">
+										<div class="col-12 col-md-6 mb-3 d-flex">
+											<section class="card flex-fill">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+													<h2 class="card-title">Sale 2 Not Final</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th>Invoice#</th>
+																<th class="text-center">Date</th>
+																<th>Pur Inv#</th>
+																<th>Account Name</th>
+																<th>Name Of Person</th>
+																<th>Remarks</th>
+															</tr>
+														</thead>
+														<tbody id="Sale2NotTable" class="table-body-scroll">
+															<!-- Table rows will be populated dynamically -->
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
 									</div>
 								</div>
 
-								<!-- ============ BILL NOT RECEIVED ============ -->
 								<div id="BILL_NOT_RECVD" class="tab-pane">
 									<div class="row form-group pb-3">
-										{!! $card('BillNotRECVDTable', 'Bill Not Received', ['Invoice#', 'Date', 'Bill#', 'Name Of Person', 'Bill Amount', 'Received Amount', 'Balance Amount'], 'col-12 col-md-6', 'scrollable-div', true) !!}
-										{!! $card('PurNotPaidTable', 'Purchase Not Paid', ['Invoice#', 'Date', 'Bill#', 'Name Of Person', 'Bill Amount', 'Received Amount', 'Balance Amount'], 'col-12 col-md-6', 'scrollable-div', true) !!}
+										
+										<div class="col-12 col-md-6 mb-3 d-flex">
+											<section class="card flex-fill">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+													<h2 class="card-title">Bill Not Received</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th>Invoice#</th>
+																<th class="text-center">Date</th>
+																<th>Bill#</th>
+																<th>Name Of Person</th>
+																<th>Bill Amount</th>
+																<th>Received Amount</th>
+																<th>Balance Amount</th>
+															</tr>
+														</thead>
+														<tbody id="BillNotRECVDTable" class="table-body-scroll">
+															<!-- Table rows will be populated dynamically -->
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3 d-flex">
+											<section class="card flex-fill">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+													<h2 class="card-title">Purchase Not Paid</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th>Invoice#</th>
+																<th class="text-center">Date</th>
+																<th>Bill#</th>
+																<th>Name Of Person</th>
+																<th>Bill Amount</th>
+																<th>Received Amount</th>
+																<th>Balance Amount</th>
+															</tr>
+														</thead>
+														<tbody id="PurNotPaidTable" class="table-body-scroll">
+															<!-- Table rows will be populated dynamically -->
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
 									</div>
 								</div>
-
-								<!-- ============ HR ============ -->
+								
 								<div id="HR" class="tab-pane">
 									<div class="row form-group pb-3">
+										<!-- Category Sale -->
 										<div class="col-12 col-md-5 mb-3">
 											<section class="card">
 												<header class="card-header">
 													<div class="card-actions">
 														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
 													</div>
+
 													<h2 class="card-title">Mill Wise HR Pipe Purchase</h2>
 												</header>
 												<div class="card-body">
@@ -400,7 +800,8 @@
 													<div class="card-actions">
 														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
 													</div>
-													<h2 class="card-title">Monthly Tonnage</h2>
+
+													<h2 class="card-title">Monthly Tonage</h2>
 												</header>
 												<div class="card-body">
 													<canvas id="MonthlyTonage"></canvas>
@@ -414,15 +815,17 @@
 													<div class="card-actions">
 														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
 													</div>
-													<h2 class="card-title">Monthly Tonnage Of Customer From Purchase 2</h2>
+
+													<h2 class="card-title">Monthly Tonage Of Customer From Purchase 2</h2>
 												</header>
 												<div class="card-body">
 													<div class="row mb-2">
 														<div class="col-lg-10">
 															<div class="form-group">
-																<select data-plugin-selecttwo class="form-control select2-js" id="hr_monthly_tonage_of_coa" name="account_name" onchange="getMonthlyTonageOfCustomer()">
+															
+																<select data-plugin-selecttwo class="form-control select2-js" id="hr_monthly_tonage_of_coa" name="account_name" required onchange="getMonthlyTonageOfCustomer()">
 																	<option value="" disabled selected>Select Account</option>
-																	@foreach($coa as $key => $row)
+																	@foreach($coa as $key => $row)	
 																		<option value="{{$row->ac_code}}">{{$row->ac_name}}</option>
 																	@endforeach
 																</select>
@@ -436,11 +839,13 @@
 														<table class="table table-responsive-md table-striped mb-0">
 															<thead class="sticky-tbl-header">
 																<tr>
-																	<th>Company Name</th>
-																	<th>Tonnage</th>
+																	<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																	<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
 																</tr>
 															</thead>
-															<tbody id="HRMonthlyTonageOfCust"></tbody>
+															<tbody id="HRMonthlyTonageOfCust">
+																
+															</tbody>
 														</table>
 													</div>
 												</div>
@@ -454,16 +859,166 @@
 											<a class="btn btn-primary" style="padding: 0.5rem 0.6rem;" onclick="getTabData()"><i class="fa fa-filter"></i></a>
 										</div>
 
-										{!! $card('SteelexSaleTable', 'Steelex Purchase Summary', ['Customer Name', 'Tonnage']) !!}
-										{!! $card('SPMSaleTable', 'S.P.M Purchase Summary', ['Customer Name', 'Tonnage']) !!}
-										{!! $card('MehboobSaleTable', 'Mehboob Purchase Summary', ['Customer Name', 'Tonnage']) !!}
-										{!! $card('GodownSaleTable', 'Godown Sale Summary', ['Customer Name', 'Tonnage']) !!}
-										{!! $card('Top3Cus', 'Top 10 Customers Of Purchase 2', ['Customer Name', 'Tonnage']) !!}
-										{!! $card('Pur2Summary', 'Purchase 2 Summary', ['Company Name', 'Tonnage']) !!}
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+														
+													</div>
+
+													<h2 class="card-title">Steelex Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Customer Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="SteelexSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">S.P.M Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Customer Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="SPMSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Mehboob Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Customer Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="MehboobSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">GoDown Sale Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Customer Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="GodownSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Top 10 Customers Of Purchase 2</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Customer Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="Top3Cus">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Purchase 2 Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="Pur2Summary">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										
 									</div>
 								</div>
-
-								<!-- ============ IIL ============ -->
 								<div id="IIL" class="tab-pane">
 									<div class="row form-group pb-3">
 
@@ -473,6 +1028,7 @@
 													<div class="card-actions">
 														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
 													</div>
+
 													<h2 class="card-title">Item Wise IIL Pipe Purchase</h2>
 												</header>
 												<div class="card-body">
@@ -487,7 +1043,8 @@
 													<div class="card-actions">
 														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
 													</div>
-													<h2 class="card-title">Monthly Tonnage</h2>
+
+													<h2 class="card-title">Monthly Tonage</h2>
 												</header>
 												<div class="card-body">
 													<canvas id="IILMonthlyTonage"></canvas>
@@ -502,18 +1059,221 @@
 											<a class="btn btn-primary" style="padding: 0.5rem 0.6rem;" onclick="getTabData()"><i class="fa fa-filter"></i></a>
 										</div>
 
-										{!! $card('CRCPurchaseTable', 'CRC Purchase Summary', ['Company Name', 'Tonnage']) !!}
-										{!! $card('HRSPurchaseTable', 'HRS Purchase Summary', ['Company Name', 'Tonnage']) !!}
-										{!! $card('ECOPurchaseTable', 'SS Eco 201 Purchase Summary', ['Company Name', 'Tonnage']) !!}
-										{!! $card('COSMOPurchaseTable', 'SS Cosmo 304 Purchase Summary', ['Company Name', 'Tonnage']) !!}
-										{!! $card('CRCSaleTable', 'CRC Sale Summary', ['Company Name', 'Tonnage']) !!}
-										{!! $card('HRSSaleTable', 'HRS Sale Summary', ['Company Name', 'Tonnage']) !!}
-										{!! $card('ECOSaleTable', 'SS Eco 201 Sale Summary', ['Company Name', 'Tonnage']) !!}
-										{!! $card('COSMOSaleTable', 'SS Cosmo 304 Sale Summary', ['Company Name', 'Tonnage']) !!}
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">CRC Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="CRCPurchaseTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">HRS Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="HRSPurchaseTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">SS Eco 201 Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ECOPurchaseTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">SS Cosmo 304 Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="COSMOPurchaseTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<!-- ///////////////////////////////////////////////////// -->
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">CRC Sale Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="CRCSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">HRS Sale Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="HRSSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">SS Eco 201 Sale Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ECOSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">SS Cosmo 304 Sale Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="COSMOSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										
+										
 									</div>
 								</div>
 
-								<!-- ============ GIRDER ============ -->
 								<div id="GARDER" class="tab-pane">
 									<div class="row form-group pb-3">
 
@@ -524,12 +1284,64 @@
 											<a class="btn btn-primary" style="padding: 0.5rem 0.6rem;" onclick="getTabData()"><i class="fa fa-filter"></i></a>
 										</div>
 
-										{!! $card('GarderPurTable', 'Girder / TR Purchase Summary', ['Company Name', 'Tonnage'], 'col-12 col-md-4') !!}
-										{!! $card('GarderSaleTable', 'Girder / TR Sale Summary', ['Customer Name', 'Tonnage'], 'col-12 col-md-4') !!}
+										<div class="col-12 col-md-4 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Garder / TR Purchase Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Company Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="GarderPurTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-4 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Garder / TR Sale Summary</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Customer Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="GarderSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										
+										
+										
 									</div>
 								</div>
 
-								<!-- ============ ITEM OF THE MONTH ============ -->
 								<div id="ITEM_OF_MONTH" class="tab-pane">
 									<div class="row form-group pb-3">
 
@@ -540,81 +1352,772 @@
 											<a class="btn btn-primary" style="padding: 0.5rem 0.6rem;" onclick="getTabData()"><i class="fa fa-filter"></i></a>
 										</div>
 
-										{!! $card('HRItemByWeightTable', 'HR Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
-										{!! $card('HRItemByQtyTable', 'HR Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
-										{!! $card('WTItemByWeightTable', 'Water HR Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
-										{!! $card('WTItemByQtyTable', 'Water HR Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
-										{!! $card('CRCItemByWeightTable', 'CRC Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
-										{!! $card('CRCItemByQtyTable', 'CRC Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
-										{!! $card('ECOItemByWeightTable', 'Eco 201 Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
-										{!! $card('ECOItemByQtyTable', 'Eco 201 Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
-										{!! $card('COSMOItemByWeightTable', 'Cosmo 304 Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
-										{!! $card('COSMOItemByQtyTable', 'Cosmo 304 Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">HR Item OF The Month By Weight</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="HRItemByWeightTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">HR Item Of The Month By Qty</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Quantity</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="HRItemByQtyTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Water HR Item OF The Month By Weight</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="WTItemByWeightTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Water HR Item Of The Month By Qty</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Quantity</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="WTItemByQtyTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">CRC Item OF The Month By Weight</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="CRCItemByWeightTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">CRC Item Of The Month By Qty</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Quantity</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="CRCItemByQtyTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Eco 201 Item Of The Month By Weight</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ECOItemByWeightTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Eco 201 Item Of The Month By Qty</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Quantity</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ECOItemByQtyTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Cosmo 304 Item Of The Month By Weight</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Weight</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="COSMOItemByWeightTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-3 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Cosmo 304 Item Of The Month By Qty</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0" >
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Item Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Quantity</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="COSMOItemByQtyTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										
+										
 									</div>
 								</div>
 
-								<!-- ============ ANNUAL ============ -->
 								<div id="ANNUAL" class="tab-pane">
 									<div class="row form-group pb-3">
-
+										
 										<div class="mb-3 text-end">
 											<div class="form-group" style="display: inline-block">
 												<input type="month" class="form-control" id="filterANNUALFrom" value="{{ date('Y-01') }}" onchange="getTabData()">
 											</div>
-
+											
 											<span> To </span>
 											<div class="form-group" style="display: inline-block">
 												<input type="month" class="form-control" id="filterANNUALTo" value="{{ date('Y-m') }}" onchange="getTabData()">
 											</div>
 											<a class="btn btn-primary" style="padding: 0.5rem 0.6rem;" onclick="getTabData()"><i class="fa fa-filter"></i></a>
 										</div>
+										
 
-										{!! $card('AnnualSaleTable', 'Annual Sale', ['Sale Type', 'Amount', 'Tonnage'], 'col-12 col-md-6') !!}
-										{!! $card('AnnualPurTable', 'Annual Purchase', ['Pur Type', 'Amount', 'Tonnage'], 'col-12 col-md-6') !!}
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Annual Sale</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Sale Type</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="AnnualSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Annual Purchase</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Pur Type</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Tonage</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="AnnualPurTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+								
+										
 									</div>
 								</div>
 
-								<!-- ============ UNADJUSTED VOUCHERS ============ -->
 								<div id="UV" class="tab-pane">
 									<div class="row form-group pb-3">
-										{!! $card('UVSaleTable', 'Unadjusted Sales Ageing Voucher', ['JV2-ID', 'JV2-Date', 'Account Name', 'Voucher Amount', 'Adjusted Amount', 'Unadjusted Amount', 'Return Amount', 'Remaining Amount'], 'col-12 col-md-6') !!}
-										{!! $card('UVPurTable', 'Unadjusted Purchase Ageing Voucher', ['JV2-ID', 'JV2-Date', 'Account Name', 'Voucher Amount', 'Adjusted Amount', 'Unadjusted Amount', 'Return Amount', 'Remaining Amount'], 'col-12 col-md-6') !!}
-										{!! $card('WrongSaleTable', 'Deleted Sales Ageing Voucher', ['JV2-ID', 'Sales-ID', 'Account Name'], 'col-12 col-md-6') !!}
-										{!! $card('WrongPurTable', 'Deleted Purchase Ageing Voucher', ['JV2-ID', 'Pur-ID', 'Account Name'], 'col-12 col-md-6') !!}
-										{!! $card('EditedSaleACTable', 'Edited Sale Please Check Voucher', ['Date', 'Invoice', 'Account Name', 'Amount'], 'col-12 col-md-6') !!}
-										{!! $card('EditedPurACTable', 'Edited Purchase Please Check Voucher', ['Date', 'Invoice', 'Account Name', 'Amount'], 'col-12 col-md-6') !!}
-										{!! $card('WrongSaleACTable', 'Wrong Account Selected In Sales Ageing Voucher', ['JV2-ID', 'Account Name In Voucher', 'Account Name In Sales Ageing'], 'col-12 col-md-6') !!}
-										{!! $card('WrongPurACTable', 'Wrong Account Selected In Purchase Ageing Voucher', ['JV2-ID', 'Account Name In Voucher', 'Account Name In Purchase Ageing'], 'col-12 col-md-6') !!}
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Unadjusted Sales Ageing Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">JV2-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">JV2-Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Voucher Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Adjusted Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Unadjusted Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Return Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Remaining Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="UVSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Unadjusted Purchase Ageing Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">JV2-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">JV2-Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Voucher Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Adjusted Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Unadjusted Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Return Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Remaining Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="UVPurTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Deleted Sales Ageing Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">JV2-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Sales-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="WrongSaleTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Deleted Purchase Ageing Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">JV2-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Pur-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="WrongPurTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Edited Sale Please Check Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Invoice</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="EditedSaleACTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Edited Purchase Please Check Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Invoice</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="EditedPurACTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Wrong Account Selected In Sales Ageing Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">JV2-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name In Voucher</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name In Sales Ageing</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="WrongSaleACTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Wrong Account Selected In Purchase Ageing Voucher</h2>
+												</header>
+												<div class="card-body scrollable-div">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">JV2-ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name In Voucher</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name In Purchase Ageing</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="WrongPurACTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
 									</div>
 								</div>
 
-								<!-- ============ OVER DAYS ============ -->
 								<div id="OVER_DAYS" class="tab-pane">
 									<div class="row form-group pb-3">
-										{!! $card('ODSalesInvTable', 'Over Days Sales Invoices', ['Account Name', 'Invoice Id', 'Invoice Date', 'Bill Amount', 'Received Amount', 'Remaining Amount', 'Days Cross'], 'col-12 col-md-6', 'scrollable-div2') !!}
-										{!! $card('ODPurInvTable', 'Over Days Purchase Invoices', ['Account Name', 'Invoice Id', 'Invoice Date', 'Bill Amount', 'Received Amount', 'Remaining Amount', 'Days Cross'], 'col-12 col-md-6', 'scrollable-div2') !!}
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Over Days Sales Invoices</h2>
+												</header>
+												<div class="card-body scrollable-div2">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Invoice Id</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Invoice Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Bill Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Recved Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Remaing Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Days Cross</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ODSalesInvTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Over Days Purchase Invoices</h2>
+												</header>
+												<div class="card-body scrollable-div2">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Invoice Id</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Invoice Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Bill Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Recved Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Remaing Amount</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Days Cross</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ODPurInvTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										
+										
+										
 									</div>
 								</div>
 
-								<!-- ============ OVER DUES ============ -->
 								<div id="OVER_DUES" class="tab-pane">
 									<div class="row form-group pb-3">
-										{!! $card('ODRecvAccTable', 'Over Dues Account Receivables', ['Account Name', 'Amount Limit', 'Balance', 'UnPaid Amount'], 'col-12 col-md-6', 'scrollable-div2') !!}
-										{!! $card('ODPayAccTable', 'Over Dues Account Payables', ['Account Name', 'Amount Limit', 'Balance', 'UnPaid Amount'], 'col-12 col-md-6', 'scrollable-div2') !!}
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Over Dues Account Receivables</h2>
+												</header>
+												<div class="card-body scrollable-div2">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Amount Limit</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Balance</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">UnPaid Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ODRecvAccTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Over Dues Account Payables</h2>
+												</header>
+												<div class="card-body scrollable-div2">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Amount Limit</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Balance</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">UnPaid Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="ODPayAccTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
 									</div>
 								</div>
 
-								<!-- ============ PDC ============ -->
 								<div id="PDC" class="tab-pane">
 									<div class="row form-group pb-3">
-										{!! $card('RecPDCTable', 'Received PDCs', ['PDC ID', 'Chq Date', 'Account Name', 'Detail', 'Amount'], 'col-12 col-md-6', 'scrollable-div2') !!}
-										{!! $card('PaidPDCTable', 'Paid PDCs', ['PDC ID', 'Chq Date', 'Account Name', 'Detail', 'Amount'], 'col-12 col-md-6', 'scrollable-div2') !!}
+
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Received PDCs</h2>
+												</header>
+												<div class="card-body scrollable-div2">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">PDC ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Chq Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Detail</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="RecPDCTable">
+															
+														</tbody>
+													</table>
+												</div>
+											</section>
+										</div>
+
+										<div class="col-12 col-md-6 mb-3">
+											<section class="card">
+												<header class="card-header">
+													<div class="card-actions">
+														<a href="#" class="card-action card-action-toggle" data-card-toggle></a>
+													</div>
+
+													<h2 class="card-title">Paid PDCs</h2>
+												</header>
+												<div class="card-body scrollable-div2">
+													
+													<table class="table table-responsive-md table-striped mb-0">
+														<thead class="sticky-tbl-header">
+															<tr>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">PDC ID</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Chq Date</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Account Name</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Detail</font></font></th>
+																<th><font style="vertical-align: inherit;"><font style="vertical-align: inherit;text-align:center">Amount</font></font></th>
+															</tr>
+														</thead>
+														<tbody id="PaidPDCTable">
+															
+														</tbody>
+													</table>
+													</table>
+												</div>
+											</section>
+										</div>
 									</div>
 								</div>
 
-								<!-- ============ PETTY CASH ============ -->
 								<div id="PETTY_CASH" class="tab-pane">
-
+									
 									<div class="row form-group pb-3">
 
 										<div class="col-12 col-md-6 mb-3">
@@ -634,17 +2137,18 @@
 														<!-- Account Select -->
 														<div class="col-lg-4 col-md-6">
 															<div class="form-group mb-0">
-																<select data-plugin-selecttwo
-																	class="form-control select2-js"
-																	id="petty_cash_account_name"
-																	name="petty_account_name"
+																<select data-plugin-selecttwo 
+																	class="form-control select2-js" 
+																	id="petty_cash_account_name" 
+																	name="petty_account_name" 
+																	onchange="getPettyCash()"
 																	{{ $activeUserId == 2 ? '' : 'disabled' }}
 																	required>
 
 																	<option value="" disabled>Select Account</option>
 
-																	@foreach($emply as $row)
-																		<option value="{{$row->id}}"
+																	@foreach($emply as $row)    
+																		<option value="{{$row->id}}" 
 																			{{ $row->id == $activeUserId ? 'selected' : '' }}>
 																			{{$row->name}}
 																		</option>
@@ -657,18 +2161,19 @@
 														<!-- Entry + Balance -->
 														<div class="col-lg-4 col-md-6 d-flex align-items-center">
 
-															<button type="button"
-																id="newPettyEntryBtn"
-																class="modal-with-form btn btn-primary me-3"
+															<!-- Button -->
+															<button type="button" 
+																class="modal-with-form btn btn-primary me-3" 
 																href="#AddPettyCash"
 																style="height: 38px;">
 																<i class="fas fa-plus"></i> New Entry
 															</button>
 
+															<!-- Balance -->
 															<div style="line-height:1;">
 																<div style="font-size:13px; color:#6c757d;">Balance</div>
-																<div id="pettyCashBalance"
-																	class="text-danger"
+																<div id="pettyCashBalance" 
+																	class="text-danger" 
 																	style="font-size:20px; font-weight:600;">
 																	0
 																</div>
@@ -678,6 +2183,8 @@
 
 													</div>
 
+
+													<!-- 📊 TABLE -->
 													<div class="scrollable-div2">
 														<table class="table table-bordered table-striped mb-0">
 
@@ -691,7 +2198,9 @@
 																</tr>
 															</thead>
 
-															<tbody id="PettyCashTable"></tbody>
+															<tbody id="PettyCashTable">
+																<!-- Dynamic Data -->
+															</tbody>
 
 														</table>
 													</div>
@@ -704,6 +2213,7 @@
 									</div>
 								</div>
 
+								
 							</div>
 						</div>
 
@@ -715,42 +2225,42 @@
 
 		<div id="AddPettyCash" class="modal-block modal-block-primary mfp-hide">
 			<section class="card">
-
-				<form id="pettyCashForm" method="post" action="{{ route('store-petty') }}" onkeydown="return event.target.tagName === 'TEXTAREA' || event.key != 'Enter';">
+				
+				<form id="pettyCashForm" method="post" action="{{ route('store-petty') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter';">
 					@csrf
 					<header class="card-header d-flex align-items-center">
 						<h2 class="card-title">Add Petty Cash</h2>
+						
 					</header>
-
+					
 					<div class="card-body">
 						<div class="row form-group">
 
 							<div class="col-lg-6 mb-2">
-								<label>Name<span style="color: red;"><strong>*</strong></span></label>
+                                <label>Name<span style="color: red;"><strong>*</strong></span></label>
 
-								<select
-									data-plugin-selecttwo
-									class="form-control select2-js"
+                                <select 
+									data-plugin-selecttwo 
+									class="form-control select2-js" 
 									id="petty_account_name"
-									name="user_id_name"
+									name="user_id_name" 
 									{{ $activeUserId == 2 ? '' : 'disabled' }}
 									required>
-
+									
 									<option value="" disabled selected>Select Account</option>
-									@foreach($emply as $key => $row)
+									@foreach($emply as $key => $row)    
 										<option value="{{$row->id}}">{{$row->name}}</option>
 									@endforeach
-								</select>
-
-								<!-- Posted value (the select above is disabled for most users, so it is not submitted) -->
-								<input type="hidden" name="user_id_hidden" id="user_id_hidden">
-							</div>
+								</select>   
+                                  
+								<input type="hidden" name="user_id_hidden" id="user_id_hidden">                       
+                            </div>
 
 							<div class="col-lg-6 mb-2">
 								<label>Date</label>
-								<input type="date" class="form-control" placeholder="Date" name="date" value="{{ date('Y-m-d') }}" required>
+								<input type="date" class="form-control" placeholder="Date" name="date" value="<?php echo date('Y-m-d'); ?>" required>
 							</div>
-
+							
 							<div class="col-lg-6 mb-2">
 								<label>Add<span style="color: red;"><strong>*</strong></span></label>
 								<input type="number" class="form-control" placeholder="Add" value="0" step="any" name="debit" required>
@@ -761,15 +2271,17 @@
 							</div>
 							<div class="col-lg-12 mb-2">
 								<label>Detail</label>
-								<textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Detail" name="detail"></textarea>
+								<textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Detail" name="detail"> </textarea>       
 							</div>
-
+							
+							
+							
 						</div>
 						<footer class="card-footer">
 							<div class="row">
 								<div class="col-md-12 text-end">
 									<button type="submit" class="btn btn-primary">Add Petty Cash</button>
-									<button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+									<button class="btn btn-default modal-dismiss">Cancel</button>
 								</div>
 							</div>
 						</footer>
@@ -781,56 +2293,64 @@
 
 		<div id="UpdatePettyCash" class="modal-block modal-block-primary mfp-hide" style="z-index: 1050">
 			<section class="card">
-				<form id="updatePettyCashForm" method="post" action="{{ route('update-petty') }}" onkeydown="return event.target.tagName === 'TEXTAREA' || event.key != 'Enter';">
+				<form id="updatePettyCashForm" method="post" action="{{ route('update-petty') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter';">
 					@csrf
 
+					<!-- HEADER -->
 					<header class="card-header">
 						<h2 class="card-title">Update Petty Cash Entry</h2>
 					</header>
 
+					<!-- BODY -->
 					<div class="card-body">
 						<div class="row form-group">
 
+							<!-- ID -->
 							<div class="col-lg-6 mb-2">
 								<label>ID</label>
 								<input type="number" class="form-control" id="update_id" disabled>
 								<input type="hidden" name="update_id" id="update_id_view">
 							</div>
 
+							<!-- DATE -->
 							<div class="col-lg-6 mb-2">
 								<label>Date</label>
-								<input type="date" class="form-control" id="update_date" name="update_date" value="{{ date('Y-m-d') }}" required>
+								<input type="date" class="form-control" id="update_date" name="update_date" value="<?php echo date('Y-m-d'); ?>" required>
 							</div>
 
+							<!-- NAME -->
 							<div class="col-lg-6 mb-2">
 								<label>Name<span class="text-danger">*</span></label>
-								<select
-									data-plugin-selecttwo
-									class="form-control select2-js"
+								<select 
+									data-plugin-selecttwo 
+									class="form-control select2-js" 
 									id="petty_account_name_update"
-									name="user_id_name"
+									name="user_id_name" 
 									{{ $activeUserId == 2 ? '' : 'disabled' }}
 									required>
-
+									
 									<option value="" disabled>Select Account</option>
-									@foreach($emply as $row)
+									@foreach($emply as $row)    
 										<option value="{{ $row->id }}">{{ $row->name }}</option>
 									@endforeach
-								</select>
+								</select>   
 
-								<input type="hidden" name="user_id_hidden" id="user_id_hidden_update">
+								<input type="hidden" name="user_id_hidden" id="user_id_hidden_update">                       
 							</div>
 
+							<!-- ADD -->
 							<div class="col-lg-3 mb-2">
 								<label>Add<span class="text-danger">*</span></label>
 								<input type="number" class="form-control" id="update_add" name="update_add" value="0" step="any" required>
 							</div>
 
+							<!-- LESS -->
 							<div class="col-lg-3 mb-2">
 								<label>Less<span class="text-danger">*</span></label>
 								<input type="number" class="form-control" id="update_less" name="update_less" value="0" step="any" required>
 							</div>
 
+							<!-- DETAIL -->
 							<div class="col-lg-12 mb-2">
 								<label>Detail</label>
 								<textarea class="form-control cust-textarea" rows="4" id="update_detail" name="update_detail" placeholder="Detail"></textarea>
@@ -839,6 +2359,7 @@
 						</div>
 					</div>
 
+					<!-- FOOTER -->
 					<footer class="card-footer">
 						<div class="row">
 							<div class="col-md-12 text-end">
@@ -853,910 +2374,1672 @@
 		</div>
 
 
-		@include('layouts.footerlinks')
-
+        @include('layouts.footerlinks')
+	</body>
 	<script>
 
-		/* =========================================================
-		   Small helpers
-		   ========================================================= */
-		function esc(v) {
-			return String(v == null ? '' : v)
-				.replace(/&/g, '&amp;')
-				.replace(/</g, '&lt;')
-				.replace(/>/g, '&gt;')
-				.replace(/"/g, '&quot;')
-				.replace(/'/g, '&#39;');
-		}
+		$(document).ready(function() {
+			// Get current date and day
+			const now = new Date();
+			const day = getDaySuffix(now.getDate());
+			const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+			const currentDate = now.toLocaleDateString(undefined, options);
 
-		function num(v) {
-			var n = parseFloat(v);
-			return isNaN(n) ? 0 : n;
-		}
+			// Format the date as "Thursday, 5th December 2024"
+			const formattedDate = `${now.toLocaleString('en-GB', { weekday: 'long' })}, ${day} ${now.toLocaleString('en-GB', { month: 'long' })} ${now.getFullYear()}`;
 
-		// "a b" from several parts, skipping empty ones
-		function words() {
-			var out = [];
-			for (var i = 0; i < arguments.length; i++) {
-				if (arguments[i] != null && arguments[i] !== '') out.push(arguments[i]);
-			}
-			return out.join(' ');
-		}
-
-		function fmtDate(v, format) {
-			return v ? moment(v).format(format || 'D-M-YY') : '';
-		}
-
-		// <td> with escaped text
-		function td(v, cls) {
-			return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</td>';
-		}
-
-		function loadingRow(cols) {
-			return '<tr><td colspan="' + cols + '" class="text-center">Loading...</td></tr>';
-		}
-		function emptyRow(cols) {
-			return '<tr><td colspan="' + cols + '" class="text-center">No records found</td></tr>';
-		}
-		function errorRow(cols, msg) {
-			return '<tr><td colspan="' + cols + '" class="text-center text-danger">' + esc(msg || 'Error loading data') + '</td></tr>';
-		}
-
-		// ids = { tbodyId: columnCount }
-		function showLoading(ids) {
-			$.each(ids, function (id, cols) { $('#' + id).html(loadingRow(cols)); });
-		}
-		function showError(ids, msg) {
-			$.each(ids, function (id, cols) { $('#' + id).html(errorRow(cols, msg)); });
-		}
-
-		// Build rows from an array with a row-builder function
-		function renderRows(id, data, cols, builder) {
-			var rows = '';
-			$.each(data || [], function (i, v) { rows += builder(v, i); });
-			$('#' + id).html(rows || emptyRow(cols));
-		}
-
-		// Two column table (name + number), optional total row
-		function renderTwoCol(id, data, nameKey, valKey, withTotal) {
-			var rows = '', total = 0;
-			$.each(data || [], function (i, v) {
-				var w = num(v[valKey]);
-				total += w;
-				rows += '<tr>' + td(v[nameKey]) + td(w) + '</tr>';
-			});
-			if (withTotal) {
-				rows += '<tr><td><strong>Total</strong></td><td class="text-danger"><strong>' + total.toFixed(2) + '</strong></td></tr>';
-			}
-			$('#' + id).html(rows || emptyRow(2));
-		}
-
-		function amountOrBlank(v) {
-			return v ? num(v).toFixed(0) : '';
-		}
-
-		function numberToWords(n) {
-			return (typeof convertCurrencyToWords === 'function') ? convertCurrencyToWords(n) : '';
-		}
-
-		function getDaySuffix(day) {
-			if (day >= 11 && day <= 13) {
-				return day + 'th';
-			}
-			switch (day % 10) {
-				case 1: return day + 'st';
-				case 2: return day + 'nd';
-				case 3: return day + 'rd';
-				default: return day + 'th';
-			}
-		}
-
-		/* =========================================================
-		   Page start: date, show/hide amounts switch
-		   ========================================================= */
-		$(document).ready(function () {
-			var now = new Date();
-			var day = getDaySuffix(now.getDate());
-			var formattedDate = now.toLocaleString('en-GB', { weekday: 'long' }) + ', ' + day + ' ' +
-				now.toLocaleString('en-GB', { month: 'long' }) + ' ' + now.getFullYear();
+			// Update UI
 			document.getElementById('currentDate').innerText = formattedDate;
 
-			// The switch only exists for roles 1 and 2
 			var toggleSwitch = document.getElementById('ShowDatatoggleSwitch');
-			if (toggleSwitch) {
-				toggleSwitch.checked = true; // checked = amounts hidden (default)
-				handleToggleSwitch(toggleSwitch);
-			}
-		});
-
-		var countersTimers = [];
+            toggleSwitch.checked = true; // Set to "on" by default
+            handleToggleSwitch(toggleSwitch); // Trigger the function
+		});	
 
 		function handleToggleSwitch(switchElement) {
-			// Stop animations that are still running
-			countersTimers.forEach(function (t) { clearInterval(t); });
-			countersTimers = [];
+			var dataContainers = document.querySelectorAll('.data-container');
+			dataContainers.forEach(function(dataContainer) {
+				if (!switchElement.checked) {
+					dataContainer.classList.remove('switch-off');
+					const elements = document.querySelectorAll(".actual-data strong");
+					elements.forEach(element => {
+						const totalBalance = parseFloat(element.dataset.value || 0); // Get value from data-value attribute or default to 0
+						const duration = 2000; // Animation duration in milliseconds
+						const frameRate = 60; // Frames per second
+						const totalFrames = Math.round(duration / (1000 / frameRate));
+						let frame = 0;
+						
+						if (totalBalance !== 0) {
+							const counter = setInterval(() => {
+								frame++;
+								const progress = frame / totalFrames;
+								const currentValue = Math.floor(progress * totalBalance);
+								element.textContent = currentValue.toLocaleString();
 
-			var containers = document.querySelectorAll('.data-container');
-
-			if (switchElement.checked) {
-				containers.forEach(function (c) { c.classList.add('switch-off'); });
-				return;
-			}
-
-			containers.forEach(function (c) { c.classList.remove('switch-off'); });
-
-			// Count-up animation, started once per number
-			var duration = 2000;
-			var frameRate = 60;
-			var totalFrames = Math.round(duration / (1000 / frameRate));
-
-			document.querySelectorAll('.actual-data strong').forEach(function (element) {
-				var totalBalance = parseFloat(element.dataset.value || 0) || 0;
-
-				if (totalBalance === 0) {
-					element.textContent = '0';
-					return;
+								if (frame === totalFrames) {
+									clearInterval(counter);
+									element.textContent = totalBalance.toLocaleString();
+								}
+							}, 1000 / frameRate);
+						} else {
+							element.textContent = "0"; // Set to 0 if no value
+						}
+					});
+				} else {
+					dataContainer.classList.add('switch-off');
 				}
-
-				var frame = 0;
-				var timer = setInterval(function () {
-					frame++;
-					if (frame >= totalFrames) {
-						clearInterval(timer);
-						element.textContent = totalBalance.toLocaleString();
-						return;
-					}
-					element.textContent = Math.trunc((frame / totalFrames) * totalBalance).toLocaleString();
-				}, 1000 / frameRate);
-				countersTimers.push(timer);
 			});
 		}
 
-		/* =========================================================
-		   Charts
-		   ========================================================= */
-		const mills = ['8', '10', '11', '9'];
+		// Graph Chart for MILL WISE HR PIPE PURCHASE Started
+		const mills = ['8', '10', '11','9'];
+		const IILmills = ['1', '5', '6', '7', '8']; // Mill codes to include
 
 		const colors = [
 			'rgba(220, 53, 69, 1)',
 			'rgba(0, 136, 204, 1)',
 			'rgba(25, 135, 84, 1)',
 			'rgba(219, 150, 81, 1)',
-			'rgba(43, 170, 177, 1)'
+			'rgba(43, 170, 177, 1)',
+			
 		];
 
 		function generateChartDatasets(data, mills, colors) {
-			data = data || [];
-			var groupedData = data.reduce(function (acc, item) {
+			// Group data by 'dat3' field
+			const groupedData = data.reduce((acc, item) => {
 				if (!acc[item.dat3]) acc[item.dat3] = [];
 				acc[item.dat3].push(item);
 				return acc;
 			}, {});
 
-			var chartLabels = Object.keys(groupedData);
-			var datasets = [];
+			// Get unique 'dat' values for chart labels
+			const chartLabels = Object.keys(groupedData);
 
-			mills.forEach(function (mill, index) {
-				var dataForMill = chartLabels.map(function (dat) {
-					var millData = groupedData[dat].find(function (item) { return item.mill_code.toString() === mill; });
+			// Initialize datasets
+			const datasets = [];
+
+			// Loop through each mill and create datasets
+			mills.forEach((mill, index) => {
+				const dataForMill = chartLabels.map(dat => {
+					const millData = groupedData[dat]?.find(item => item.mill_code.toString() === mill);
 					return millData ? millData.total_weight : 0;
 				});
 
-				var millName = chartLabels
-					.map(function (dat) {
-						var m = groupedData[dat].find(function (item) { return item.mill_code.toString() === mill; });
-						return m ? m.mill_name : null;
-					})
-					.find(function (name) { return name; }) || ('Mill ' + mill);
+				// Get the mill name
+				const millName = chartLabels
+					.map(dat => groupedData[dat]?.find(item => item.mill_code.toString() === mill)?.mill_name)
+					.find(name => name) || `Mill ${mill}`; // Default if not found
 
+				// Add dataset for the mill
 				datasets.push({
 					label: millName,
 					data: dataForMill,
-					backgroundColor: colors[index] || 'rgba(0, 0, 0, 0.5)',
-					stack: 'Stack ' + index
+					backgroundColor: colors[index] || 'rgba(0, 0, 0, 0.5)', // Default color if not enough colors provided
+					stack: `Stack ${index}`,
 				});
 			});
 
-			// "Others" = mills that are not in the list above
-			var othersData = chartLabels.map(function (dat) {
-				return groupedData[dat].reduce(function (acc, item) {
+			// Create dataset for "Others" (mills not in the mills array)
+			const othersData = chartLabels.map(dat => {
+				return groupedData[dat]?.reduce((acc, item) => {
 					if (!mills.includes(item.mill_code.toString())) acc += item.total_weight;
 					return acc;
-				}, 0);
+				}, 0) || 0; // Default to 0 if no matching items
 			});
 
 			datasets.push({
 				label: 'Others',
 				data: othersData,
-				backgroundColor: 'rgba(200, 200, 200, 1)',
-				stack: 'Stack Others'
+				backgroundColor: 'rgba(200, 200, 200, 1)', // Default color for "Others"
+				stack: 'Stack Others',
 			});
 
-			return { datasets: datasets, chartLabels: chartLabels };
+			return { datasets, chartLabels };
 		}
 
-		function generateChartDatasetsforIIL(data, groups, colors) {
-			data = data || [];
-			var groupedData = data.reduce(function (acc, item) {
+		function generateChartDatasetsforIIL(data, mills, colors) {
+			// Group data by 'dat' field
+			const groupedData = data.reduce((acc, item) => {
 				if (!acc[item.dat]) acc[item.dat] = [];
 				acc[item.dat].push(item);
 				return acc;
 			}, {});
 
-			var chartLabels = Object.keys(groupedData);
-			var datasets = [];
+			// Get unique 'dat' values for chart labels
+			const chartLabels = Object.keys(groupedData);
 
-			groups.forEach(function (group, index) {
-				var dataForGroup = chartLabels.map(function (dat) {
-					var row = groupedData[dat].find(function (item) { return item.item_group_name.toString() === group; });
-					return row ? row.total_weight : 0;
+			// Initialize datasets
+			const datasets = [];
+
+			// Loop through each mill and create datasets
+			mills.forEach((mill, index) => {
+				const dataForMill = chartLabels.map(dat => {
+					const millData = groupedData[dat]?.find(item => item.item_group_name.toString() === mill);
+					return millData ? millData.total_weight : 0;
 				});
 
-				var groupName = chartLabels
-					.map(function (dat) {
-						var r = groupedData[dat].find(function (item) { return item.item_group_name.toString() === group; });
-						return r ? r.mill_name : null;
-					})
-					.find(function (name) { return name; }) || group;
+				// Get the mill name
+				const millName = chartLabels
+					.map(dat => groupedData[dat]?.find(item => item.item_group_name.toString() === mill)?.mill_name)
+					.find(name => name) || `${mill}`; // Default if not found
 
+				// Add dataset for the mill
 				datasets.push({
-					label: groupName,
-					data: dataForGroup,
-					backgroundColor: colors[index] || 'rgba(0, 0, 0, 0.5)',
-					stack: 'Stack ' + index
+					label: millName,
+					data: dataForMill,
+					backgroundColor: colors[index] || 'rgba(0, 0, 0, 0.5)', // Default color if not enough colors provided
+					stack: `Stack ${index}`,
 				});
 			});
 
-			return { datasets: datasets, chartLabels: chartLabels };
+			return { datasets, chartLabels };
 		}
+		// Graph Chart for MILL WISE HR PIPE PURCHASE Ended 
 
+		// donut graph for Monthly Tonage Started 
 		const MonthlyTonage = document.getElementById('MonthlyTonage');
 		const IILMonthlyTonage = document.getElementById('IILMonthlyTonage');
-		let monthlyTonageChart;
+		let monthlyTonageChart; // Declare a global variable to hold the chart instance
 		let top5CustomerPerformanceChart;
-		let IILmonthlyTonageChart;
+		let IILmonthlyTonageChart; // Declare a global variable to hold the chart instance
 		let IILtop5CustomerPerformanceChart;
 
-		var millColors = {
-			'STEELEX SURYA ENTERPRISES': 'rgba(220, 53, 69, 1)',
-			'STEELEX BAITUL HADID': 'rgba(219, 150, 81, 1)',
-			'S.P.M': 'rgba(0, 136, 204, 1)',
-			'MEHBOOB PIPE': 'rgba(25, 135, 84, 1)'
-		};
-
 		function groupByMillCode(mills, data) {
-			var result = { labels: [], data: [], backgroundColor: [] };
-			var groups = {};
+			const result = {
+				labels: [], // To hold the labels for the chart
+				data: [], // To hold the total_weight for each mill
+				backgroundColor: [] // To hold the colors for the chart
+			};
 
-			mills.forEach(function (mill) {
-				groups[mill] = { weight: 0, name: '', backgroundColor: '' };
+			// Initialize groups for each mill in mills array
+			mills.forEach(mill => {
+				result[mill] = { weight: 0, name: "", backgroundColor: "" };
 			});
-			groups['Others'] = { weight: 0, name: 'Others', backgroundColor: 'rgba(200, 200, 200, 1)' };
 
-			(data || []).forEach(function (item) {
-				var millCode = item.mill_code.toString();
+			// Add a group for "Others"
+			result['Others'] = { weight: 0, name: "Others" };
 
-				if (!mills.includes(millCode)) {
-					groups['Others'].weight += item.total_weight;
+			// Iterate through the data to group by mill_code and calculate total_weight
+			data.forEach(item => {
+				const millCode = item.mill_code.toString();
+				const millName = mills.includes(millCode) ? item.mill_name : 'Others';
+
+				// Aggregate the total_weight based on the mill_code or group it under "Others"
+				if (millName === 'Others') {
+					result['Others'].weight += item.total_weight;
+					result['Others'].backgroundColor = 'rgba(200, 200, 200, 1)';
+
 				} else {
-					groups[millCode].weight += item.total_weight;
-					groups[millCode].name = item.mill_name;
-					groups[millCode].backgroundColor = millColors[item.mill_name] || groups[millCode].backgroundColor;
+					result[millCode].weight += item.total_weight;
+					result[millCode].name = item.mill_name;
+					if(item.mill_name=="STEELEX SURYA ENTERPRISES"){
+						result[millCode].backgroundColor = 'rgba(220, 53, 69, 1)';
+					}
+					else if(item.mill_name=="STEELEX BAITUL HADID"){
+						result[millCode].backgroundColor = 'rgba(219, 150, 81, 1)';
+					}
+					else if(item.mill_name=="S.P.M"){
+						result[millCode].backgroundColor = 'rgba(0, 136, 204, 1)';
+					}
+					else if(item.mill_name=="MEHBOOB PIPE"){
+						result[millCode].backgroundColor = 'rgba(25, 135, 84, 1)';
+					}
 				}
 			});
-
-			for (var key in groups) {
-				if (groups[key].weight > 0) {
-					result.labels.push(groups[key].name);
-					result.data.push(groups[key].weight);
-					result.backgroundColor.push(groups[key].backgroundColor);
+			// Prepare the final chart data
+			for (const key in result) {
+				if (result[key].weight > 0) {
+					result.labels.push(result[key].name);
+					result.data.push(result[key].weight);
+					result.backgroundColor.push(result[key].backgroundColor);
 				}
 			}
+
 			return result;
 		}
 
 		function IILgroupByMillCode(itemGroups, colors, data) {
-			var result = { labels: [], data: [], backgroundColor: [] };
-			var groups = {};
+			const result = {
+				labels: [], // To hold the labels for the chart
+				data: [], // To hold the total_weight for each mill
+				backgroundColor: [] // To hold the colors for the chart
+			};
 
-			itemGroups.forEach(function (itemGroup, index) {
-				// same colour as the bar chart uses for this group
-				groups[itemGroup] = { weight: 0, name: itemGroup, backgroundColor: colors[index % colors.length] };
+			// Initialize groups for each mill in mills array
+			const groups = {};
+			itemGroups.forEach(itemGroup => {
+				groups[itemGroup] = { weight: 0, name: "", backgroundColor: "" };
 			});
 
-			(data || []).forEach(function (item) {
-				var group = groups[item.item_group_name];
-				if (!group) return; // group not in the list, skip
-				group.weight += item.total_weight;
+			// Iterate through the data to group by mill_code and calculate total_weight
+			let index = 0;  // Initialize a counter for color assignment
+
+			data.forEach(item => {
+				const itemGroupName = item.item_group_name;
+				
+				groups[itemGroupName].weight += item.total_weight;
+				groups[itemGroupName].name = item.item_group_name;
+				groups[itemGroupName].backgroundColor = colors[index];  // Use the modulo operator to loop through the color array
+
+				index++;  // Increment the counter for the next iteration				
 			});
 
-			for (var key in groups) {
+			// Prepare the final chart data
+			for (const key in groups) {
 				if (groups[key].weight > 0) {
 					result.labels.push(groups[key].name);
 					result.data.push(groups[key].weight);
 					result.backgroundColor.push(groups[key].backgroundColor);
 				}
 			}
+
 			return result;
 		}
 
-		/* =========================================================
-		   HR: monthly tonnage of one customer
-		   ========================================================= */
-		function getMonthlyTonageOfCustomer() {
-			var month = document.getElementById('filterHR').value;
-			var accName = document.getElementById('hr_monthly_tonage_of_coa').value;
+		// donut graph for Monthly Tonage Ended 
 
-			if (!accName) {
-				return; // no customer chosen yet
-			}
+		// get Monthly Tonage Of Customer Started
+		function getMonthlyTonageOfCustomer(){
+			var month = document.getElementById('filterHR').value;
+			var acc_name = document.getElementById('hr_monthly_tonage_of_coa').value;
+			var table = document.getElementById('HRMonthlyTonageOfCust');
+
+			while (table.rows.length > 0) {
+                table.deleteRow(0);
+            }
 
 			$.ajax({
 				type: "GET",
 				url: '/dashboard-tabs/hr/monthlyTonageOfCustomer',
-				data: { month: month, acc_name: accName },
-				beforeSend: function () {
-					$('#HRMonthlyTonageOfCust').html(loadingRow(2));
+				data: {
+					month: month,
+					acc_name:acc_name,
 				},
-				success: function (result) {
+				beforeSend: function () {
+                    $('#HRMonthlyTonageOfCust').html('<tr><td colspan="2" class="text-center">Loading Data Please Wait...</td></tr>');
+                },
+				success: function(result) {
 					var rows = '';
-					var totalWeight = 0;
+					var totalWeight = 0; // Initialize total
 
-					$.each(result || [], function (index, value) {
-						var weight = num(value['weight']);
-						totalWeight += weight;
-						rows += '<tr>' + td(value['company_name']) + td(weight || '') + '</tr>';
+					$.each(result, function (index, value) {
+						var weight = value['weight'] ? parseFloat(value['weight']) : 0; // Convert to a number
+    					totalWeight += weight; // Add to total
+						rows += `<tr>
+							<td>${value['company_name'] ? value['company_name'] : ''}</td>
+                            <td>${weight ? weight : ''}</td>
+ 						</tr>`;
 					});
 
-					rows += '<tr><td><strong>Total</strong></td><td class="text-danger"><strong>' + totalWeight.toFixed(2) + '</strong></td></tr>';
+					// Append a row for the total
+					rows += `<tr>
+						<td><strong>Total</strong></td>
+						<td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td> <!-- Format to 2 decimal places -->
+					</tr>`;
+
 					$('#HRMonthlyTonageOfCust').html(rows);
 				},
-				error: function () {
-					$('#HRMonthlyTonageOfCust').html(errorRow(2, 'Error loading HR Monthly Tonnage Of Customer data'));
+				error: function() {
+					alert("Error loading HR Monthly Tonage Of Customer Data");
 				}
 			});
 		}
 
-		/* =========================================================
-		   Tabs: each tab loads its own data when it is opened
-		   ========================================================= */
-		function loadPendingInvoices() {
-			var ids = {
-				Sale1NotTable: 6, Pur1NotTable: 5, Sale2NotTable: 6,
-				PendingSaleAgainstPur2Table: 5, PendingSaleAgainstGodwonTable: 6
-			};
-			showLoading(ids);
+		// get Monthly Tonage Of Customer Ended
 
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/pending-invoices',
-				success: function (result) {
-					renderRows('Sale1NotTable', result['sale1_not'], 6, function (v) {
-						return '<tr>' + td(words(v['prefix'], v['Sal_inv_no'])) + td(fmtDate(v['sa_date']), 'text-center') +
-							td(v['pur_ord_no']) + td(v['account_name']) + td(v['Cash_pur_name']) + td(v['Sales_remarks']) + '</tr>';
-					});
+		// on tab changes flow
+		document.querySelectorAll('.nav-link-dashboard-tab').forEach(tabLink => {
+            tabLink.addEventListener('click', function() {
+                tabId = this.getAttribute('data-bs-target');
+                tabChanged(tabId);
+            });
+        });
 
-					renderRows('Pur1NotTable', result['pur1_not'], 5, function (v) {
-						return '<tr>' + td(words(v['prefix'], v['pur_id'])) + td(fmtDate(v['pur_date']), 'text-center') +
-							td(v['ac_name']) + td(v['cash_saler_name']) + td(v['pur_remarks']) + '</tr>';
-					});
+		function tabChanged(tabId) {
+			if (tabId === "#PENDING_INVOICES") {
 
-					renderRows('Sale2NotTable', result['sale2_not'], 6, function (v) {
-						return '<tr>' + td(words(v['prefix'], v['Sal_inv_no'])) + td(fmtDate(v['sa_date']), 'text-center') +
-							td(v['pur_inv']) + td(v['ac_name']) + td(v['name_of']) + td(v['remarks']) + '</tr>';
-					});
-
-					renderRows('PendingSaleAgainstPur2Table', result['pending_sale_against_pur2'], 5, function (v) {
-						return '<tr>' + td(words(v['prefix'], v['Sale_inv_no'])) + td(fmtDate(v['sa_date']), 'text-center') +
-							td(v['ac_name']) + td(v['customer_name']) + td(v['Cash_pur_name']) + '</tr>';
-					});
-
-					renderRows('PendingSaleAgainstGodwonTable', result['pending_sale_against_tstockout'], 6, function (v) {
-						var itemType = v['item_type'] == 1 ? '<strong>Pipes</strong>' : (v['item_type'] == 2 ? '<strong>Girder / TR</strong>' : '');
-						return '<tr>' + td(words(v['prefix'], v['Sal_inv_no'])) + td(fmtDate(v['sa_date']), 'text-center') +
-							td(v['mill_gate']) + td(v['ac_name']) + td(v['cash_pur_name']) + '<td>' + itemType + '</td></tr>';
-					});
-				},
-				error: function () {
-					showError(ids, 'Error loading Pending Invoices data');
+				var table = document.getElementById('Sale1NotTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
 				}
-			});
-		}
 
-		function invoiceCell(link, text) {
-			return link ? '<td><a href="' + link + '" target="_blank">' + esc(text) + '</a></td>' : td(text);
-		}
-
-		function loadBillNotReceived() {
-			var ids = { BillNotRECVDTable: 7, PurNotPaidTable: 7 };
-			showLoading(ids);
-
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/bill-not',
-				success: function (result) {
-					renderRows('BillNotRECVDTable', result.bill_not_recvd, 7, function (v) {
-						var link = '';
-						var id = encodeURIComponent(v.Sal_inv_no || '');
-						if (v.sale_prefix === 'Sal-') {
-							link = '/sales/saleinvoice/view/' + id;
-						} else if (v.sale_prefix === 'SP-') {
-							link = '/sales2/show/' + id;
-						}
-						return '<tr>' + invoiceCell(link, (v.sale_prefix || '') + (v.Sal_inv_no || '')) +
-							td(fmtDate(v.bill_date), 'text-center') +
-							td(words(v.sales_pur_ord_no, v.tsales_pur_ord_no)) +
-							td(words(v.Cash_pur_name, v.Cash_name)) +
-							td(v.bill_amount || '') + td(v.ttl_jv_amt || '') + td(v.remaining_amount || '') + '</tr>';
-					});
-
-					renderRows('PurNotPaidTable', result.pur_not_paid, 7, function (v) {
-						var link = '';
-						var id = encodeURIComponent(v.Sal_inv_no || '');
-						if (v.sale_prefix === 'Pur-') {
-							link = '/purchase1/show/' + id;
-						} else if (v.sale_prefix === 'PP-') {
-							link = '/purchase2/show/' + id;
-						}
-						return '<tr>' + invoiceCell(link, (v.sale_prefix || '') + (v.Sal_inv_no || '')) +
-							td(fmtDate(v.bill_date), 'text-center') +
-							td(words(v.sales_pur_ord_no, v.tsales_pur_ord_no)) +
-							td(words(v.Cash_pur_name, v.Cash_name, v.remarks)) +
-							td(v.bill_amount || 0, 'text-end') + td(v.ttl_jv_amt || 0, 'text-end') + td(v.remaining_amount || 0, 'text-end') + '</tr>';
-					});
-				},
-				error: function () {
-					showError(ids, 'Error loading data');
+				var table = document.getElementById('Pur1NotTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
 				}
-			});
-		}
 
-		function loadHR() {
-			var ids = { SteelexSaleTable: 2, SPMSaleTable: 2, MehboobSaleTable: 2, GodownSaleTable: 2, Top3Cus: 2, Pur2Summary: 2 };
-			showLoading(ids);
+				var table = document.getElementById('Sale2NotTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
 
-			var month = document.getElementById('filterHR').value;
+				var table = document.getElementById('PendingSaleAgainstPur2Table');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
 
-			$('.chart-loading').remove();
+				var table = document.getElementById('PendingSaleAgainstGodwonTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
 
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/hr',
-				data: { month: month },
-				beforeSend: function () {
-					$('#top5CustomerPerformance').parent().append('<div class="chart-loading text-center">Loading chart...</div>');
-					$('#MonthlyTonage').parent().append('<div class="chart-loading text-center">Loading chart...</div>');
-				},
-				success: function (result) {
-					$('.chart-loading').remove();
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/pending-invoices',
+					beforeSend: function() {
+						// Show loading in all pending-invoice tables
+						$('#Sale1NotTable').html(`<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>`);
+						$('#Pur1NotTable').html(`<tr><td colspan="5" style="text-align:center;">Loading...</td></tr>`);
+						$('#Sale2NotTable').html(`<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>`);
+						$('#PendingSaleAgainstPur2Table').html(`<tr><td colspan="5" style="text-align:center;">Loading...</td></tr>`);
+						$('#PendingSaleAgainstGodwonTable').html(`<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>`);
+					},
+					success: function(result) {
+						let rows = '';
 
-					var chartData = generateChartDatasets(result['dash_pur_2_summary_monthly_companywise'], mills, colors);
+						// Sale1 Not
+						$.each(result['sale1_not'], function (index, value) {
+							rows += `<tr>
+								<td>${value['prefix'] || ''} ${value['Sal_inv_no'] || ''}</td>
+								<td class="text-center">${value['sa_date'] ? moment(value['sa_date']).format('D-M-YY') : ''}</td>
+								<td>${value['pur_ord_no'] || ''}</td>
+								<td>${value['account_name'] || ''}</td>
+								<td>${value['Cash_pur_name'] || ''}</td>
+								<td>${value['Sales_remarks'] || ''}</td>
+							</tr>`;
+						});
+						$('#Sale1NotTable').html(rows || `<tr><td colspan="6" style="text-align:center;">No records found</td></tr>`);
 
-					if (top5CustomerPerformanceChart) {
-						top5CustomerPerformanceChart.destroy();
+						rows = '';
+
+						// Pur1 Not
+						$.each(result['pur1_not'], function (index, value) {
+							rows += `<tr>
+								<td>${value['prefix'] || ''} ${value['pur_id'] || ''}</td>
+								<td class="text-center">${value['pur_date'] ? moment(value['pur_date']).format('D-M-YY') : ''}</td>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${value['cash_saler_name'] || ''}</td>
+								<td>${value['pur_remarks'] || ''}</td>
+							</tr>`;
+						});
+						$('#Pur1NotTable').html(rows || `<tr><td colspan="5" style="text-align:center;">No records found</td></tr>`);
+
+						rows = '';
+
+						// Sale2 Not
+						$.each(result['sale2_not'], function (index, value) {
+							rows += `<tr>
+								<td>${value['prefix'] || ''} ${value['Sal_inv_no'] || ''}</td>
+								<td class="text-center">${value['sa_date'] ? moment(value['sa_date']).format('D-M-YY') : ''}</td>
+								<td>${value['pur_inv'] || ''}</td>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${value['name_of'] || ''}</td>
+								<td>${value['remarks'] || ''}</td>
+							</tr>`;
+						});
+						$('#Sale2NotTable').html(rows || `<tr><td colspan="6" style="text-align:center;">No records found</td></tr>`);
+
+						rows = '';
+
+						// Pending Sale Against Pur2
+						$.each(result['pending_sale_against_pur2'], function (index, value) {
+							rows += `<tr>
+								<td>${value['prefix'] || ''} ${value['Sale_inv_no'] || ''}</td>
+								<td class="text-center">${value['sa_date'] ? moment(value['sa_date']).format('D-M-YY') : ''}</td>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${value['customer_name'] || ''}</td>
+								<td>${value['Cash_pur_name'] || ''}</td>
+							</tr>`;
+						});
+						$('#PendingSaleAgainstPur2Table').html(rows || `<tr><td colspan="5" style="text-align:center;">No records found</td></tr>`);
+
+						rows = '';
+
+						// Pending Sale Against Godwon
+						$.each(result['pending_sale_against_tstockout'], function (index, value) {
+							rows += `<tr>
+								<td>${value['prefix'] || ''} ${value['Sal_inv_no'] || ''}</td>
+								<td class="text-center">${value['sa_date'] ? moment(value['sa_date']).format('D-M-YY') : ''}</td>
+								<td>${value['mill_gate'] || ''}</td>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${value['cash_pur_name'] || ''}</td>
+								<td>${value['item_type'] == 1 ? '<strong>Pipes</strong>' : (value['item_type'] == 2 ? '<strong>Garder / TR</strong>' : '')}</td>
+							</tr>`;
+						});
+						$('#PendingSaleAgainstGodwonTable').html(rows || `<tr><td colspan="6" style="text-align:center;">No records found</td></tr>`);
+					},
+					error: function() {
+						alert("Error loading Pending Invoices data");
 					}
+				});
 
-					var top5CustomerPerformance = document.getElementById('top5CustomerPerformance');
-					top5CustomerPerformance.width = 600;
-					top5CustomerPerformance.height = 353;
 
-					top5CustomerPerformanceChart = new Chart(top5CustomerPerformance, {
-						type: 'bar',
-						data: { labels: chartData.chartLabels, datasets: chartData.datasets }
+			}
+		
+			else if (tabId === "#BILL_NOT_RECVD") {
+
+				$('#BillNotRECVDTable').html('');
+				$('#PurNotPaidTable').html('');
+
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/bill-not',
+					beforeSend: function () {
+
+						const loadingRow = `
+							<tr>
+								<td colspan="7" class="text-center">Loading...</td>
+							</tr>
+						`;
+
+						$('#BillNotRECVDTable').html(loadingRow);
+						$('#PurNotPaidTable').html(loadingRow);
+					},
+					success: function (result) {
+
+						/* =========================
+						BILL NOT RECEIVED TABLE
+						==========================*/
+						let billRows = '';
+
+						$.each(result.bill_not_recvd || [], function (index, value) {
+
+							let invoiceLink = '';
+
+							if (value.sale_prefix === 'Sal-') {
+								invoiceLink = `/sales/saleinvoice/view/${value.Sal_inv_no}`;
+							} else if (value.sale_prefix === 'SP-') {
+								invoiceLink = `/sales2/show/${value.Sal_inv_no}`;
+							}
+
+							billRows += `
+								<tr>
+									<td>
+										<a href="${invoiceLink}" target="_blank">
+											${(value.sale_prefix || '')}${(value.Sal_inv_no || '')}
+										</a>
+									</td>
+
+									<td class="text-center">
+										${value.bill_date ? moment(value.bill_date).format('D-M-YY') : ''}
+									</td>
+
+									<td>
+										${value.sales_pur_ord_no || ''} ${value.tsales_pur_ord_no || ''}
+									</td>
+
+									<td>
+										${value.Cash_pur_name || ''} ${value.Cash_name || ''}
+									</td>
+
+									<td>${value.bill_amount || ''}</td>
+									<td>${value.ttl_jv_amt || ''}</td>
+									<td>${value.remaining_amount || ''}</td>
+								</tr>
+							`;
+						});
+
+						if (!billRows) {
+							billRows = `
+								<tr>
+									<td colspan="7" class="text-center">No Data Found</td>
+								</tr>
+							`;
+						}
+
+					$('#BillNotRECVDTable').html(billRows);
+
+
+					/* =========================
+					PURCHASE NOT PAID TABLE
+					========================== */
+					let purRows = '';
+
+					$.each(result.pur_not_paid || [], function (index, value) {
+
+						let invoiceLink2 = '';
+						if (value.sale_prefix === 'Pur-') {
+							invoiceLink2 = `/purchase1/show/${value.Sal_inv_no}`;
+						} else if (value.sale_prefix === 'PP-') {
+							invoiceLink2 = `/purchase2/show/${value.Sal_inv_no}`;
+						}
+
+						purRows += `
+							<tr>
+								<td>
+									${invoiceLink2 ? `<a href="${invoiceLink2}" target="_blank">${(value.sale_prefix || '')}${(value.Sal_inv_no || '')}</a>` : ''}
+								</td>
+								<td class="text-center">${value.bill_date ? moment(value.bill_date).format('D-M-YY') : ''}</td>
+								<td>${value.sales_pur_ord_no || ''} ${value.tsales_pur_ord_no || ''}</td>
+								<td>${value.Cash_pur_name || ''} ${value.Cash_name || ''} ${value.remarks || ''}</td>
+								<td class="text-end">${value.bill_amount || 0}</td>
+								<td class="text-end">${value.ttl_jv_amt || 0}</td>
+								<td class="text-end">${value.remaining_amount || 0}</td>
+							</tr>
+						`;
 					});
 
-					var groupedData = groupByMillCode(mills, result['dash_pur_2_summary_monthly_companywise_for_donut']);
-
-					if (monthlyTonageChart) {
-						monthlyTonageChart.destroy();
+					if (!purRows) {
+						purRows = `
+							<tr>
+								<td colspan="7" class="text-center">No Data Found</td>
+							</tr>
+						`;
 					}
+					$('#PurNotPaidTable').html(purRows);
 
-					monthlyTonageChart = new Chart(MonthlyTonage, {
-						type: 'doughnut',
-						data: {
+				}, // <-- close success properly
+
+				error: function () {
+					const errorRow = `
+						<tr>
+							<td colspan="7" class="text-center text-danger">Error loading data</td>
+						</tr>
+					`;
+					$('#BillNotRECVDTable').html(errorRow);
+					$('#PurNotPaidTable').html(errorRow);
+				}
+
+			}); // end $.ajax
+		}
+			else if(tabId=="#HR"){
+				var table = document.getElementById('SteelexSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('SPMSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('MehboobSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('GodownSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('Top3Cus');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('Pur2Summary');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var month = document.getElementById('filterHR').value;
+
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/hr',
+					data: { month: month },
+					beforeSend: function() {
+						// Show loading placeholders in tables
+						$('#SteelexSaleTable').html(`<tr><td colspan="2" class="text-center">Loading...</td></tr>`);
+						$('#SPMSaleTable').html(`<tr><td colspan="2" class="text-center">Loading...</td></tr>`);
+						$('#MehboobSaleTable').html(`<tr><td colspan="2" class="text-center">Loading...</td></tr>`);
+						$('#GodownSaleTable').html(`<tr><td colspan="2" class="text-center">Loading...</td></tr>`);
+						$('#Top3Cus').html(`<tr><td colspan="2" class="text-center">Loading...</td></tr>`);
+						$('#Pur2Summary').html(`<tr><td colspan="2" class="text-center">Loading...</td></tr>`);
+
+						// Optionally add spinner overlay for charts
+						$('#top5CustomerPerformance').parent().append(`<div id="chart-loading-bar" class="text-center">Loading chart...</div>`);
+						$('#MonthlyTonage').parent().append(`<div id="chart-loading-donut" class="text-center">Loading chart...</div>`);
+					},
+					success: function(result) {
+						// Remove chart loading placeholders
+						$('#chart-loading-bar').remove();
+						$('#chart-loading-donut').remove();
+
+						const { datasets, chartLabels } = generateChartDatasets(result['dash_pur_2_summary_monthly_companywise'], mills, colors);
+
+						if (top5CustomerPerformanceChart) {
+							top5CustomerPerformanceChart.destroy();
+						}
+
+						const top5CustomerPerformance = document.getElementById('top5CustomerPerformance');
+						top5CustomerPerformance.width = 600;
+						top5CustomerPerformance.height = 353;
+
+						// Create bar chart
+						top5CustomerPerformanceChart = new Chart(top5CustomerPerformance, {
+							type: 'bar',
+							data: { labels: chartLabels, datasets: datasets },
+						});
+
+						const groupedData = groupByMillCode(mills, result['dash_pur_2_summary_monthly_companywise_for_donut']);
+
+						if (monthlyTonageChart) {
+							monthlyTonageChart.destroy();
+						}
+
+						// Create doughnut chart
+						monthlyTonageChart = new Chart(MonthlyTonage, {
+							type: 'doughnut',
+							data: {
+								labels: groupedData.labels,
+								datasets: [{
+									data: groupedData.data,
+									backgroundColor: groupedData.backgroundColor,
+								}]
+							}
+						});
+
+						// --- Steelex Table ---
+						let rows = '', totalWeight = 0;
+						$.each(result['steelex'], function (index, value) {
+							let weight = value['weight'] ? parseFloat(value['weight']) : 0;
+							totalWeight += weight;
+							rows += `<tr><td>${value['ac_name'] || ''}</td><td>${weight}</td></tr>`;
+						});
+						rows += `<tr><td><strong>Total</strong></td><td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td></tr>`;
+						$('#SteelexSaleTable').html(rows);
+
+						// --- SPM Table ---
+						rows = ''; totalWeight = 0;
+						$.each(result['spm'], function (index, value) {
+							let weight = value['weight'] ? parseFloat(value['weight']) : 0;
+							totalWeight += weight;
+							rows += `<tr><td>${value['ac_name'] || ''}</td><td>${weight}</td></tr>`;
+						});
+						rows += `<tr><td><strong>Total</strong></td><td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td></tr>`;
+						$('#SPMSaleTable').html(rows);
+
+						// --- Mehboob Table ---
+						rows = ''; totalWeight = 0;
+						$.each(result['mehboob'], function (index, value) {
+							let weight = value['weight'] ? parseFloat(value['weight']) : 0;
+							totalWeight += weight;
+							rows += `<tr><td>${value['ac_name'] || ''}</td><td>${weight}</td></tr>`;
+						});
+						rows += `<tr><td><strong>Total</strong></td><td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td></tr>`;
+						$('#MehboobSaleTable').html(rows);
+
+						// --- Godown Table ---
+						rows = ''; totalWeight = 0;
+						$.each(result['godown'], function (index, value) {
+							let weight = value['weight'] ? parseFloat(value['weight']) : 0;
+							totalWeight += weight;
+							rows += `<tr><td>${value['ac_name'] || ''}</td><td>${weight}</td></tr>`;
+						});
+						rows += `<tr><td><strong>Total</strong></td><td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td></tr>`;
+						$('#GodownSaleTable').html(rows);
+
+						// --- Top Customers ---
+						rows = '';
+						$.each(result['top_customers_of_pur2'], function (index, value) {
+							rows += `<tr><td>${value['ac_name'] || ''}</td><td>${value['weight'] || ''}</td></tr>`;
+						});
+						$('#Top3Cus').html(rows);
+
+						// --- Pur2 Summary ---
+						rows = ''; totalWeight = 0;
+						$.each(result['pur2summary'], function (index, value) {
+							let weight = value['weight'] ? parseFloat(value['weight']) : 0;
+							totalWeight += weight;
+							rows += `<tr><td>${value['company_name'] || ''}</td><td>${weight}</td></tr>`;
+						});
+						rows += `<tr><td><strong>Total</strong></td><td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td></tr>`;
+						$('#Pur2Summary').html(rows);
+					},
+					error: function() {
+						// Fallback on error
+						$('#SteelexSaleTable, #SPMSaleTable, #MehboobSaleTable, #GodownSaleTable, #Top3Cus, #Pur2Summary').html(
+							`<tr><td colspan="2" class="text-center text-danger">Error loading data</td></tr>`
+						);
+					}
+				});
+
+        	}
+			else if(tabId=="#IIL"){
+				var table = document.getElementById('CRCPurchaseTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('HRSPurchaseTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('ECOPurchaseTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('COSMOPurchaseTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+
+				var table = document.getElementById('CRCSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('HRSSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('ECOSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('COSMOSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var month = document.getElementById('filterIIL').value;
+
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/iil',
+					data: { month: month },
+					beforeSend: function() {
+						// Show "Loading..." in all tables
+						$('#CRCPurchaseTable, #HRSPurchaseTable, #ECOPurchaseTable, #COSMOPurchaseTable, #CRCSaleTable, #HRSSaleTable, #ECOSaleTable, #COSMOSaleTable')
+							.html('<tr><td colspan="2" class="text-center">Loading...</td></tr>');
+					},
+					success: function(result) {
+						const itemGroupNames = result['item_group_name'].map(item => item.item_group_name);
+
+						const { datasets, chartLabels } = generateChartDatasetsforIIL(result['dash_chart_for_item_group'], itemGroupNames, colors);
+
+						if (IILtop5CustomerPerformanceChart) {
+							IILtop5CustomerPerformanceChart.destroy();
+						}
+
+						const IILtop5CustomerPerformance = document.getElementById('IILtop5CustomerPerformance');
+						IILtop5CustomerPerformance.width = 600;
+						IILtop5CustomerPerformance.height = 353;
+
+						IILtop5CustomerPerformanceChart = new Chart(IILtop5CustomerPerformance, {
+							type: 'bar',
+							data: { labels: chartLabels, datasets: datasets },
+						});
+
+						const groupedData = IILgroupByMillCode(itemGroupNames, colors , result['dash_chart_for_item_group_for_donut']);
+
+						if (IILmonthlyTonageChart) {
+							IILmonthlyTonageChart.destroy();
+						}
+
+						const IILchartData = {
 							labels: groupedData.labels,
-							datasets: [{ data: groupedData.data, backgroundColor: groupedData.backgroundColor }]
+							datasets: [{
+								data: groupedData.data,
+								backgroundColor: groupedData.backgroundColor,
+							}]
+						};
+
+						IILmonthlyTonageChart = new Chart(IILMonthlyTonage, {
+							type: 'doughnut',
+							data: IILchartData,
+						});
+
+						// Function to render table with total
+						function renderTable(tableId, data) {
+							let rows = '', totalWeight = 0;
+							$.each(data, function(index, value) {
+								let weight = value['ttl_weight'] ? parseFloat(value['ttl_weight']) : 0;
+								totalWeight += weight;
+								rows += `<tr>
+									<td>${value['company_name'] || ''}</td>
+									<td>${weight || ''}</td>
+								</tr>`;
+							});
+							rows += `<tr>
+								<td><strong>Total</strong></td>
+								<td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td>
+							</tr>`;
+							$(`#${tableId}`).html(rows);
+						}
+
+						renderTable('CRCPurchaseTable', result['CRC']);
+						renderTable('HRSPurchaseTable', result['HRS']);
+						renderTable('ECOPurchaseTable', result['ECO']);
+						renderTable('COSMOPurchaseTable', result['COSMO']);
+						renderTable('CRCSaleTable', result['CRC_SALE']);
+						renderTable('HRSSaleTable', result['HRS_SALE']);
+						renderTable('ECOSaleTable', result['ECO_SALE']);
+						renderTable('COSMOSaleTable', result['COSMO_SALE']);
+					},
+					error: function() {
+						$('#CRCPurchaseTable, #HRSPurchaseTable, #ECOPurchaseTable, #COSMOPurchaseTable, #CRCSaleTable, #HRSSaleTable, #ECOSaleTable, #COSMOSaleTable')
+							.html('<tr><td colspan="2" class="text-center text-danger">Error loading data</td></tr>');
+					}
+				});
+
+        	}
+			else if(tabId=="#GARDER"){
+
+				var table = document.getElementById('GarderPurTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('GarderSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				
+
+				var month = document.getElementById('filterGARDER').value;
+
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/garder',
+					data: { month: month },
+					beforeSend: function() {
+						// Show "Loading..." in both tables
+						$('#GarderPurTable, #GarderSaleTable')
+							.html('<tr><td colspan="2" class="text-center">Loading...</td></tr>');
+					},
+					success: function(result) {
+						// Garder Mill Table
+						var rows = '';
+						var totalWeight = 0;
+
+						$.each(result['garder_mill'], function(index, value) {
+							var weight = value['weight'] ? parseFloat(value['weight']) : 0;
+							totalWeight += weight;
+							rows += `<tr>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${weight || ''}</td>
+							</tr>`;
+						});
+
+						rows += `<tr>
+							<td><strong>Total</strong></td>
+							<td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td>
+						</tr>`;
+
+						$('#GarderPurTable').html(rows);
+
+						// Garder Customer Table
+						rows = '';
+						totalWeight = 0;
+
+						$.each(result['garder_customer'], function(index, value) {
+							var weight = value['tt_weight'] ? parseFloat(value['tt_weight']) : 0;
+							totalWeight += weight;
+							rows += `<tr>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${weight || ''}</td>
+							</tr>`;
+						});
+
+						rows += `<tr>
+							<td><strong>Total</strong></td>
+							<td class="text-danger"><strong>${totalWeight.toFixed(2)}</strong></td>
+						</tr>`;
+
+						$('#GarderSaleTable').html(rows);
+					},
+					error: function() {
+						$('#GarderPurTable, #GarderSaleTable')
+							.html('<tr><td colspan="2" class="text-center text-danger">Error loading Garder data</td></tr>');
+					}
+				});
+
+
+        	}
+			else if (tabId === "#ITEM_OF_MONTH") {
+				const clearTableRows = (tableIds) => {
+					tableIds.forEach((tableId) => {
+						const table = document.getElementById(tableId);
+						while (table && table.rows.length > 0) {
+							table.deleteRow(0);
 						}
 					});
+				};
 
-					renderTwoCol('SteelexSaleTable', result['steelex'], 'ac_name', 'weight', true);
-					renderTwoCol('SPMSaleTable', result['spm'], 'ac_name', 'weight', true);
-					renderTwoCol('MehboobSaleTable', result['mehboob'], 'ac_name', 'weight', true);
-					renderTwoCol('GodownSaleTable', result['godown'], 'ac_name', 'weight', true);
-					renderTwoCol('Top3Cus', result['top_customers_of_pur2'], 'ac_name', 'weight', false);
-					renderTwoCol('Pur2Summary', result['pur2summary'], 'company_name', 'weight', true);
+				clearTableRows([
+					'HRItemByWeightTable',
+					'HRItemByQtyTable',
+					'CRCItemByWeightTable',
+					'CRCItemByQtyTable',
+					'ECOItemByWeightTable',
+					'ECOItemByQtyTable',
+					'COSMOItemByWeightTable',
+					'COSMOItemByQtyTable'
+				]);
 
-					// keep the "customer tonnage" box in step with the month filter
-					if ($('#hr_monthly_tonage_of_coa').val()) {
-						getMonthlyTonageOfCustomer();
+				const month = document.getElementById('filterITEM_OF_MONTH').value;
+
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/item-of-the-month',
+					data: { month: month },
+					beforeSend: function() {
+						// Show "Loading..." in all tables
+						const tables = [
+							'HRItemByWeightTable', 'HRItemByQtyTable',
+							'WTItemByWeightTable', 'WTItemByQtyTable',
+							'CRCItemByWeightTable', 'CRCItemByQtyTable',
+							'ECOItemByWeightTable', 'ECOItemByQtyTable',
+							'COSMOItemByWeightTable', 'COSMOItemByQtyTable'
+						];
+
+						tables.forEach(tableId => {
+							$(`#${tableId}`).html('<tr><td colspan="2" class="text-center">Loading...</td></tr>');
+						});
+					},
+					success: function (result) {
+						const populateTable = (data, tableId, fields) => {
+							let rows = '';
+							data.forEach((item) => {
+								rows += `<tr>
+									<td>${item[fields[0]] || ''}</td>
+									<td>${item[fields[1]] || ''}</td>
+								</tr>`;
+							});
+							$(`#${tableId}`).html(rows);
+						};
+
+						populateTable(result.hrbyweight, 'HRItemByWeightTable', ['item_name', 'weight']);
+						populateTable(result.hrbyqty, 'HRItemByQtyTable', ['item_name', 'qty']);
+						populateTable(result.wtbyweight, 'WTItemByWeightTable', ['item_name', 'weight']);
+						populateTable(result.wtbyqty, 'WTItemByQtyTable', ['item_name', 'qty']);
+						populateTable(result.crcbyweight, 'CRCItemByWeightTable', ['item_name', 'weight']);
+						populateTable(result.crcbyqty, 'CRCItemByQtyTable', ['item_name', 'qty']);
+						populateTable(result.ecobyweight, 'ECOItemByWeightTable', ['item_name', 'weight']);
+						populateTable(result.ecobyqty, 'ECOItemByQtyTable', ['item_name', 'qty']);
+						populateTable(result.cosmobyweight, 'COSMOItemByWeightTable', ['item_name', 'weight']);
+						populateTable(result.cosmobyqty, 'COSMOItemByQtyTable', ['item_name', 'qty']);
+					},
+					error: function () {
+						alert("Error loading Item Of The Month data");
 					}
-				},
-				error: function () {
-					$('.chart-loading').remove();
-					showError(ids, 'Error loading data');
+				});
+
+			}
+			else if (tabId == "#ANNUAL") {
+				// Clear previous rows from the tables
+				var saleTable = document.getElementById('AnnualSaleTable');
+				while (saleTable.rows.length > 0) {
+					saleTable.deleteRow(0);
 				}
-			});
-		}
 
-		function loadIIL() {
-			var ids = {
-				CRCPurchaseTable: 2, HRSPurchaseTable: 2, ECOPurchaseTable: 2, COSMOPurchaseTable: 2,
-				CRCSaleTable: 2, HRSSaleTable: 2, ECOSaleTable: 2, COSMOSaleTable: 2
-			};
-			showLoading(ids);
+				var purTable = document.getElementById('AnnualPurTable');
+				while (purTable.rows.length > 0) {
+					purTable.deleteRow(0);
+				}
 
-			var month = document.getElementById('filterIIL').value;
+				var fromMonth = document.getElementById('filterANNUALFrom').value;
+				var toMonth = document.getElementById('filterANNUALTo').value;
 
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/iil',
-				data: { month: month },
-				success: function (result) {
-					var itemGroupNames = (result['item_group_name'] || []).map(function (item) { return item.item_group_name; });
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/annual',
+					data: { from: fromMonth, to: toMonth },
+					beforeSend: function() {
+						// Show "Loading..." in both tables
+						$('#AnnualSaleTable, #AnnualPurTable')
+							.html('<tr><td colspan="3" class="text-center">Loading...</td></tr>');
+					},
+					success: function(result) {
+						// Process sales data
+						var rows = '';
+						var netamountSale = 0;
+						var totalWeightSales = 0;
 
-					var chartData = generateChartDatasetsforIIL(result['dash_chart_for_item_group'], itemGroupNames, colors);
+						$.each(result['annual_sale'], function(index, value) {
+							var amount = value['total_dr_amount'] ? parseFloat(parseFloat(value['total_dr_amount']).toFixed(0)) : 0;
+							var weight = value['total_weight'] ? parseFloat(value['total_weight']) : 0;
+							netamountSale += amount;
+							totalWeightSales += weight;
+							rows += `<tr>
+								<td>${value['sale_type'] || ''}</td>
+								<td>${amount ? amount.toFixed(0) : ''}</td>
+								<td>${weight ? weight.toFixed(2) : ''}</td>
+							</tr>`;
+						});
 
-					if (IILtop5CustomerPerformanceChart) {
-						IILtop5CustomerPerformanceChart.destroy();
+						rows += `<tr>
+							<td><strong>Total</strong></td>
+							<td class="text-danger"><strong>${netamountSale.toFixed(0)}</strong></td>
+							<td class="text-danger"><strong>${totalWeightSales.toFixed(2)}</strong></td>
+						</tr>
+						<tr>
+							<td colspan="3">
+							<strong>
+								<span id="numberInWordsSale" style="color:#17365D; text-decoration: underline; font-size: 20px;"></span>
+							</strong>
+							</td>
+						</tr>`;
+						$('#AnnualSaleTable').html(rows);
+						document.getElementById('numberInWordsSale').innerHTML = convertCurrencyToWords(netamountSale);
+
+						// Process purchase data
+						rows = '';
+						var netamountPur = 0;
+						var totalWeightPur = 0;
+
+						$.each(result['annual_pur'], function(index, value) {
+							var amount = value['total_cr_amount'] ? parseFloat(parseFloat(value['total_cr_amount']).toFixed(0)) : 0;
+							var weight = value['total_weight'] ? parseFloat(value['total_weight']) : 0;
+							netamountPur += amount;
+							totalWeightPur += weight;
+							rows += `<tr>
+								<td>${value['pur_type'] || ''}</td>
+								<td>${amount ? amount.toFixed(0) : ''}</td>
+								<td>${weight ? weight.toFixed(2) : ''}</td>
+							</tr>`;
+						});
+
+						rows += `<tr>
+							<td><strong>Total</strong></td>
+							<td class="text-danger"><strong>${netamountPur.toFixed(0)}</strong></td>
+							<td class="text-danger"><strong>${totalWeightPur.toFixed(2)}</strong></td>
+						</tr>
+						<tr>
+							<td colspan="3">
+							<strong>
+								<span id="numberInWords" style="color:#17365D; text-decoration: underline; font-size: 20px;"></span>
+							</strong>
+							</td>
+						</tr>`;
+
+						$('#AnnualPurTable').html(rows);
+						document.getElementById('numberInWords').innerHTML = convertCurrencyToWords(netamountPur);
+					},
+					error: function() {
+						$('#AnnualSaleTable, #AnnualPurTable')
+							.html('<tr><td colspan="3" class="text-center text-danger">Error loading Annual data</td></tr>');
 					}
+				});
 
-					var IILtop5CustomerPerformance = document.getElementById('IILtop5CustomerPerformance');
-					IILtop5CustomerPerformance.width = 600;
-					IILtop5CustomerPerformance.height = 353;
+			}
+			else if(tabId=="#UV"){
 
-					IILtop5CustomerPerformanceChart = new Chart(IILtop5CustomerPerformance, {
-						type: 'bar',
-						data: { labels: chartData.chartLabels, datasets: chartData.datasets }
-					});
+				var table = document.getElementById('UVSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
 
-					var groupedData = IILgroupByMillCode(itemGroupNames, colors, result['dash_chart_for_item_group_for_donut']);
+				var table = document.getElementById('UVPurTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+				var table = document.getElementById('WrongSaleTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
 
-					if (IILmonthlyTonageChart) {
-						IILmonthlyTonageChart.destroy();
+				var table = document.getElementById('WrongPurTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('EditedSaleACTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('EditedPurACTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('WrongSaleACTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('WrongPurACTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/uv',
+					beforeSend: function() {
+						// Show loading in all tables
+						$('#UVSaleTable').html(`<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>`);
+						$('#UVPurTable').html(`<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>`);
+						$('#WrongSaleTable').html(`<tr><td colspan="3" style="text-align:center;">Loading...</td></tr>`);
+						$('#WrongPurTable').html(`<tr><td colspan="3" style="text-align:center;">Loading...</td></tr>`);
+						$('#EditedSaleACTable').html(`<tr><td colspan="4" style="text-align:center;">Loading...</td></tr>`);
+						$('#EditedPurACTable').html(`<tr><td colspan="4" style="text-align:center;">Loading...</td></tr>`);
+						$('#WrongSaleACTable').html(`<tr><td colspan="3" style="text-align:center;">Loading...</td></tr>`);
+						$('#WrongPurACTable').html(`<tr><td colspan="3" style="text-align:center;">Loading...</td></tr>`);
+					},
+					success: function(result) {
+						// For UV Sales Ageing
+						var UVsalesRows = '';
+						$.each(result['unadjusted_sales_ageing_jv2'], function (index, value) {
+							UVsalesRows += `<tr>
+								<td><a href='/vouchers2/edit/${value['jv2_id']}' target='_blank'>${value['prefix'] ? value['prefix'] : ''}${value['jv2_id'] ? value['jv2_id'] : ''}</a></td>
+								<td>${value['jv_date'] ? moment(value['jv_date']).format('D-M-YYYY') : ''}</td>
+								<td>${value['ac_name'] ? value['ac_name'] : ''}</td>
+								<td>${value['SumCredit'] ? value['SumCredit'] : ''}</td>
+								<td>${value['pur_age_amount'] ? value['pur_age_amount'] : ''}</td>
+								<td>${value['remaining_amount'] ? value['remaining_amount'] : ''}</td>
+								<td>${value['rtn_amount'] ? value['rtn_amount'] : ''}</td>
+								<td>${value['remaining_amount_after_rtn'] ? value['remaining_amount_after_rtn'] : ''}</td>
+							</tr>`;
+						});
+						$('#UVSaleTable').html(UVsalesRows || `<tr><td colspan="8" style="text-align:center;">No records found</td></tr>`);
+
+						// For UV Purchase Ageing
+						var UVpurchaseRows = '';
+						$.each(result['unadjusted_purchase_ageing_jv2'], function (index, value) {
+							UVpurchaseRows += `<tr>
+								<td><a href='/vouchers2/edit/${value['jv2_id']}' target='_blank'>${value['prefix'] ? value['prefix'] : ''}${value['jv2_id'] ? value['jv2_id'] : ''}</a></td>
+								<td>${value['jv_date'] ? moment(value['jv_date']).format('D-M-YYYY') : ''}</td>
+								<td>${value['ac_name'] ? value['ac_name'] : ''}</td>
+								<td>${value['SumDebit'] ? value['SumDebit'] : ''}</td>
+								<td>${value['pur_age_amount'] ? value['pur_age_amount'] : ''}</td>
+								<td>${value['remaining_amount'] ? value['remaining_amount'] : ''}</td>
+								<td>${value['rtn_amount'] ? value['rtn_amount'] : ''}</td>
+								<td>${value['remaining_amount_after_rtn'] ? value['remaining_amount_after_rtn'] : ''}</td>
+							</tr>`;
+						});
+						$('#UVPurTable').html(UVpurchaseRows || `<tr><td colspan="8" style="text-align:center;">No records found</td></tr>`);
+
+						// For deleted Sale Ageing
+						var salesRows = '';
+						$.each(result['sales_ageing'], function (index, value) {
+							salesRows += `<tr>
+							
+								<td><a href='/vouchers2/edit/${value['jv2_id']}' target='_blank'>${value['jv2_id'] ? value['jv2_id'] : ''}</a></td>
+								<td>${value['sales_prefix'] ? value['sales_prefix'] : ''} ${value['sales_id'] ? value['sales_id'] : ''}</td>
+								<td>${value['ac_name'] ? value['ac_name'] : ''}</td>
+							</tr>`;
+						});
+						$('#WrongSaleTable').html(salesRows || `<tr><td colspan="3" style="text-align:center;">No records found</td></tr>`);
+
+						// For deleted Purchase Ageing
+						var purchaseRows = '';
+						$.each(result['purchase_ageing'], function (index, value) {
+							purchaseRows += `<tr>
+								<td><a href='/vouchers2/edit/${value['jv2_id']}' target='_blank'>${value['jv2_id'] ? value['jv2_id'] : ''}</a></td>
+								<td>${value['sales_prefix'] ? value['sales_prefix'] : ''} ${value['sales_id'] ? value['sales_id'] : ''}</td>
+								<td>${value['ac_name'] ? value['ac_name'] : ''}</td>
+							</tr>`;
+						});
+						$('#WrongPurTable').html(purchaseRows || `<tr><td colspan="3" style="text-align:center;">No records found</td></tr>`);
+
+						// For Edited Sale
+						var editedsalesacRows = '';
+						$.each(result['editedsale'], function (index, value) {
+							editedsalesacRows += `<tr>
+								<td>${value['bill_date'] ? moment(value['bill_date']).format('D-M-YYYY') : ''}</td>
+								<td>${(value['sale_prefix'] ? value['sale_prefix'] : '')}${(value['Sal_inv_no'] ? value['Sal_inv_no'] : '')}</td>
+								<td>${value['ac_nam'] ? value['ac_nam'] : ''}</td>
+								<td>${value['remaining_amount'] ? value['remaining_amount'] : ''}</td>
+							</tr>`;
+						});
+						$('#EditedSaleACTable').html(editedsalesacRows || `<tr><td colspan="4" style="text-align:center;">No records found</td></tr>`);
+
+						// For Edited Purchase
+						var editedpuracRows = '';
+						$.each(result['editedpur'], function (index, value) {
+							editedpuracRows += `<tr>
+								<td>${value['bill_date'] ? moment(value['bill_date']).format('D-M-YYYY') : ''}</td>
+								<td>${(value['sale_prefix'] ? value['sale_prefix'] : '')}${(value['Sal_inv_no'] ? value['Sal_inv_no'] : '')}</td>
+								<td>${value['ac_nam'] ? value['ac_nam'] : ''}</td>
+								<td>${value['remaining_amount'] ? value['remaining_amount'] : ''}</td>
+							</tr>`;
+						});
+						$('#EditedPurACTable').html(editedpuracRows || `<tr><td colspan="4" style="text-align:center;">No records found</td></tr>`);
+
+						// For wrong Ac Sale Ageing
+						var wrongsalesacRows = '';
+						$.each(result['vw_sale_lager_ageing_mismatch'], function (index, value) {
+							wrongsalesacRows += `<tr>
+								<td><a href='/vouchers2/edit/${value['jv2_id']}' target='_blank'>${value['jv2_id'] ? value['jv2_id'] : ''}</a></td>
+								<td>${value['acc2'] ? value['acc2'] : ''}</td>
+								<td>${value['acc1'] ? value['acc1'] : ''}</td>
+							</tr>`;
+						});
+						$('#WrongSaleACTable').html(wrongsalesacRows || `<tr><td colspan="3" style="text-align:center;">No records found</td></tr>`);
+
+
+						// For wrong Ac Pur Ageing
+						var wrongpuracRows = '';
+						$.each(result['vw_purchase_lager_ageing_mismatch'], function (index, value) {
+							wrongpuracRows += `<tr>
+								<td><a href='/vouchers2/edit/${value['jv2_id']}' target='_blank'>${value['jv2_id'] ? value['jv2_id'] : ''}</a></td>
+								<td>${value['acc2'] ? value['acc2'] : ''}</td>
+								<td>${value['acc1'] ? value['acc1'] : ''}</td>
+							</tr>`;
+						});
+						$('#WrongPurACTable').html(wrongpuracRows || `<tr><td colspan="3" style="text-align:center;">No records found</td></tr>`);
+					},
+					error: function() {
+						alert("Error loading UV data");
 					}
+				});
 
-					IILmonthlyTonageChart = new Chart(IILMonthlyTonage, {
-						type: 'doughnut',
-						data: {
-							labels: groupedData.labels,
-							datasets: [{ data: groupedData.data, backgroundColor: groupedData.backgroundColor }]
-						}
-					});
 
-					renderTwoCol('CRCPurchaseTable', result['CRC'], 'company_name', 'ttl_weight', true);
-					renderTwoCol('HRSPurchaseTable', result['HRS'], 'company_name', 'ttl_weight', true);
-					renderTwoCol('ECOPurchaseTable', result['ECO'], 'company_name', 'ttl_weight', true);
-					renderTwoCol('COSMOPurchaseTable', result['COSMO'], 'company_name', 'ttl_weight', true);
-					renderTwoCol('CRCSaleTable', result['CRC_SALE'], 'company_name', 'ttl_weight', true);
-					renderTwoCol('HRSSaleTable', result['HRS_SALE'], 'company_name', 'ttl_weight', true);
-					renderTwoCol('ECOSaleTable', result['ECO_SALE'], 'company_name', 'ttl_weight', true);
-					renderTwoCol('COSMOSaleTable', result['COSMO_SALE'], 'company_name', 'ttl_weight', true);
-				},
-				error: function () {
-					showError(ids, 'Error loading data');
+			}
+			else if(tabId=="#OVER_DAYS"){
+
+				var table = document.getElementById('ODSalesInvTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
 				}
-			});
-		}
 
-		function loadGirder() {
-			var ids = { GarderPurTable: 2, GarderSaleTable: 2 };
-			showLoading(ids);
-
-			var month = document.getElementById('filterGARDER').value;
-
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/garder',
-				data: { month: month },
-				success: function (result) {
-					renderTwoCol('GarderPurTable', result['garder_mill'], 'ac_name', 'weight', true);
-					renderTwoCol('GarderSaleTable', result['garder_customer'], 'ac_name', 'tt_weight', true);
-				},
-				error: function () {
-					showError(ids, 'Error loading Girder data');
+				var table = document.getElementById('ODPurInvTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
 				}
-			});
-		}
 
-		function loadItemOfMonth() {
-			var ids = {
-				HRItemByWeightTable: 2, HRItemByQtyTable: 2, WTItemByWeightTable: 2, WTItemByQtyTable: 2,
-				CRCItemByWeightTable: 2, CRCItemByQtyTable: 2, ECOItemByWeightTable: 2, ECOItemByQtyTable: 2,
-				COSMOItemByWeightTable: 2, COSMOItemByQtyTable: 2
-			};
-			showLoading(ids);
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/over-days',
+					beforeSend: function() {
+						// Show "Loading..." in both tables
+						$('#ODSalesInvTable, #ODPurInvTable')
+							.html('<tr><td colspan="7" class="text-center">Loading...</td></tr>');
+					},
+					success: function(result) {
+						// For Sales Ageing
+						var salesRows = '';
+						$.each(result['dash_over_days_sales'], function(index, value) {
+							salesRows += `<tr>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${value['sale_prefix'] || ''} ${value['Sal_inv_no'] || ''}</td>
+								<td>${value['bill_date'] ? moment(value['bill_date']).format('D-M-YY') : ''}</td>
+								<td>${value['bill_amount'] ? value['bill_amount'].toFixed(0) : ''}</td>
+								<td>${value['ttl_jv_amt'] ? value['ttl_jv_amt'].toFixed(0) : ''}</td>
+								<td>${value['remaining_amount'] ? value['remaining_amount'].toFixed(0) : ''}</td>
+								<td>${value['days_cross'] || ''}</td>
+							</tr>`;
+						});
+						$('#ODSalesInvTable').html(salesRows);
 
-			var month = document.getElementById('filterITEM_OF_MONTH').value;
+						// For Purchase Ageing
+						var purchaseRows = '';
+						$.each(result['dash_over_days_pur'], function(index, value) {
+							purchaseRows += `<tr>
+								<td>${value['ac_name'] || ''}</td>
+								<td>${value['sale_prefix'] || ''} ${value['Sal_inv_no'] || ''}</td>
+								<td>${value['bill_date'] ? moment(value['bill_date']).format('D-M-YY') : ''}</td>
+								<td>${value['bill_amount'] ? value['bill_amount'].toFixed(0) : ''}</td>
+								<td>${value['ttl_jv_amt'] ? value['ttl_jv_amt'].toFixed(0) : ''}</td>
+								<td>${value['remaining_amount'] ? value['remaining_amount'].toFixed(0) : ''}</td>
+								<td>${value['days_cross'] || ''}</td>
+							</tr>`;
+						});
+						$('#ODPurInvTable').html(purchaseRows);
+					},
+					error: function() {
+						$('#ODSalesInvTable, #ODPurInvTable')
+							.html('<tr><td colspan="7" class="text-center text-danger">Error loading Over Days data</td></tr>');
+					}
+				});
 
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/item-of-the-month',
-				data: { month: month },
-				success: function (result) {
-					renderTwoCol('HRItemByWeightTable', result.hrbyweight, 'item_name', 'weight', false);
-					renderTwoCol('HRItemByQtyTable', result.hrbyqty, 'item_name', 'qty', false);
-					renderTwoCol('WTItemByWeightTable', result.wtbyweight, 'item_name', 'weight', false);
-					renderTwoCol('WTItemByQtyTable', result.wtbyqty, 'item_name', 'qty', false);
-					renderTwoCol('CRCItemByWeightTable', result.crcbyweight, 'item_name', 'weight', false);
-					renderTwoCol('CRCItemByQtyTable', result.crcbyqty, 'item_name', 'qty', false);
-					renderTwoCol('ECOItemByWeightTable', result.ecobyweight, 'item_name', 'weight', false);
-					renderTwoCol('ECOItemByQtyTable', result.ecobyqty, 'item_name', 'qty', false);
-					renderTwoCol('COSMOItemByWeightTable', result.cosmobyweight, 'item_name', 'weight', false);
-					renderTwoCol('COSMOItemByQtyTable', result.cosmobyqty, 'item_name', 'qty', false);
-				},
-				error: function () {
-					showError(ids, 'Error loading Item Of The Month data');
+
+			}
+			else if(tabId=="#OVER_DUES"){
+
+				var table = document.getElementById('ODRecvAccTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
 				}
-			});
-		}
 
-		// Annual table: type, amount, weight + total row + amount in words
-		function renderAnnual(id, data, typeKey, amountKey, wordsId) {
-			var rows = '', netAmount = 0, totalWeight = 0;
-
-			$.each(data || [], function (index, value) {
-				var amount = Math.round(num(value[amountKey]));
-				var weight = num(value['total_weight']);
-				netAmount += amount;
-				totalWeight += weight;
-				rows += '<tr>' + td(value[typeKey]) + td(amount ? amount.toFixed(0) : '') + td(weight ? weight.toFixed(2) : '') + '</tr>';
-			});
-
-			rows += '<tr><td><strong>Total</strong></td>' +
-				'<td class="text-danger"><strong>' + netAmount.toFixed(0) + '</strong></td>' +
-				'<td class="text-danger"><strong>' + totalWeight.toFixed(2) + '</strong></td></tr>' +
-				'<tr><td colspan="3"><strong><span id="' + wordsId + '" style="color:#17365D; text-decoration: underline; font-size: 20px;"></span></strong></td></tr>';
-
-			$('#' + id).html(rows);
-			document.getElementById(wordsId).textContent = numberToWords(netAmount);
-		}
-
-		function loadAnnual() {
-			var ids = { AnnualSaleTable: 3, AnnualPurTable: 3 };
-			showLoading(ids);
-
-			var fromMonth = document.getElementById('filterANNUALFrom').value;
-			var toMonth = document.getElementById('filterANNUALTo').value;
-
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/annual',
-				data: { from: fromMonth, to: toMonth },
-				success: function (result) {
-					renderAnnual('AnnualSaleTable', result['annual_sale'], 'sale_type', 'total_dr_amount', 'numberInWordsSale');
-					renderAnnual('AnnualPurTable', result['annual_pur'], 'pur_type', 'total_cr_amount', 'numberInWords');
-				},
-				error: function () {
-					showError(ids, 'Error loading Annual data');
+				var table = document.getElementById('ODPayAccTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
 				}
-			});
-		}
-
-		function voucherLink(id, text) {
-			return '<td><a href="/vouchers2/edit/' + encodeURIComponent(id || '') + '" target="_blank">' + esc(text) + '</a></td>';
-		}
-
-		function loadUnadjustedVouchers() {
-			var ids = {
-				UVSaleTable: 8, UVPurTable: 8, WrongSaleTable: 3, WrongPurTable: 3,
-				EditedSaleACTable: 4, EditedPurACTable: 4, WrongSaleACTable: 3, WrongPurACTable: 3
-			};
-			showLoading(ids);
-
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/uv',
-				success: function (result) {
-					// Unadjusted Sales Ageing (credit side)
-					renderRows('UVSaleTable', result['unadjusted_sales_ageing_jv2'], 8, function (v) {
-						return '<tr>' + voucherLink(v['jv2_id'], (v['prefix'] || '') + (v['jv2_id'] || '')) +
-							td(fmtDate(v['jv_date'], 'D-M-YYYY')) + td(v['ac_name']) + td(v['SumCredit']) +
-							td(v['pur_age_amount']) + td(v['remaining_amount']) + td(v['rtn_amount']) + td(v['remaining_amount_after_rtn']) + '</tr>';
-					});
-
-					// Unadjusted Purchase Ageing (debit side)
-					renderRows('UVPurTable', result['unadjusted_purchase_ageing_jv2'], 8, function (v) {
-						return '<tr>' + voucherLink(v['jv2_id'], (v['prefix'] || '') + (v['jv2_id'] || '')) +
-							td(fmtDate(v['jv_date'], 'D-M-YYYY')) + td(v['ac_name']) + td(v['SumDebit']) +
-							td(v['pur_age_amount']) + td(v['remaining_amount']) + td(v['rtn_amount']) + td(v['remaining_amount_after_rtn']) + '</tr>';
-					});
-
-					// Deleted Sales Ageing
-					renderRows('WrongSaleTable', result['sales_ageing'], 3, function (v) {
-						return '<tr>' + voucherLink(v['jv2_id'], v['jv2_id']) +
-							td(words(v['sales_prefix'], v['sales_id'])) + td(v['ac_name']) + '</tr>';
-					});
-
-					// Deleted Purchase Ageing
-					renderRows('WrongPurTable', result['purchase_ageing'], 3, function (v) {
-						return '<tr>' + voucherLink(v['jv2_id'], v['jv2_id']) +
-							td(words(v['sales_prefix'], v['sales_id'])) + td(v['ac_name']) + '</tr>';
-					});
-
-					// Edited Sale
-					renderRows('EditedSaleACTable', result['editedsale'], 4, function (v) {
-						return '<tr>' + td(fmtDate(v['bill_date'], 'D-M-YYYY')) +
-							td((v['sale_prefix'] || '') + (v['Sal_inv_no'] || '')) + td(v['ac_nam']) + td(v['remaining_amount']) + '</tr>';
-					});
-
-					// Edited Purchase
-					renderRows('EditedPurACTable', result['editedpur'], 4, function (v) {
-						return '<tr>' + td(fmtDate(v['bill_date'], 'D-M-YYYY')) +
-							td((v['sale_prefix'] || '') + (v['Sal_inv_no'] || '')) + td(v['ac_nam']) + td(v['remaining_amount']) + '</tr>';
-					});
-
-					// Wrong account in Sale Ageing
-					renderRows('WrongSaleACTable', result['vw_sale_lager_ageing_mismatch'], 3, function (v) {
-						return '<tr>' + voucherLink(v['jv2_id'], v['jv2_id']) + td(v['acc2']) + td(v['acc1']) + '</tr>';
-					});
-
-					// Wrong account in Purchase Ageing
-					renderRows('WrongPurACTable', result['vw_purchase_lager_ageing_mismatch'], 3, function (v) {
-						return '<tr>' + voucherLink(v['jv2_id'], v['jv2_id']) + td(v['acc2']) + td(v['acc1']) + '</tr>';
-					});
-				},
-				error: function () {
-					showError(ids, 'Error loading UV data');
-				}
-			});
-		}
-
-		function overDaysRow(v) {
-			return '<tr>' + td(v['ac_name']) + td(words(v['sale_prefix'], v['Sal_inv_no'])) + td(fmtDate(v['bill_date'])) +
-				td(amountOrBlank(v['bill_amount'])) + td(amountOrBlank(v['ttl_jv_amt'])) + td(amountOrBlank(v['remaining_amount'])) +
-				td(v['days_cross']) + '</tr>';
-		}
-
-		function loadOverDays() {
-			var ids = { ODSalesInvTable: 7, ODPurInvTable: 7 };
-			showLoading(ids);
-
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/over-days',
-				success: function (result) {
-					renderRows('ODSalesInvTable', result['dash_over_days_sales'], 7, overDaysRow);
-					renderRows('ODPurInvTable', result['dash_over_days_pur'], 7, overDaysRow);
-				},
-				error: function () {
-					showError(ids, 'Error loading Over Days data');
-				}
-			});
-		}
-
-		function overDuesRow(v) {
-			return '<tr>' + td(v['ac_name']) + td(amountOrBlank(v['credit_limit'])) + td(amountOrBlank(v['Bal'])) + td(amountOrBlank(v['over_dues'])) + '</tr>';
-		}
-
-		function loadOverDues() {
-			var ids = { ODRecvAccTable: 4, ODPayAccTable: 4 };
-			showLoading(ids);
 
 			$.ajax({
 				type: "GET",
 				url: '/dashboard-tabs/over-dues',
-				success: function (result) {
-					renderRows('ODRecvAccTable', result['dash_over_dues_recv'], 4, overDuesRow);
-					renderRows('ODPayAccTable', result['dash_over_dues_pay'], 4, overDuesRow);
+				beforeSend: function() {
+					// Show "Loading..." in both tables
+					$('#ODRecvAccTable, #ODPayAccTable')
+						.html('<tr><td colspan="4" class="text-center">Loading...</td></tr>');
 				},
-				error: function () {
-					showError(ids, 'Error loading Over Dues data');
+				success: function(result) {
+					// For Sales Ageing (Receivables)
+					var salesRows = '';
+					$.each(result['dash_over_dues_recv'], function(index, value) {
+						salesRows += `<tr>
+							<td>${value['ac_name'] || ''}</td>
+							<td>${value['credit_limit'] ? value['credit_limit'].toFixed(0) : ''}</td>
+							<td>${value['Bal'] ? value['Bal'].toFixed(0) : ''}</td>
+							<td>${value['over_dues'] ? value['over_dues'].toFixed(0) : ''}</td>
+						</tr>`;
+					});
+					$('#ODRecvAccTable').html(salesRows);
+
+					// For Purchase Ageing (Payables)
+					var purchaseRows = '';
+					$.each(result['dash_over_dues_pay'], function(index, value) {
+						purchaseRows += `<tr>
+							<td>${value['ac_name'] || ''}</td>
+							<td>${value['credit_limit'] ? value['credit_limit'].toFixed(0) : ''}</td>
+							<td>${value['Bal'] ? value['Bal'].toFixed(0) : ''}</td>
+							<td>${value['over_dues'] ? value['over_dues'].toFixed(0) : ''}</td>
+						</tr>`;
+					});
+					$('#ODPayAccTable').html(purchaseRows);
+				},
+				error: function() {
+					$('#ODRecvAccTable, #ODPayAccTable')
+						.html('<tr><td colspan="4" class="text-center text-danger">Error loading Over Dues data</td></tr>');
 				}
 			});
-		}
 
-		function pdcRow(v) {
-			return '<tr>' + td(words(v['prefix'], v['pdc_id'])) + td(fmtDate(v['chqdate'])) + td(v['ac_name']) +
-				td(words(v['remarks'], v['bankname'], v['instrumentnumber'])) + td(amountOrBlank(v['amount'])) + '</tr>';
-		}
-
-		function loadPDC() {
-			var ids = { RecPDCTable: 5, PaidPDCTable: 5 };
-			showLoading(ids);
-
-			$.ajax({
-				type: "GET",
-				url: '/dashboard-tabs/pdc',
-				success: function (result) {
-					renderRows('RecPDCTable', result['dash_pdc_recv'], 5, pdcRow);
-					renderRows('PaidPDCTable', result['dash_pdc_pay'], 5, pdcRow);
-				},
-				error: function () {
-					showError(ids, 'Error loading PDC data');
-				}
-			});
-		}
-
-		var tabLoaders = {
-			'#PENDING_INVOICES': loadPendingInvoices,
-			'#BILL_NOT_RECVD': loadBillNotReceived,
-			'#HR': loadHR,
-			'#IIL': loadIIL,
-			'#GARDER': loadGirder,
-			'#ITEM_OF_MONTH': loadItemOfMonth,
-			'#ANNUAL': loadAnnual,
-			'#UV': loadUnadjustedVouchers,
-			'#OVER_DAYS': loadOverDays,
-			'#OVER_DUES': loadOverDues,
-			'#PDC': loadPDC
-		};
-
-		function tabChanged(tabId) {
-			if (tabLoaders[tabId]) {
-				tabLoaders[tabId]();
 			}
+			else if(tabId=="#PDC"){
+				var table = document.getElementById('RecPDCTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				var table = document.getElementById('PaidPDCTable');
+				while (table.rows.length > 0) {
+					table.deleteRow(0);
+				}
+
+				$.ajax({
+					type: "GET",
+					url: '/dashboard-tabs/pdc',
+					success: function(result) {
+						// For Sales Ageing
+						var salesRows = '';
+						$.each(result['dash_pdc_recv'], function (index, value) {
+							salesRows += `<tr>
+								<td>${value['prefix'] ? value['prefix'] : ''} ${value['pdc_id'] ? value['pdc_id'] : ''}</td>
+								<td>${value['chqdate'] ? moment(value['chqdate']).format('D-M-YY') : ''}</td>
+								<td>${value['ac_name'] ? value['ac_name'] : ''}</td>
+								<td>${value['remarks'] ? value['remarks'] : ''} ${value['bankname'] ? value['bankname'] : ''} ${value['instrumentnumber'] ? value['instrumentnumber'] : ''}</td>
+								<td>${value['amount'] ? value['amount'].toFixed(0) : ''}</td>
+							</tr>`;
+						});
+						$('#RecPDCTable').html(salesRows);
+
+						// For Purchase Ageing
+						var purchaseRows = '';
+						$.each(result['dash_pdc_pay'], function (index, value) {
+							purchaseRows += `<tr>
+								<td>${value['prefix'] ? value['prefix'] : ''} ${value['pdc_id'] ? value['pdc_id'] : ''}</td>
+								<td>${value['chqdate'] ? moment(value['chqdate']).format('D-M-YY') : ''}</td>
+								<td>${value['ac_name'] ? value['ac_name'] : ''}</td>
+								<td>${value['remarks'] ? value['remarks'] : ''} ${value['bankname'] ? value['bankname'] : ''} ${value['instrumentnumber'] ? value['instrumentnumber'] : ''}</td>
+								<td>${value['amount'] ? value['amount'].toFixed(0) : ''}</td>
+							</tr>`;
+						});
+						$('#PaidPDCTable').html(purchaseRows);
+					},
+					error: function() {
+						alert("Error loading PDC data");
+					}
+				});
+
+			}
+			
+
 		}
 
-		document.querySelectorAll('.nav-link-dashboard-tab').forEach(function (tabLink) {
-			tabLink.addEventListener('click', function () {
-				tabChanged(this.getAttribute('data-bs-target'));
-			});
-		});
-
-		// Re-load the tab that is open now (used by the month filters)
 		function getTabData() {
-			var activeTabLink = document.querySelector('.nav-link-dashboard-tab.active');
-			if (activeTabLink) {
-				activeTabLink.click();
+            const activeTabLink = document.querySelector('.nav-link-dashboard-tab.active');
+            if (activeTabLink) {
+                activeTabLink.click();
+            }
+        }
+
+		function getDaySuffix(day) {
+			if (day >= 11 && day <= 13) {
+			return day + 'th';
+			}
+			switch (day % 10) {
+			case 1: return day + 'st';
+			case 2: return day + 'nd';
+			case 3: return day + 'rd';
+			default: return day + 'th';
 			}
 		}
 
-		/* =========================================================
-		   Petty cash
-		   ========================================================= */
+
+		////// PettyCash Starts //////
+		
 		function getPettyCash() {
+
 			var accountId = $('#petty_cash_account_name').val();
 
 			if (!accountId) {
-				$('#PettyCashTable').html('');
-				$('#pettyCashBalance').text('0');
+				alert('Please select account');
 				return;
+			}
+
+			var table = document.getElementById('PettyCashTable');
+			while (table.rows.length > 0) {
+				table.deleteRow(0);
 			}
 
 			$.ajax({
 				type: "GET",
 				url: '/dashboard-tabs/petty-cash',
-				data: { account_id: accountId },
-				beforeSend: function () {
-					$('#PettyCashTable').html(loadingRow(5));
+				data: {
+					account_id: accountId
 				},
+
+				beforeSend: function () {
+					$('#PettyCashTable')
+						.html('<tr><td colspan="6" class="text-center">Loading...</td></tr>');
+				},
+
 				success: function (result) {
+
 					var rows = '';
 					var totalDebit = 0;
 					var totalCredit = 0;
 
-					$.each(result['petty_cash'] || [], function (index, value) {
-						var debit = num(value['debit']);
-						var credit = num(value['credit']);
+					$.each(result['petty_cash'], function (index, value) {
+
+						var debit = value['debit'] ? parseFloat(value['debit']) : 0;
+						var credit = value['credit'] ? parseFloat(value['credit']) : 0;
 
 						totalDebit += debit;
 						totalCredit += credit;
 
-						rows += '<tr>' +
-							td(fmtDate(value['date'])) +
-							td(value['detail']) +
-							td(debit.toFixed(0)) +
-							td(credit.toFixed(0)) +
-							'<td><a href="#UpdatePettyCash" class="js-edit-petty" data-id="' + esc(value['id']) + '">' +
-							'<i class="fas fa-pencil-alt text-success"></i></a></td>' +
-							'</tr>';
+						rows += `<tr>
+							<td>${value['date'] ? moment(value['date']).format('D-M-YY') : ''}</td>
+							<td>${value['detail'] || ''}</td>
+							<td>${debit.toFixed(0)}</td>
+							<td>${credit.toFixed(0)}</td>
+							<td>
+								<a class="modal-with-form"
+									href="#UpdatePettyCash"
+									onclick="getPettyCashDetails(${value['id']})">
+									<i class="fas fa-pencil-alt text-success"></i>
+								</a>
+							</td>
+						</tr>`;
 					});
 
-					$('#pettyCashBalance').text((totalDebit - totalCredit).toLocaleString('en-US', { minimumFractionDigits: 0 }));
-					$('#PettyCashTable').html(rows || emptyRow(5));
+					// Calculate final balance
+					var balance = totalDebit - totalCredit;
+
+					// Update top label
+					$('#pettyCashBalance').text(
+						balance.toLocaleString('en-US', { minimumFractionDigits: 0 })
+					);
+
+					$('#PettyCashTable').html(rows);
 				},
+
 				error: function () {
-					$('#PettyCashTable').html(errorRow(5, 'Error loading data'));
+					$('#PettyCashTable')
+						.html('<tr><td colspan="5" class="text-center text-danger">Error loading data</td></tr>');
 				}
 			});
 		}
 
-		function getPettyCashDetails(id) {
+
+		$(document).ready(function () {
+
+			// ✅ Initialize Select2
+			$('#petty_cash_account_name').select2();
+
+			// ✅ Set textbox value from Select2
+			function setTextboxValue() {
+				var data = $('#petty_cash_account_name').select2('data');
+
+				if (data.length > 0) {
+					$('#petty_extra_detail').val(data[0].text); // 👉 Name
+				} else {
+					$('#petty_extra_detail').val('');
+				}
+			}
+
+			// ✅ Run on page load
+			setTextboxValue();
+
+			// ✅ Load data if already selected (important for user != 2)
+			if ($('#petty_cash_account_name').val()) {
+				getPettyCash();
+			}
+
+			// ✅ On change
+			$('#petty_cash_account_name').on('change', function () {
+				setTextboxValue();
+				getPettyCash();
+			});
+
+		});
+
+		$(document).ready(function () {
+
+			$('#petty_account_name').on('change', function () {
+				let selectedId = $(this).val();
+				let selectedText = $('#petty_account_name option:selected').text();
+
+				// Set hidden ID
+				$('#user_id_hidden').val(selectedId);
+
+				// OPTIONAL: if you want name also in hidden (not needed usually)
+				// $('#user_name_hidden').val(selectedText);
+			});
+
+		});
+
+
+
+
+
+		$(document).on('click', '.modal-with-form', function () {
+
+			// Get selected value from main dropdown
+			var selectedUserId = $('#petty_cash_account_name').val();
+
+			if (selectedUserId) {
+
+				// Set value in modal dropdown
+				$('#petty_account_name').val(selectedUserId).trigger('change');
+
+				// Set hidden input (optional)
+				$('#user_id_hidden').val(selectedUserId);
+			}
+		});
+
+
+		$('#pettyCashForm').submit(function(e) {
+
+			e.preventDefault(); // ❌ stop full page reload
+
+			$.ajax({
+				url: $(this).attr('action'),
+				type: "POST",
+				data: $(this).serialize(),
+
+				success: function(response) {
+
+					if (response.status === 'success') {
+
+						// ✅ Close modal (Magnific Popup)
+						$.magnificPopup.close();
+
+						// ✅ Refresh ONLY table (your existing function)
+						getPettyCash();
+
+						// ✅ Reset form
+						$('#pettyCashForm')[0].reset();
+
+						// ✅ Keep selected account again (important)
+						var selectedUser = $('#petty_cash_account_name').val();
+						$('#user_id_hidden').val(selectedUser);
+
+					}
+				},
+
+				error: function(xhr) {
+					alert('Error saving data');
+				}
+			});
+
+		});
+
+
+		getPettyCash();
+
+			// small delay then highlight last row
+			setTimeout(function() {
+				$('#PettyCashTable tr:last').addClass('table-success');
+		}, 200);
+
+
+
+
+		$('#updatePettyCashForm').submit(function(e) {
+
+			e.preventDefault(); // stop reload
+
+			$.ajax({
+				url: $(this).attr('action'),
+				type: "POST",
+				data: $(this).serialize(),
+
+				success: function(response) {
+
+					if (response.status === 'success') {
+
+						// ✅ Close modal
+						$.magnificPopup.close();
+
+						// ✅ Refresh table
+						getPettyCash();
+
+						// optional
+						// alert('Updated successfully');
+					}
+				},
+
+				error: function() {
+					alert('Error updating data');
+				}
+			});
+
+		});
+
+
+
+
+
+		function getPettyCashDetails(id){
 			$.ajax({
 				type: "GET",
 				url: "/dashboard-tabs/petty-cash/detail",
-				data: { id: id },
-				success: function (result) {
+				data: {id:id},
+				success: function(result){
 					$('#update_id').val(result['id']);
 					$('#update_id_view').val(result['id']);
 					$('#petty_account_name_update').val(result['user_id']).trigger('change');
@@ -1766,96 +4049,41 @@
 					$('#update_date').val(result['date']);
 					$('#update_detail').val(result['detail']);
 				},
-				error: function () {
-					alert("Error loading petty cash entry");
+				error: function(){
+					alert("error");
 				}
 			});
 		}
 
-		$(document).ready(function () {
 
-			$('#petty_cash_account_name').select2();
-
-			// Load the table for the preselected user (once)
-			if ($('#petty_cash_account_name').val()) {
-				getPettyCash();
-			}
-
-			$('#petty_cash_account_name').on('change', getPettyCash);
-
-			// Keep the hidden user ids in step with the selects
-			$('#petty_account_name').on('change', function () {
-				$('#user_id_hidden').val($(this).val());
-			});
-			$(document).on('change', '#petty_account_name_update', function () {
-				$('#user_id_hidden_update').val($(this).val());
-			});
-		});
-
-		// "New Entry": preselect the account shown in the main dropdown (the popup itself is opened by the theme)
-		$(document).on('click', '#newPettyEntryBtn', function () {
-			var selectedUserId = $('#petty_cash_account_name').val();
-			if (selectedUserId) {
-				$('#petty_account_name').val(selectedUserId).trigger('change');
-				$('#user_id_hidden').val(selectedUserId);
-			}
-		});
-
-		// Pencil icon in the table: load the entry and open the update popup
-		$(document).on('click', '.js-edit-petty', function (e) {
+		$(document).on('click', '.modal-with-form', function(e) {
 			e.preventDefault();
 
-			getPettyCashDetails($(this).data('id'));
+			var id = $(this).attr('onclick').match(/\d+/)[0];
+
+			getPettyCashDetails(id);
 
 			$.magnificPopup.open({
-				items: { src: '#UpdatePettyCash' },
+				items: {
+					src: '#UpdatePettyCash'
+				},
 				type: 'inline',
-				closeOnBgClick: false,
-				enableEscapeKey: false,
-				showCloseBtn: true
+				closeOnBgClick: false,   // ✅ IMPORTANT (disable outside click)
+				enableEscapeKey: false,  // optional (disable ESC close)
+				showCloseBtn: true       // keep close button
 			});
 		});
 
-		function submitPettyForm(form, fallbackError, onSuccess) {
-			var $btn = $(form).find('button[type="submit"]');
-			$btn.prop('disabled', true);
 
-			$.ajax({
-				url: $(form).attr('action'),
-				type: "POST",
-				data: $(form).serialize(),
-				success: function (response) {
-					if (response && response.status === 'success') {
-						$.magnificPopup.close();
-						getPettyCash();
-						if (onSuccess) onSuccess();
-					} else {
-						alert((response && response.message) || fallbackError);
-					}
-				},
-				error: function (xhr) {
-					alert((xhr.responseJSON && xhr.responseJSON.message) || fallbackError);
-				},
-				complete: function () {
-					$btn.prop('disabled', false);
-				}
-			});
-		}
+		$(document).on('change', '#petty_account_name_update', function () {
+			let selectedId = $(this).val();
 
-		$('#pettyCashForm').on('submit', function (e) {
-			e.preventDefault();
-			submitPettyForm(this, 'Error saving data', function () {
-				$('#pettyCashForm')[0].reset();
-				// keep the selected account for the next entry
-				$('#user_id_hidden').val($('#petty_cash_account_name').val());
-			});
+			$('#user_id_hidden_update').val(selectedId);
 		});
 
-		$('#updatePettyCashForm').on('submit', function (e) {
-			e.preventDefault();
-			submitPettyForm(this, 'Error updating data');
-		});
 
-	</script>
-	</body>
+
+		////// PettyCash Ends //////
+
+	</script>									
 </html>
