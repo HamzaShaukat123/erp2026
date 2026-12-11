@@ -160,6 +160,7 @@
 				var browserField = document.getElementById('browser_id');
 				var passwordField = document.getElementById('password');
 				var submitting = false;
+				var lockedFields = form.querySelectorAll('input[name="username"], input[name="password"], input[name="otp"]');
 
 				// Show / hide password
 				document.getElementById('showPasswordToggle').addEventListener('change', function () {
@@ -169,11 +170,22 @@
 				function lockButton() {
 					button.disabled = true;
 					button.textContent = 'Please wait...';
+					submitting = true;
+					// read-only (not disabled), so the values are still sent with the form
+					lockedFields.forEach(function (field) {
+						field.readOnly = true;
+						field.style.opacity = '0.7';
+					});
 				}
 
 				function unlockButton() {
 					button.disabled = false;
 					button.textContent = 'Continue';
+					submitting = false;
+					lockedFields.forEach(function (field) {
+						field.readOnly = false;
+						field.style.opacity = '';
+					});
 				}
 
 				// Coming back with the browser Back button: make the form usable again
@@ -199,6 +211,12 @@
 				fingerprintReady.catch(function () { /* handled when the form is submitted */ });
 
 				form.addEventListener('submit', function (event) {
+					// Already submitting (for example Enter pressed again): ignore
+					if (submitting) {
+						event.preventDefault();
+						return;
+					}
+
 					errorBox.style.display = 'none';
 
 					// Browser id already known: submit normally (Enter key works too)
