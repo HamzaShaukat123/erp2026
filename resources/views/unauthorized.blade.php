@@ -45,6 +45,18 @@
 				</section>
 			</div>
 		</section>
-		@include('layouts.footerlinks')
+
+		<script>
+			window.addEventListener('load', function () {
+				document.querySelectorAll('body *').forEach(function (el) {
+					var pos = getComputedStyle(el).position;
+					if ((pos === 'fixed' || pos === 'absolute') &&
+						el.offsetWidth >= window.innerWidth * 0.9 &&
+						el.offsetHeight >= window.innerHeight * 0.9) {
+						el.style.display = 'none';
+					}
+				});
+			});
+		</script>
 	</body>
 </html>
