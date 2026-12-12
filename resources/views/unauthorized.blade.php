@@ -1,4 +1,4 @@
-@include('../layouts.header')
+<!-- @include('../layouts.header')
 	<body>
 		<section class="body">
 			@include('../layouts.pageheader')			
@@ -17,5 +17,34 @@
 			</div>
 		</section>
         @include('../layouts.footerlinks')
+	</body>
+</html> -->
+
+
+@include('layouts.header')
+	<body>
+		<section class="body">
+			@include('layouts.pageheader')
+			<div class="inner-wrapper cust-pad">
+				<section role="main" class="content-body" style="margin:0px">
+					<div class="row">
+						<div class="col-lg-12">
+							<div class="main-error mb-3">
+								<h2 class="error-code text-dark text-center font-weight-semibold m-0">
+									<i class="fa fa-ban" aria-hidden="true"></i> Access Denied
+								</h2>
+								<p class="error-explanation text-center">We're sorry, you are not allowed to access this page.</p>
+								<a href="{{ url('/') }}"
+								   onclick="if (history.length > 1) { history.back(); return false; }"
+								   class="text-center d-block">
+									<i class="fa fa-arrow-left" aria-hidden="true"></i> Go Back
+								</a>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</section>
+		@include('layouts.footerlinks')
 	</body>
 </html>
