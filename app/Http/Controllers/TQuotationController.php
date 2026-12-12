@@ -152,7 +152,9 @@ class TquotationController extends Controller
             }
         }
 
-        return redirect()->route('all-tquotation');
+        // return redirect()->route('all-tquotation');
+
+        return redirect()->route('show-tquotation', $pur_2_id['Sal_inv_no']);
     }
 
     public function edit($id)
@@ -278,7 +280,9 @@ class TquotationController extends Controller
             }
         }
 
-        return redirect()->route('all-tquotation');
+        // return redirect()->route('all-tquotation');
+
+        return redirect()->route('show-tquotation',$request->pur2_id);
     }
 
     public function destroy(Request $request)
