@@ -2,18 +2,33 @@
 
     use Illuminate\Support\Facades\Route;
 
-    Route::get('/login', [App\Http\Controllers\UsersController::class, 'loginScreen'])->name('login');
-    Route::post('/login', [App\Http\Controllers\UsersController::class, 'login'])->name('userlogin');
+    /*
+    |--------------------------------------------------------------------------
+    | Role guard helper
+    |--------------------------------------------------------------------------
+    | Runs a controller method only for the listed roles (session('user_role')),
+    | otherwise answers 403. No new middleware file is needed.
+    | Role 1 is treated as the admin role, role 2 as the second management role
+    | (the same numbers the Blade pages already use). Change them here if needed.
+    */
+    $onlyRoles = function (array $roles, array $action) {
+        return function () use ($roles, $action) {
+            abort_unless(in_array((int) session('user_role'), $roles, true), 403);
+            return app()->call($action);
+        };
+    };
 
+    // Login: one GET and one POST, both for guests only. The POST is throttled per IP.
+    // (Also add a per-username attempt limit inside UsersController@login.)
     Route::middleware(['guest'])->group(function () {
         Route::get('/login', [App\Http\Controllers\UsersController::class, 'loginScreen'])->name('login');
+        Route::post('/login', [App\Http\Controllers\UsersController::class, 'login'])->middleware('throttle:30,1')->name('userlogin');
     });
 
-    Route::middleware(['checkPermission:view'])->group(function () {
+    Route::middleware(['auth', 'checkPermission:view'])->group(function () {
 
         Route::get('/user/all-users', [App\Http\Controllers\UsersController::class, 'index'])->name('all-users');
         Route::get('/user/reg-devices', [App\Http\Controllers\UsersController::class, 'getRegDevices'])->name('all-user-reg-devices');
-        Route::delete('/user/del-devices/{id}', [App\Http\Controllers\UsersController::class, 'delUserDevices'])->name('del-user-devices');
         Route::get('/user-role/all-roles', [App\Http\Controllers\UserRoleController::class, 'index'])->name('all-roles');
         Route::get('/item-groups/all-groups', [App\Http\Controllers\ItemGroupsController::class, 'index'])->name('all-item-groups');
         Route::get('/items/all-items', [App\Http\Controllers\ItemsController::class, 'index'])->name('all-items');
@@ -46,10 +61,9 @@
         Route::get('/tquotation/all-tquotation', [App\Http\Controllers\TQuotationController::class, 'index'])->name('all-tquotation');
         Route::get('/weight/all-weight', [App\Http\Controllers\WeightController::class, 'index'])->name('all-weight');
         Route::get('/pdc/all-pdc', [App\Http\Controllers\PDCController::class, 'index'])->name('all-pdc');
+        Route::get('/salesageing/all-salesageing', [App\Http\Controllers\SalesAgeingController::class, 'index'])->name('all-salesageing');
         Route::get('/po/show/{id}', [App\Http\Controllers\PoController::class, 'show'])->name('show-po');
         Route::get('/coa/show/{ac_code}', [App\Http\Controllers\COAController::class, 'show'])->name('show-acc');
-        Route::post('/coa-city/update', [App\Http\Controllers\COACityController::class, 'update'])->name('update-acc-city');
-        Route::post('/coa-area/update', [App\Http\Controllers\COAAreaController::class, 'update'])->name('update-acc-area');
         Route::get('/purchase2/show/{id}', [App\Http\Controllers\Purchase2Controller::class, 'show'])->name('show-purchases2');
         Route::get('/sales/saleinvoice/view/{id}', [App\Http\Controllers\SalesController::class, 'showNew'])->name('show-sale-invoice');
         Route::get('/sales2/show/{id}', [App\Http\Controllers\Sales2Controller::class, 'show'])->name('show-sales2');
@@ -64,7 +78,7 @@
         Route::get('/vouchers/show/{id}', [App\Http\Controllers\JV1Controller::class, 'show'])->name('show-jv1');
         Route::get('/vouchers2/show/{id}', [App\Http\Controllers\JV2Controller::class, 'show'])->name('show-jv2');
         Route::get('/tbad_dabs/show/{id}', [App\Http\Controllers\TBadDabsController::class, 'show'])->name('show-tbad-dabs');
-        
+
         Route::get('/tstock_in/tstock_in_invoice/view/{id}', [App\Http\Controllers\TStockInController::class, 'show'])->name('show-tstock-in-invoice');
         Route::get('/tstock_out/tstock_out/view/{id}', [App\Http\Controllers\TStockOutController::class, 'show'])->name('show-tstock-out-invoice');
         Route::post('/tstock_out/show/update', [App\Http\Controllers\TStockOutController::class, 'updatebill'])->name('update-tstock-out-bill-number');
@@ -93,11 +107,11 @@
         Route::get('/quotation/download/{id}', [App\Http\Controllers\QuotationController::class, 'downloadAtt'])->name('quotation-att-download');
         Route::get('/quotation/view/{id}', [App\Http\Controllers\QuotationController::class, 'view'])->name('show-quotation-att');
         Route::get('/tstock_in/download/{id}', [App\Http\Controllers\TStockInController::class, 'downloadAtt'])->name('tstock-in-att-download');
-        Route::get('/tstock_in/view/{id}', [App\Http\Controllers\TStockInController::class, 'view'])->name('show-tstock-in-att'); 
+        Route::get('/tstock_in/view/{id}', [App\Http\Controllers\TStockInController::class, 'view'])->name('show-tstock-in-att');
         Route::get('/tstock_out/download/{id}', [App\Http\Controllers\TStockOutController::class, 'downloadAtt'])->name('tstock-out-att-download');
         Route::get('/tstock_out/view/{id}', [App\Http\Controllers\TStockOutController::class, 'view'])->name('show-tstock-out-att');
         Route::get('/stock_in/download/{id}', [App\Http\Controllers\StockInController::class, 'downloadAtt'])->name('stock-in-att-download');
-        Route::get('/stock_in/viewAtt/{id}', [App\Http\Controllers\StockInController::class, 'view'])->name('show-stock-in-att'); 
+        Route::get('/stock_in/viewAtt/{id}', [App\Http\Controllers\StockInController::class, 'view'])->name('show-stock-in-att');
         Route::get('/stock_out/download/{id}', [App\Http\Controllers\StockOutController::class, 'downloadAtt'])->name('stock-out-att-download');
         Route::get('/pdc/download/{id}', [App\Http\Controllers\PDCController::class, 'downloadAtt'])->name('pdc-att-download');
         Route::get('/stock_out/view/{id}', [App\Http\Controllers\StockOutController::class, 'view'])->name('show-stock-out-att');
@@ -111,7 +125,7 @@
 
     });
 
-    Route::middleware(['checkPermission:add'])->group(function () {
+    Route::middleware(['auth', 'checkPermission:add'])->group(function () {
 
         Route::post('/user/create', [App\Http\Controllers\UsersController::class, 'createUser'])->name('new-user');
         Route::post('/user/create/validate', [App\Http\Controllers\UsersController::class, 'createValidation'])->name('new-user-validation');
@@ -119,7 +133,7 @@
         Route::get('/user-role/new', [App\Http\Controllers\UserRoleController::class, 'create'])->name('new-role');
         Route::post('/user-role/create', [App\Http\Controllers\UserRoleController::class, 'store'])->name('create-role');
         Route::post('/item-groups/create', [App\Http\Controllers\ItemGroupsController::class, 'store'])->name('store-item-group');
-        Route::get('/items/new', [App\Http\Controllers\ItemsController::class, 'create'])->name('create-item'); 
+        Route::get('/items/new', [App\Http\Controllers\ItemsController::class, 'create'])->name('create-item');
         Route::post('/items/create', [App\Http\Controllers\ItemsController::class, 'store'])->name('store-item');
         Route::post('/coa/create', [App\Http\Controllers\COAController::class, 'store'])->name('store-acc');
         Route::post('/item2/create', [App\Http\Controllers\Item2Controller::class, 'store'])->name('store-item-2');
@@ -133,23 +147,23 @@
         Route::get('/vouchers2/getpdc/', [App\Http\Controllers\JV2Controller::class, 'getpdc'])->name('get-unajusted-pdc');
         Route::get('/purchase2/new', [App\Http\Controllers\Purchase2Controller::class, 'create'])->name('new-purchases2');
         Route::post('/purchase2/create', [App\Http\Controllers\Purchase2Controller::class, 'store'])->name('store-purchases2');
-        Route::get('/tbad_dabs/new', [App\Http\Controllers\TBadDabsController::class, 'create'])->name('create-tbad-dabs'); 
+        Route::get('/tbad_dabs/new', [App\Http\Controllers\TBadDabsController::class, 'create'])->name('create-tbad-dabs');
         Route::post('/tbad_dabs/create', [App\Http\Controllers\TBadDabsController::class, 'store'])->name('store-tbad-dabs-entry');
         Route::get('/po/new', [App\Http\Controllers\PoController::class, 'create'])->name('new-po');
         Route::post('/po/create', [App\Http\Controllers\PoController::class, 'store'])->name('store-po');
         Route::get('/tpo/new', [App\Http\Controllers\TpoController::class, 'create'])->name('new-tpo');
         Route::post('/tpo/create', [App\Http\Controllers\TpoController::class, 'store'])->name('store-tpo');
-        Route::get('/quotation/new', [App\Http\Controllers\QuotationController::class, 'create'])->name('create-quotation-invoice'); 
+        Route::get('/quotation/new', [App\Http\Controllers\QuotationController::class, 'create'])->name('create-quotation-invoice');
         Route::post('/quotation/create', [App\Http\Controllers\QuotationController::class, 'store'])->name('store-quotation-invoice');
         Route::post('/coa-sub-heads/create', [App\Http\Controllers\COASubHeadsController::class, 'store'])->name('store-acc-sub-heads-groups');
         Route::post('/coa-groups/create', [App\Http\Controllers\COAGroupsController::class, 'store'])->name('store-acc-groups');
-        
-        Route::get('/sales/new', [App\Http\Controllers\SalesController::class, 'create'])->name('create-sale-invoice'); 
-        Route::get('/stock_out/new', [App\Http\Controllers\StockOutController::class, 'create'])->name('create-stock-out-invoice'); 
+
+        Route::get('/sales/new', [App\Http\Controllers\SalesController::class, 'create'])->name('create-sale-invoice');
+        Route::get('/stock_out/new', [App\Http\Controllers\StockOutController::class, 'create'])->name('create-stock-out-invoice');
         Route::post('/stock_out/create', [App\Http\Controllers\StockOutController::class, 'store'])->name('store-stock-out-invoice');
-        Route::get('/item2/new', [App\Http\Controllers\Item2Controller::class, 'create'])->name('create-item-2'); 
-        Route::get('/pdc/new', [App\Http\Controllers\PDCController::class, 'create'])->name('create-pdc-multiple'); 
-        Route::get('/stock_in/new', [App\Http\Controllers\StockInController::class, 'create'])->name('create-stock-in-invoice'); 
+        Route::get('/item2/new', [App\Http\Controllers\Item2Controller::class, 'create'])->name('create-item-2');
+        Route::get('/pdc/new', [App\Http\Controllers\PDCController::class, 'create'])->name('create-pdc-multiple');
+        Route::get('/stock_in/new', [App\Http\Controllers\StockInController::class, 'create'])->name('create-stock-in-invoice');
         Route::get('/purchase1/new', [App\Http\Controllers\PurchaseController::class, 'create'])->name('new-purchases1');
         Route::post('/purchase1/create', [App\Http\Controllers\PurchaseController::class, 'store'])->name('store-purchases1');
         Route::get('/tquotation/new', [App\Http\Controllers\TQuotationController::class, 'create'])->name('new-tquotation');
@@ -158,21 +172,20 @@
         Route::post('/weight/create', [App\Http\Controllers\WeightController::class, 'store'])->name('store-weight');
         Route::post('/complains/create', [App\Http\Controllers\ComplainsController::class, 'store'])->name('store-complains');
         Route::post('/stock_in/create', [App\Http\Controllers\StockInController::class, 'store'])->name('store-stock-in-invoice');
-        Route::get('/bad_dabs/new', [App\Http\Controllers\BadDabsController::class, 'create'])->name('create-bad-dabs'); 
+        Route::get('/bad_dabs/new', [App\Http\Controllers\BadDabsController::class, 'create'])->name('create-bad-dabs');
         Route::post('/bad_dabs/create', [App\Http\Controllers\BadDabsController::class, 'store'])->name('store-bad-dabs-entry');
         Route::get('/sales2/new', [App\Http\Controllers\Sales2Controller::class, 'create'])->name('new-sales2');
         Route::post('/sales2/create', [App\Http\Controllers\Sales2Controller::class, 'store'])->name('store-sales2');
-        Route::get('/tstock_out/new', [App\Http\Controllers\TStockOutController::class, 'create'])->name('create-tstock-out-invoice'); 
+        Route::get('/tstock_out/new', [App\Http\Controllers\TStockOutController::class, 'create'])->name('create-tstock-out-invoice');
         Route::post('/tstock_out/create', [App\Http\Controllers\TStockOutController::class, 'store'])->name('store-tstock-out-invoice');
-        Route::get('/tstock_in/new', [App\Http\Controllers\TStockInController::class, 'create'])->name('create-tstock-in-invoice'); 
+        Route::get('/tstock_in/new', [App\Http\Controllers\TStockInController::class, 'create'])->name('create-tstock-in-invoice');
         Route::post('/tstock_in/create', [App\Http\Controllers\TStockInController::class, 'store'])->name('store-tstock-in-invoice');
         Route::post('/pdc/create-multiple', [App\Http\Controllers\PDCController::class, 'storeMultiple'])->name('store-pdc-multiple');
         Route::post('/pdc/create', [App\Http\Controllers\PDCController::class, 'store'])->name('store-pdc');
-        Route::get('/vouchers2/pendingInvoice/{id}', [App\Http\Controllers\JV2Controller::class, 'pendingInvoice'])->name('jv2-pend-invoices');
-        Route::get('/vouchers2/purpendingInvoice/{id}', [App\Http\Controllers\JV2Controller::class, 'purpendingInvoice'])->name('jv2-pur-pend-invoices');
+        // (the two pendingInvoice lookups used to be repeated here; they now live once in the auth group below)
     });
 
-    Route::middleware(['checkPermission:edit'])->group(function () {
+    Route::middleware(['auth', 'checkPermission:edit'])->group(function () {
 
         Route::get('/user/details', [App\Http\Controllers\UsersController::class, 'getUserDetails'])->name('user-details');
         Route::post('/user/change-credentials', [App\Http\Controllers\UsersController::class, 'changeCredentials'])->name('change-user-credentials');
@@ -202,6 +215,8 @@
         Route::post('/coa/update', [App\Http\Controllers\COAController::class, 'update'])->name('update-acc');
         Route::get('/coa-city/detail', [App\Http\Controllers\COACityController::class, 'show'])->name('coa-city-detail');
         Route::get('/coa-area/detail', [App\Http\Controllers\COAAreaController::class, 'show'])->name('coa-area-detail');
+        Route::post('/coa-city/update', [App\Http\Controllers\COACityController::class, 'update'])->name('update-acc-city');
+        Route::post('/coa-area/update', [App\Http\Controllers\COAAreaController::class, 'update'])->name('update-acc-area');
         Route::post('/coa-groups/update', [App\Http\Controllers\COAGroupsController::class, 'update'])->name('update-acc-groups');
         Route::post('/coa-sub-heads/update', [App\Http\Controllers\COASubHeadsController::class, 'update'])->name('update-acc-sub-heads-groups');
         Route::post('/vouchers/update', [App\Http\Controllers\JV1Controller::class, 'update'])->name('update-jv1');
@@ -217,14 +232,14 @@
         Route::post('/purchase2/update', [App\Http\Controllers\Purchase2Controller::class, 'update'])->name('update-purchases2');
         Route::post('/stock_in/update', [App\Http\Controllers\StockInController::class, 'update'])->name('update-stock-in-invoice');
         Route::post('/bad_dabs/update', [App\Http\Controllers\BadDabsController::class, 'update'])->name('update-bad-dabs');
-        Route::get('/stock_in/{id}', [App\Http\Controllers\StockInController::class, 'edit'])->name('edit-stock-in-invoice');
+        // whereNumber: without it /stock_in/{id} also swallowed /stock_in/attachements (registered later)
+        Route::get('/stock_in/{id}', [App\Http\Controllers\StockInController::class, 'edit'])->whereNumber('id')->name('edit-stock-in-invoice');
         Route::get('/bad_dabs/edit/{id}', [App\Http\Controllers\BadDabsController::class, 'edit'])->name('edit-bad-dabs-entry');
         Route::get('/sales/edit/{id}', [App\Http\Controllers\SalesController::class, 'edit'])->name('edit-sale-invoice');
         Route::post('/sales/update', [App\Http\Controllers\SalesController::class, 'update'])->name('update-sale-invoice');
         Route::post('/tbad_dabs/update', [App\Http\Controllers\TBadDabsController::class, 'update'])->name('update-tbad-dabs');
         Route::get('/coa/activate/{id}', [App\Http\Controllers\COAController::class, 'activate'])->name('activate-acc');
-        Route::get('/vouchers2/pendingInvoice/{id}', [App\Http\Controllers\JV2Controller::class, 'pendingInvoice'])->name('jv2-pend-invoices');
-        Route::get('/vouchers2/purpendingInvoice/{id}', [App\Http\Controllers\JV2Controller::class, 'purpendingInvoice'])->name('jv2-pur-pend-invoices');
+        // (the two pendingInvoice lookups used to be repeated here; they now live once in the auth group below)
         Route::get('/sales2/edit/{id}', [App\Http\Controllers\Sales2Controller::class, 'edit'])->name('edit-sales2');
         Route::post('/sales2/update', [App\Http\Controllers\Sales2Controller::class, 'update'])->name('update-sales2');
         Route::post('/pdc/update', [App\Http\Controllers\PDCController::class, 'update'])->name('update-pdc');
@@ -233,7 +248,9 @@
         Route::post('/tstock_in/tstock_in_invoice/update', [App\Http\Controllers\TStockInController::class, 'update'])->name('update-tstock-in-invoice');
     });
 
-    Route::middleware(['checkPermission:delete'])->group(function () {
+    Route::middleware(['auth', 'checkPermission:delete'])->group(function () {
+        Route::delete('/user/del-devices/{id}', [App\Http\Controllers\UsersController::class, 'delUserDevices'])->name('del-user-devices');
+        Route::post('/salesageing/delete', [App\Http\Controllers\SalesAgeingController::class, 'destroy'])->name('delete-salesageing');
         Route::post('/item-groups/delete', [App\Http\Controllers\ItemGroupsController::class, 'destroy'])->name('delete-item-group');
         Route::post('/items/delete', [App\Http\Controllers\ItemsController::class, 'destroy'])->name('delete-item');
         Route::post('/item2/delete', [App\Http\Controllers\Item2Controller::class, 'destroy'])->name('delete-item-2');
@@ -263,7 +280,7 @@
         Route::post('/tstock_out/delete', [App\Http\Controllers\TStockOutController::class, 'destroy'])->name('delete-tstock-out-invoice');
     });
 
-    Route::middleware(['checkPermission:att_add'])->group(function () {
+    Route::middleware(['auth', 'checkPermission:att_add'])->group(function () {
         Route::post('/coa/addAtt/', [App\Http\Controllers\COAController::class, 'addAtt'])->name('coa-att-add');
         Route::post('/vouchers/addAtt/', [App\Http\Controllers\JV1Controller::class, 'addAtt'])->name('jv1-att-add');
         Route::post('/vouchers2/addAtt/', [App\Http\Controllers\JV2Controller::class, 'addAtt'])->name('jv2-att-add');
@@ -285,7 +302,7 @@
         Route::post('/complains/addAtt/', [App\Http\Controllers\ComplainsController::class, 'addAtt'])->name('complains-att-add');
     });
 
-    Route::middleware(['checkPermission:att_delete'])->group(function () {
+    Route::middleware(['auth', 'checkPermission:att_delete'])->group(function () {
         Route::delete('/coa/deleteAtt/{id}', [App\Http\Controllers\COAController::class, 'deleteAtt'])->name('coa-att-delete');
         Route::delete('/vouchers/deleteAttachment/{id}', [App\Http\Controllers\JV1Controller::class, 'deleteAtt'])->name('jv1-att-delete');
         Route::delete('/purchase1/deleteAttachment/{id}', [App\Http\Controllers\PurchaseController::class, 'deleteAtt'])->name('purc1-att-delete');
@@ -306,10 +323,7 @@
         Route::delete('/vouchers2/deleteAttachment/{id}', [App\Http\Controllers\JV2Controller::class, 'deleteAtt'])->name('jv2-att-delete');
     });
 
-    Route::middleware(['checkPermission:report'])->group(function () {
-    });
-
-    Route::middleware(['checkPermission:print'])->group(function (){
+    Route::middleware(['auth', 'checkPermission:print'])->group(function (){
 
         Route::get('/coa/print', [App\Http\Controllers\COAController::class, 'print'])->name('print-acc');
         Route::get('/coa/excel', [App\Http\Controllers\COAController::class, 'chartExcel'])->name('chart-excel');
@@ -339,12 +353,13 @@
         Route::get('/tquotation/generatePDF/', [App\Http\Controllers\TQuotationController::class, 'generatePDF'])->name('print-tqout-invoice');
     });
 
-    Route::middleware(['auth'])->group(function () {
+    Route::middleware(['auth'])->group(function () use ($onlyRoles) {
         Route::get('/home', [App\Http\Controllers\HomeController::class, 'index']);
         Route::get('/', [App\Http\Controllers\HomeController::class, 'index']);
-        Route::get('/backup-database', [App\Http\Controllers\DatabaseBackupController::class, 'backupDatabase'])->name('backup.database');
-        Route::get('/backup-files', [App\Http\Controllers\DatabaseBackupController::class, 'downloadZip'])->name('backup.files');
 
+        // Backups: admin only (before, any logged-in user could download the database)
+        Route::get('/backup-database', $onlyRoles([1], [App\Http\Controllers\DatabaseBackupController::class, 'backupDatabase']))->name('backup.database');
+        Route::get('/backup-files', $onlyRoles([1], [App\Http\Controllers\DatabaseBackupController::class, 'downloadZip']))->name('backup.files');
 
         Route::post('/logout', [App\Http\Controllers\UsersController::class, 'logout'])->name('logout');
         Route::get('/validate-user-password', [App\Http\Controllers\UsersController::class, 'getUserPassword'])->name('validate-user-password');
@@ -357,6 +372,8 @@
         Route::get('/vouchers/detail', [App\Http\Controllers\JV1Controller::class, 'getJVDetails'])->name('get-jv1-details');
         Route::get('/vouchers2/getItems/{id}', [App\Http\Controllers\JV2Controller::class, 'getItems'])->name('get-pdc-items');
         Route::get('/vouchers/getItems/{id}', [App\Http\Controllers\JV1Controller::class, 'getItems'])->name('get-pdc-items-jv1');
+        Route::get('/vouchers2/pendingInvoice/{id}', [App\Http\Controllers\JV2Controller::class, 'pendingInvoice'])->name('jv2-pend-invoices');
+        Route::get('/vouchers2/purpendingInvoice/{id}', [App\Http\Controllers\JV2Controller::class, 'purpendingInvoice'])->name('jv2-pur-pend-invoices');
         Route::get('/purchase2/getunclosed/', [App\Http\Controllers\Purchase2Controller::class, 'getunclosed'])->name('get-unclosed-purc2-invoice');
         Route::get('/purchase2/getunclosedstockin/', [App\Http\Controllers\Purchase2Controller::class, 'getunclosedstockin'])->name('get-unclosed-purc2stockin-invoice');
         Route::get('/purchase2/getItems/{id}', [App\Http\Controllers\Purchase2Controller::class, 'getItems'])->name('get-purc2-items');
@@ -398,15 +415,18 @@
         Route::get('/pdc/attachements', [App\Http\Controllers\PDCController::class, 'getAttachements'])->name('get-pdc-att');
         Route::get('/vouchers2/attachements', [App\Http\Controllers\JV2Controller::class, 'getAttachements'])->name('get-jv2-att');
         Route::get('/purchase1/attachements', [App\Http\Controllers\PurchaseController::class, 'getAttachements'])->name('get-purc1-att');
+
+        // Modules: viewing stays open to every logged-in user, changing them is admin only
         Route::get('/modules/all-modules', [App\Http\Controllers\ModulesController::class, 'index'])->name('all-modules');
-        Route::post('/modules/add', [App\Http\Controllers\ModulesController::class, 'store'])->name('add-module');
-        Route::post('/modules/update', [App\Http\Controllers\ModulesController::class, 'update'])->name('update-module');
+        Route::post('/modules/add', $onlyRoles([1], [App\Http\Controllers\ModulesController::class, 'store']))->name('add-module');
+        Route::post('/modules/update', $onlyRoles([1], [App\Http\Controllers\ModulesController::class, 'update']))->name('update-module');
         Route::get('/modules/details', [App\Http\Controllers\ModulesController::class, 'getModuleDetails'])->name('get-module-details');
+
         Route::get('/unauthorized', function () {
             return view('unauthorized');
         })->name('unauthorized');
 
-       Route::post('/keep-alive', function () {
+        Route::post('/keep-alive', function () {
             session()->regenerate();
 
             \DB::table('users')
@@ -419,37 +439,37 @@
         Route::post('/heartbeat', [App\Http\Controllers\UsersController::class, 'heartbeat'])->name('heartbeat');
         Route::post('/offline', [App\Http\Controllers\UsersController::class, 'offline'])->name('offline');
         Route::get('/active-users', [App\Http\Controllers\UsersController::class, 'getActiveUsers'])->name('active-users');
-        
+
         // Dashboard Tabs
 
         // Pending Invoices Tab
         Route::get('/dashboard-tabs/pending-invoices', [App\Http\Controllers\DashboardPendingInvoicesTabController::class, 'PENDING_INVOICES']);
 
-
         // Bill Not Recvd Tab
         Route::get('/dashboard-tabs/bill-not', [App\Http\Controllers\DashboardBillNotRecievedTabController::class, 'BillNotRecvd']);
 
+        // HR, IIL, GARDER, ITEM OF THE MONTH and ANNUAL tabs: the page only shows them to roles 1 and 2,
+        // so the data routes are limited to the same roles (before, any logged-in user could call them)
+
         // HR Tab
-        Route::get('/dashboard-tabs/hr', [App\Http\Controllers\DashboardHRTabController::class, 'HR']);
-        Route::get('/dashboard-tabs/hr/monthlyTonage', [App\Http\Controllers\DashboardHRTabController::class, 'monthlyTonage']);
-        Route::get('/dashboard-tabs/hr/monthlyTonageOfCustomer', [App\Http\Controllers\DashboardHRTabController::class, 'monthlyTonageOfCustomer']);
+        Route::get('/dashboard-tabs/hr', $onlyRoles([1, 2], [App\Http\Controllers\DashboardHRTabController::class, 'HR']));
+        Route::get('/dashboard-tabs/hr/monthlyTonage', $onlyRoles([1, 2], [App\Http\Controllers\DashboardHRTabController::class, 'monthlyTonage']));
+        Route::get('/dashboard-tabs/hr/monthlyTonageOfCustomer', $onlyRoles([1, 2], [App\Http\Controllers\DashboardHRTabController::class, 'monthlyTonageOfCustomer']));
 
         // IIL Tab
-        Route::get('/dashboard-tabs/iil', [App\Http\Controllers\DashboardIILTabController::class, 'IIL']);
+        Route::get('/dashboard-tabs/iil', $onlyRoles([1, 2], [App\Http\Controllers\DashboardIILTabController::class, 'IIL']));
 
         // GARDER Tab
-        Route::get('/dashboard-tabs/garder', [App\Http\Controllers\DashboardGARDERTabController::class, 'GARDER']);
+        Route::get('/dashboard-tabs/garder', $onlyRoles([1, 2], [App\Http\Controllers\DashboardGARDERTabController::class, 'GARDER']));
 
         // ITEM OF THE MONTH Tab
-        Route::get('/dashboard-tabs/item-of-the-month', [App\Http\Controllers\DashboardItemOfTheMonthTabController::class, 'ItemOfMonth']);
-
+        Route::get('/dashboard-tabs/item-of-the-month', $onlyRoles([1, 2], [App\Http\Controllers\DashboardItemOfTheMonthTabController::class, 'ItemOfMonth']));
 
         // ANNUAL Tab
-        Route::get('/dashboard-tabs/annual', [App\Http\Controllers\DashboardANNUALTabController::class, 'ANNUAL']);
+        Route::get('/dashboard-tabs/annual', $onlyRoles([1, 2], [App\Http\Controllers\DashboardANNUALTabController::class, 'ANNUAL']));
 
         // Un Adjusted Vouchers Tab
         Route::get('/dashboard-tabs/uv', [App\Http\Controllers\DashboardUnAdjustedVouchersTabController::class, 'UV']);
-
 
         // Over Days Tab
         Route::get('/dashboard-tabs/over-days', [App\Http\Controllers\DashboardOverDaysTabController::class, 'OverDays']);
@@ -460,19 +480,38 @@
         // PDC Tab
         Route::get('/dashboard-tabs/pdc', [App\Http\Controllers\DashboardPDCTabController::class, 'PDC']);
 
-
-        // Petty Cash Tab
+        // Petty Cash Tab (the controller must also check that the account_id / entry belongs to the user)
         Route::get('/dashboard-tabs/petty-cash', [App\Http\Controllers\DashboardPettyCashTabController::class, 'PettyCash']);
         Route::post('/dashboard-tabs/petty-cash/create', [App\Http\Controllers\DashboardPettyCashTabController::class, 'store'])->name('store-petty');
         Route::post('/dashboard-tabs/petty-cash/update', [App\Http\Controllers\DashboardPettyCashTabController::class, 'update'])->name('update-petty');
         Route::get('/dashboard-tabs/petty-cash/detail', [App\Http\Controllers\DashboardPettyCashTabController::class, 'getPettyCashDetails'])->name('get-petty-details');
-       
-       
 
+        // Test email: admin only
+        Route::get('/send-email', $onlyRoles([1], [App\Http\Controllers\UsersController::class, 'sendEmail']));
 
+        // Games (now for logged-in users only)
+        Route::get('/snake', function () {
+            return view('games.snake');
+        })->name('games.snake');
+
+        Route::get('/tictactoe', function () {
+            return view('games.tictactoe');
+        })->name('games.tictactoe');
+
+        Route::get('/memory', function () {
+            return view('games.memory');
+        })->name('games.memory');
+
+        Route::get('/space-invaders', function () {
+            return view('games.space-invaders');
+        })->name('games.space_invaders');
+
+        Route::get('/brick-breaker', function () {
+            return view('games.brick-breaker');
+        })->name('games.brick_breaker');
     });
 
-    Route::middleware(['checkPermission:view'])->group(function () {
+    Route::middleware(['auth', 'checkPermission:view'])->group(function () {
 
         // Main Routes
         Route::get('/rep-by-acc-name', [App\Http\Controllers\ReportingController::class, 'byAccountName'])->name('rep-by-acc-name');
@@ -484,48 +523,40 @@
         Route::get('/rep-by-item-name1', [App\Http\Controllers\ReportingController::class, 'byItemName1'])->name('rep-by-item-name1');
         Route::get('/rep-by-item-name2', [App\Http\Controllers\ReportingController::class, 'byItemName2'])->name('rep-by-item-name2');
         Route::get('/rep-by-item-group', [App\Http\Controllers\ReportingController::class, 'byItemGroup'])->name('rep-by-item-group');
-    
-        // RPT by Item Name1 Sale 
+
+        // RPT by Item Name1 Sale
         Route::get('/rep-by-item-name1/sale', [App\Http\Controllers\RptItemName1SaleController::class, 'sale'])->name('sale-rep-by-item-name1');
         Route::get('/rep-by-item-name1/sale/report', [App\Http\Controllers\RptItemName1SaleController::class, 'ItemName1SaleReport'])->name('sale-rep-by-item-name1-report');
-        
-    
-        // RPT by Item Name1 Purchase 
+
+        // RPT by Item Name1 Purchase
         Route::get('/rep-by-item-name1/pur', [App\Http\Controllers\RptItemName1PurController::class, 'purchase'])->name('pur-rep-by-item-name1');
         Route::get('/rep-by-item-name1/pur/report', [App\Http\Controllers\RptItemName1PurController::class, 'ItemName1PurReport'])->name('pur-rep-by-item-name1-report');
-        
-        // RPT by Item Name2 Sale 
+
+        // RPT by Item Name2 Sale
         Route::get('/rep-by-item-name2/sale', [App\Http\Controllers\RptItemName2SaleController::class, 'sale'])->name('sale-rep-by-item-name2');
         Route::get('/rep-by-item-name2/sale/report', [App\Http\Controllers\RptItemName2SaleController::class, 'ItemName2SaleReport'])->name('sale-rep-by-item-name2-report');
         Route::get('/rep-by-item-name2/sale/excel', [App\Http\Controllers\RptItemName2SaleController::class, 'ItemName2SaleExcel'])->name('sale-rep-by-item-name2-excel');
-    
 
-    
-        // RPT by Item Name2 Purchase 
+        // RPT by Item Name2 Purchase
         Route::get('/rep-by-item-name2/pur', [App\Http\Controllers\RptItemName2PurController::class, 'purchase'])->name('pur-rep-by-item-name2');
         Route::get('/rep-by-item-name2/pur/report', [App\Http\Controllers\RptItemName2PurController::class, 'ItemName2PurReport'])->name('pur-rep-by-item-name2-report');
-    
-    
-    
-        // RPT by Item Group Sale1 
+
+        // RPT by Item Group Sale1
         Route::get('/rep-by-item-group/sale1', [App\Http\Controllers\RptItemGroupSale1Controller::class, 'sale1'])->name('sale1-rep-by-item-group');
         Route::get('/rep-by-item-group/sale1/report', [App\Http\Controllers\RptItemGroupSale1Controller::class, 'ItemGroupSale1Report'])->name('sale1-rep-by-item-group-report');
-        
-    
-        // RPT by Item Group Purchase1 
+
+        // RPT by Item Group Purchase1
         Route::get('/rep-by-item-group/pur1', [App\Http\Controllers\RptItemGroupPur1Controller::class, 'purchase1'])->name('pur1-rep-by-item-group');
         Route::get('/rep-by-item-group/pur1/report', [App\Http\Controllers\RptItemGroupPur1Controller::class, 'ItemGroupPur1Report'])->name('pur1-rep-by-item-group-report');
-    
+
         // RPT by Item Group Sale2
         Route::get('/rep-by-item-group/sale2', [App\Http\Controllers\RptItemGroupSale2Controller::class, 'sale2'])->name('sale2-rep-by-item-group');
         Route::get('/rep-by-item-group/sale2/report', [App\Http\Controllers\RptItemGroupSale2Controller::class, 'ItemGroupSale2Report'])->name('sale2-rep-by-item-group-report');
-         
-     
-        // RPT by Item Group Purchase2 
+
+        // RPT by Item Group Purchase2
         Route::get('/rep-by-item-group/pur2', [App\Http\Controllers\RptItemGroupPur2Controller::class, 'purchase2'])->name('pur2-rep-by-item-group');
         Route::get('/rep-by-item-group/pur2/report', [App\Http\Controllers\RptItemGroupPur2Controller::class, 'ItemGroupPur2Report'])->name('pur2-rep-by-item-group-report');
 
-        
         // RPT by Acc Name GL
         Route::get('/rep-by-acc-name/gl', [App\Http\Controllers\RptAccNameGLController::class, 'gl'])->name('gl-rep-by-acc-name');
         Route::get('/rep-by-acc-name/gl/excel', [App\Http\Controllers\RptAccNameGLController::class, 'glExcel'])->name('gl-rep-by-acc-name-excel');
@@ -607,7 +638,7 @@
         Route::get('/rep-by-acc-grp/ba/excel', [App\Http\Controllers\RptAccGrpBAController::class, 'baExcel'])->name('ba-rep-by-acc-grp-excel');
         Route::get('/rep-by-acc-grp/ba/report', [App\Http\Controllers\RptAccGrpBAController::class, 'baReport'])->name('ba-rep-by-acc-grp-report');
 
-        // RPT by Acc Group Trial Balance       
+        // RPT by Acc Group Trial Balance
         Route::get('/rep-by-acc-grp/tb', [App\Http\Controllers\RptAccGrpTBController::class, 'tb'])->name('tb-rep-by-acc-grp');
 
         // RPT by Daily Register Sale 1
@@ -634,7 +665,7 @@
         Route::get('/rep-daily-register/jv1', [App\Http\Controllers\RptDailyRegJV1Controller::class, 'jv1'])->name('jv1-rep-by-daily-reg');
         Route::get('/rep-daily-register/jv1/excel', [App\Http\Controllers\RptDailyRegJV1Controller::class, 'jv1Excel'])->name('jv1-rep-by-daily-reg-excel');
         Route::get('/rep-daily-register/jv1/report', [App\Http\Controllers\RptDailyRegJV1Controller::class, 'jv1Report'])->name('jv1-rep-by-daily-reg-report');
-        
+
         // RPT by Daily Register JV2
         Route::get('/rep-daily-register/jv2', [App\Http\Controllers\RptDailyRegJV2Controller::class, 'jv2'])->name('jv2-rep-by-daily-reg');
         Route::get('/rep-daily-register/jv2/excel', [App\Http\Controllers\RptDailyRegJV2Controller::class, 'jv2Excel'])->name('jv2-rep-by-daily-reg-excel');
@@ -654,12 +685,12 @@
         Route::get('/rep-godown-by-item-name/so', [App\Http\Controllers\RptGoDownItemNameController::class, 'tstockout'])->name('so-rep-godown-by-item-name');
         Route::get('/rep-godown-by-item-name/so/excel', [App\Http\Controllers\RptGoDownItemNameController::class, 'tstockoutExcel'])->name('so-rep-godown-by-item-name-excel');
         Route::get('/rep-godown-by-item-name/so/report', [App\Http\Controllers\RptGoDownItemNameController::class, 'tstockoutReport'])->name('so-rep-godown-by-item-name-report');
-        
-        // RPT Godown By Item Name bal 
+
+        // RPT Godown By Item Name bal
         Route::get('/rep-godown-by-item-name/bal', [App\Http\Controllers\RptGoDownItemNameController::class, 'tstockbal'])->name('bal-rep-godown-by-item-name');
         Route::get('/rep-godown-by-item-name/bal/excel', [App\Http\Controllers\RptGoDownItemNameController::class, 'tstockbalExcel'])->name('bal-rep-godown-by-item-name-excel');
         Route::get('/rep-godown-by-item-name/bal/report', [App\Http\Controllers\RptGoDownItemNameController::class, 'tstockbalReport'])->name('bal-rep-godown-by-item-name-report');
-        
+
         // RPT Godown By Item Group Stock All
         Route::get('/rep-godown-by-group-name/sa', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockAll'])->name('sa-rep-godown-by-item-grp');
         Route::get('/rep-godown-by-group-name/sa/excel', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockAllExcel'])->name('sa-rep-godown-by-item-grp-excel');
@@ -674,77 +705,18 @@
         Route::get('/rep-godown-by-group-name/so', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockout'])->name('so-rep-godown-by-item-grp');
         Route::get('/rep-godown-by-group-name/so/excel', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockoutExcel'])->name('so-rep-godown-by-item-grp-excel');
         Route::get('/rep-godown-by-group-name/so/report', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockoutReport'])->name('so-rep-godown-by-item-grp-report');
-      
+
         // RPT Godown By Item Group sat
         Route::get('/rep-godown-by-group-name/sat', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockAllT'])->name('sat-rep-godown-by-item-grp');
         Route::get('/rep-godown-by-group-name/sat/report', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockAllTabularReport'])->name('sat-rep-godown-by-item-grp-report');
         Route::get('/rep-godown-by-group-name/sat/star/report', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockAllTabularReport'])->name('sat-rep-godown-by-item-grp-star-report');
         Route::get('/rep-godown-by-group-name/sat/filtered/report', [App\Http\Controllers\RptGoDownItemGroupController::class, 'stockAllTabularReport'])->name('sat-rep-godown-by-item-grp-filtered-report');
-    
-        // RPT Commissions 
+
+        // RPT Commissions
         Route::get('/rep-commissions/comm', [App\Http\Controllers\RptCommissionsController::class, 'comm'])->name('comm-rep');
         Route::get('/rep-commissions/comm/excel', [App\Http\Controllers\RptCommissionsController::class, 'commReport'])->name('comm-rep-excel');
         Route::get('/rep-commissions/comm/report', [App\Http\Controllers\RptCommissionsController::class, 'commReport'])->name('comm-rep-report');
     });
 
+    // Public on purpose? Check where /fingerprint is called from before locking it down.
     Route::post('/fingerprint', [App\Http\Controllers\UsersController::class, 'fingerprint']);
-    Route::get('/send-email', [App\Http\Controllers\UsersController::class, 'sendEmail']);
-    
-    
-
-    Route::get('/salesageing/all-salesageing', [App\Http\Controllers\SalesAgeingController::class, 'index'])->name('all-salesageing');
-    Route::post('/salesageing/delete', [App\Http\Controllers\SalesAgeingController::class, 'destroy'])->name('delete-salesageing');
-
-
-
-
-
-   // Snake Game
-    Route::get('/snake', function () {
-        return view('games.snake');
-    })->name('games.snake');
-
-    // Tic Tac Toe Game
-    Route::get('/tictactoe', function () {
-        return view('games.tictactoe');
-    })->name('games.tictactoe');
-
-    // Memory Game
-    Route::get('/memory', function () {
-        return view('games.memory');
-    })->name('games.memory');
-
-
-    // Space Invaders Game
-    Route::get('/space-invaders', function () {
-        return view('games.space-invaders');
-    })->name('games.space_invaders');
-
-    // Brick Breaker Game
-    Route::get('/brick-breaker', function () {
-        return view('games.brick-breaker');
-    })->name('games.brick_breaker');
-
-     
-
-
-
-
-
-    
-
-    
-    
-    
-    
-    
-    
-
-
-
-
-
-    
-
-
-  
