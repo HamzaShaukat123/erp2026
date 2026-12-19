@@ -154,7 +154,7 @@ class TquotationController extends Controller
 
         // return redirect()->route('all-tquotation');
 
-        return redirect()->route('show-tquotation', $pur_2_id['Sal_inv_no']);
+        return redirect()->route('show-tquotation', $pur_2_id['Sale_inv_no']);
     }
 
     public function edit($id)
