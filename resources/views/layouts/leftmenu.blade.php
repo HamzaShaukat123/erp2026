@@ -14,6 +14,40 @@
     $isAdmin = session('user_role') == 1;
 @endphp
 
+<style>
+    /* Mobile: left menu ko scroll karne ke liye */
+    @media (max-width: 767.98px) {
+        #sidebar-left {
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #sidebar-left .sidebar-header {
+            flex: 0 0 auto;
+        }
+        #sidebar-left .nano {
+            flex: 1 1 auto;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        #sidebar-left .nano > .nano-content {
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            overflow-x: hidden;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding-bottom: 80px; /* aakhri items browser bar ke peeche na chhupein */
+        }
+        #sidebar-left .nano > .nano-pane {
+            display: none !important;
+        }
+    }
+</style>
+
 <aside id="sidebar-left" class="sidebar-left">
     <div class="sidebar-header">
         <div class="sidebar-title pt-2" style="display: flex; justify-content: space-between;">
