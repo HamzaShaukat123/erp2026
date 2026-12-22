@@ -448,14 +448,14 @@
 				if (!result || !result.length) {
 					alert("Item not found");
 					$('#item_cod'+row_no).val('').focus();
-					$('#item_name'+row_no).val('').trigger('change.select2');
+					$('#item_name'+row_no).val('').select2();
 					$('#remarks'+row_no+', #pur2_price_date'+row_no+', #pur2_price_date_show'+row_no).val('');
 					$('#pur2_per_unit'+row_no).val(0);
 					$('#weight_per_piece'+row_no).val(0).trigger('change');
 					return;
 				}
 				$('#item_cod'+row_no).val(result[0]['it_cod']);
-				$('#item_name' + row_no).val(result[0]['it_cod']).trigger('change.select2');
+				$('#item_name' + row_no).val(result[0]['it_cod']).select2(); // trigger('change') nahi: onchange dobara chal kar loop banata hai
 				$('#remarks'+row_no).val(result[0]['item_remark']);
 				$('#pur2_per_unit'+row_no).val(result[0]['OPP_qty_cost']);
 				$('#pur2_price_date'+row_no).val(result[0]['pur_rate_date']);
