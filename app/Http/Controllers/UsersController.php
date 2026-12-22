@@ -21,6 +21,8 @@ use Carbon\Carbon;
 use App\Traits\SaveImage;
 use App\Mail\SendMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Jenssegers\Agent\Agent;
 
 class UsersController extends Controller
@@ -69,145 +71,138 @@ class UsersController extends Controller
     public function loginScreen()
     {
         if (Auth::check()) {
-            return view('home'); // Show the home view if authenticated
+            return redirect('/home');
         }
         return view('login');
     }
 
     public function createUser(Request $request)
     {
-        $att_path = '';
-        $cnic_front_path = '';
-        $cnic_back_path = '';
+        // Uploads public folder mein jati hain, is liye file type check zaroori hai
+        $file_rule = 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:5120';
 
-        if ($request->hasFile('att') && $request->file('att') && !empty($request->file('att'))) {
-            $file = $request->file('att');
-            $extension = $file->getClientOriginalExtension();
-            $att_path = $this->UserProfile($file, $extension);
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'nullable|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            'username' => 'required|string|max:255|unique:users',
+            'cnic_no' => 'nullable|string|max:255|unique:users',
+            'phone_no' => 'nullable|string|max:255|unique:users',
+            'role_id' => 'required|exists:roles,id',
+            'att' => $file_rule,
+            'cnic_front' => $file_rule,
+            'cnic_back' => $file_rule,
+        ]);
+
+        $paths = ['att' => '', 'cnic_front' => '', 'cnic_back' => ''];
+
+        foreach (array_keys($paths) as $field) {
+            if ($request->hasFile($field)) {
+                $file = $request->file($field);
+                $paths[$field] = $this->UserProfile($file, $file->getClientOriginalExtension());
+            }
         }
 
-        if ($request->hasFile('cnic_front') && $request->file('cnic_front')) {
-            $file = $request->file('cnic_front');
-            $extension = $file->getClientOriginalExtension();
-            $cnic_front_path = $this->UserProfile($file, $extension);
-        }
-
-        if ($request->hasFile('cnic_back') && $request->file('cnic_back')) {
-            $file = $request->file('cnic_back');
-            $extension = $file->getClientOriginalExtension();
-            $cnic_back_path = $this->UserProfile($file, $extension);
-        }
-        
         try {
-            $user = users::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'username' => $request->username,
-                'cnic_no' => $request->cnic_no,
-                'phone_no' => $request->phone_no,
-                'address' => $request->address, 
-                'date' => $request->date,      
-                'picture' => $att_path,
-                'cnic_front' => $cnic_front_path,
-                'cnic_back' => $cnic_back_path,
-                'created_by' => session('user_id')
-            ]);
+            // Dono records ek saath banein, warna koi bhi na banay
+            DB::transaction(function () use ($request, $paths) {
+                $user = users::create([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                    'username' => $request->username,
+                    'cnic_no' => $request->cnic_no,
+                    'phone_no' => $request->phone_no,
+                    'address' => $request->address,
+                    'date' => $request->date,
+                    'picture' => $paths['att'],
+                    'cnic_front' => $paths['cnic_front'],
+                    'cnic_back' => $paths['cnic_back'],
+                    'created_by' => session('user_id'),
+                ]);
 
-            $user_id=users::latest()->select('id')->first()->id;
-
-            $user_role= user_roles::create([
-                'user_id' => $user_id,
-                'role_id' => $request->role_id,
-                'created_by ' => session('user_id'),
-            ]);
-
-            return redirect()->route('all-users')->with('success', 'User created successfully.');
-
+                user_roles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $request->role_id,
+                    'created_by' => session('user_id'),
+                ]);
+            });
         } catch (\Exception $e) {
+            report($e); // asal error log mein, user ko nahi
             return response()->json([
                 'success' => false,
-                'errors' => $e->getMessage()
-            ], 422); // Unprocessable Entity status code
-            
-            // return back()->withErrors(['msg' => 'Failed to create user: ' . $e->getMessage()]);
+                'errors' => 'Failed to create user.',
+            ], 422);
         }
+
+        return redirect()->route('all-users')->with('success', 'User created successfully.');
     }
 
     public function updateUser(Request $request)
     {
-        $user = users::where('id', $request->update_user_id)->first();
+        $user = users::where('id', $request->update_user_id)->firstOrFail();
 
-        if ($request->hasFile('update_att') && $request->file('update_att')) {
-            $filePath = public_path($user->picture);
-            if (File::exists($filePath)) {
-                File::delete($filePath);
-            }
-            $file = $request->file('update_att');
-            $extension = $file->getClientOriginalExtension();
-            $user->picture = $this->UserProfile($file, $extension);
-        }
+        $file_rule = 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:5120';
 
-        if ($request->hasFile('update_cnic_front') && $request->file('update_cnic_front')) {
-
-            $filePath = public_path($user->cnic_front);
-            if (File::exists($filePath)) {
-                File::delete($filePath);
-            }
-
-            $file = $request->file('update_cnic_front');
-            $extension = $file->getClientOriginalExtension();
-            $user->cnic_front = $this->UserProfile($file, $extension);
-        }
-
-        if ($request->hasFile('update_cnic_back') && $request->file('update_cnic_back')) {
-
-            $filePath = public_path($user->cnic_front);
-            if (File::exists($filePath)) {
-                File::delete($filePath);
-            }
-
-            $file = $request->file('update_cnic_back');
-            $extension = $file->getClientOriginalExtension();
-            $user->cnic_back = $this->UserProfile($file, $extension);
-        }
-
-        if ($request->has('update_date') && $request->update_date) {
-            $user->date=$request->update_date;
-        }
-        if ($request->has('update_emp_name') && $request->update_emp_name) {
-            $user->name=$request->update_emp_name;
-        }
-        if ($request->has('update_phone_no') && $request->update_phone_no OR empty($request->update_phone_no)) {
-            $user->phone_no=$request->update_phone_no;
-        }
-        if ($request->has('update_email_add') && $request->update_email_add OR empty($request->update_email_add)) {
-            $user->email=$request->update_email_add;
-        }
-        if ($request->has('update_cnic_no') && $request->update_cnic_no OR empty($request->update_cnic_no)) {
-            $user->cnic_no=$request->update_cnic_no;
-        }
-        if ($request->has('update_add') && $request->update_add OR empty($request->update_add)) {
-            $user->address=$request->update_add;
-        }
-
-        users::where('id', $request->update_user_id)->update([
-            'date'=>$user->date,
-            'address'=>$user->address,
-            'cnic_no'=>$user->cnic_no,
-            'email'=>$user->email,
-            'phone_no'=>$user->phone_no,
-            'name'=>$user->name,
-            'picture'=>$user->picture,
-            'cnic_front'=>$user->cnic_front,
-            'cnic_back'=>$user->cnic_back,
-            'updated_by' => session('user_id'),
+        $request->validate([
+            'update_email_add' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'update_cnic_no' => ['nullable', 'string', 'max:255', Rule::unique('users', 'cnic_no')->ignore($user->id)],
+            'update_phone_no' => ['nullable', 'string', 'max:255', Rule::unique('users', 'phone_no')->ignore($user->id)],
+            'update_role' => 'nullable|exists:roles,id',
+            'update_att' => $file_rule,
+            'update_cnic_front' => $file_rule,
+            'update_cnic_back' => $file_rule,
         ]);
 
-        user_roles::where('user_id', $request->update_user_id)->update([
-            'role_id' => $request->update_role,
-            'updated_by' => session('user_id'),
-        ]);
+        $data = ['updated_by' => session('user_id')];
+
+        // input field => database column
+        $files = ['update_att' => 'picture', 'update_cnic_front' => 'cnic_front', 'update_cnic_back' => 'cnic_back'];
+
+        foreach ($files as $input => $column) {
+            if (!$request->hasFile($input)) {
+                continue;
+            }
+
+            $old = $user->$column;
+            $file = $request->file($input);
+            $data[$column] = $this->UserProfile($file, $file->getClientOriginalExtension());
+
+            // Nayi file save hone ke baad hi usi column ki purani file delete karo
+            if ($old && File::isFile(public_path($old))) {
+                File::delete(public_path($old));
+            }
+        }
+
+        if ($request->filled('update_date')) {
+            $data['date'] = $request->update_date;
+        }
+        if ($request->filled('update_emp_name')) {
+            $data['name'] = $request->update_emp_name;
+        }
+
+        // Ye fields khali bhi ki ja sakti hain, lekin sirf jab form ne bheji hon
+        $optional = [
+            'update_phone_no' => 'phone_no',
+            'update_email_add' => 'email',
+            'update_cnic_no' => 'cnic_no',
+            'update_add' => 'address',
+        ];
+
+        foreach ($optional as $input => $column) {
+            if ($request->has($input)) {
+                $data[$column] = $request->input($input);
+            }
+        }
+
+        users::where('id', $user->id)->update($data);
+
+        if ($request->filled('update_role')) {
+            user_roles::where('user_id', $user->id)->update([
+                'role_id' => $request->update_role,
+                'updated_by' => session('user_id'),
+            ]);
+        }
 
         return redirect()->route('all-users')->with('success', 'User updated successfully.');
     }
@@ -220,129 +215,134 @@ class UsersController extends Controller
             'password' => 'required|string',
             'browser_id' => 'required|string',
         ]);
-    
-        // Attempt to log the user in
-        if (Auth::attempt(['username' => $request->username, 'password' => $request->password, 'status' => 1])) {
-            // Authentication passed
-            $user = Auth::user();
 
+        // Password aur OTP guess karne ki limit
+        $throttleKey = 'login:' . strtolower($request->username) . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return back()->withErrors([
+                'error' => 'Too many attempts. Try again in ' . RateLimiter::availableIn($throttleKey) . ' seconds.',
+            ]);
+        }
+        RateLimiter::hit($throttleKey, 60);
+
+        // Sirf password check karo, abhi login NAHI karna
+        $credentials = ['username' => $request->username, 'password' => $request->password, 'status' => 1];
+
+        if (!Auth::validate($credentials)) {
+            return back()->withErrors([
+                'error' => 'Invalid Username or Password.',
+            ]);
+        }
+
+        $user = Auth::getLastAttempted();
+
+        $user_roles = user_roles::where('user_id', $user->id)
+            ->join('roles', 'roles.id', '=', 'user_roles.role_id')
+            ->select('user_roles.*', 'roles.name as role_name')
+            ->first();
+
+        if (!$user_roles) {
+            return back()->withErrors([
+                'error' => 'No role assigned. Please Contact Administration',
+            ]);
+        }
+
+        $isDeviceRegistered = user_devices::where('user_id', $user->id)
+            ->get()
+            ->contains(fn ($device) => Hash::check($request->browser_id, $device->device_id));
+
+        if (!$isDeviceRegistered) {
             $agent = new Agent();
-            $browserName = $agent->browser();  
+            $browserName = $agent->browser();
             $browserVersion = $agent->version($browserName);
 
-            $userLocation = $this->getUserLocation(); // Fetch user location details
-            $locationData = (array) $userLocation->getData();
-
-            $user_devices = user_devices::where('user_id', $user->id)->get();
-
-            $isDeviceRegistered = false;
-
-            foreach ($user_devices as $device) {
-                if (Hash::check($request->browser_id, $device->device_id)) {
-                    $isDeviceRegistered = true;
-                    break;
-                }
+            if (!$request->filled('otp')) {
+                return $this->sendLoginOtp($user, $browserName, $browserVersion);
             }
 
-            // Handle OTP if provided
-            if($request->otp) {
-                $currentTimestamp = Carbon::now(); // Get current timestamp using Carbon
-    
-                $user_otp = login_otps::where('user_id', $user->id)
-                    ->where('created_at', '>=', $currentTimestamp->subMinutes(10))
-                    ->orderBy('id','desc') // Ensure created_at is within the last 10 minutes
-                    ->first();
-    
-                // If OTP is valid, register device
-                if (Hash::check($request->otp, $user_otp->otp)) {
-                    user_devices::create([
-                        'user_id' => $user->id,
-                        'device_id' => Hash::make($request->browser_id), // Use $request->browser_id directly
-                        'device_name' => $user->id,
-                        'browser' => $agent->browser()."(".$agent->version($browserName).")",
-                        'date' => Carbon::today(),                    
-                    ]);
-                } else {
-                    Auth::logout();
-                    return back()->withErrors([
-                        'error' => 'Invalid OTP. Please Contact Administration',
-                        'not_registered' => 'Device not registered. OTP sent.',
-                    ]);
-                }
-            }
+            $user_otp = login_otps::where('user_id', $user->id)
+                ->where('created_at', '>=', now()->subMinutes(10))
+                ->orderBy('id', 'desc')
+                ->first();
 
-            else if(!$isDeviceRegistered){
-
-                $otp = rand(100000, 999999); // Generate a 6-digit 
-                $ip=$locationData['ip'];
-                $city=$locationData['city'];
-                $region=$locationData['region'];
-                $country=$locationData['country'];
-                $location=$locationData['location'];
-
-                $data = [
-                    'otp' => $otp,
-                    'browser' => $browserName,
-                    'version' => $browserVersion,
-                    'ip' => $ip,
-                    'city' => $city,
-                    'region' => $region,
-                    'country' => $country,
-                    'location' => $location,
-                    'username' => $user->name,
-                ];
-
-                $otp_email = $this->sendEmail($data); // Implement email sending functionality
-                
-                if ($otp_email == 0) {
-                    login_otps::create([
-                        'user_id' => $user->id,
-                        'otp' => Hash::make($otp),
-                    ]);
-                }
-
-                Auth::logout(); // Logout the user
+            // OTP expire ho chuka ho to $user_otp null hota hai
+            if (!$user_otp || !Hash::check($request->otp, $user_otp->otp)) {
                 return back()->withErrors([
+                    'error' => 'Invalid OTP. Please Contact Administration',
                     'not_registered' => 'Device not registered. OTP sent.',
                 ]);
             }
 
-            // Regenerate session to ensure security
-            $request->session()->regenerate();
-    
-            // Mark the user as active (last_activity is used for Active Users and idle logout)
-            DB::table('users')->where('id', $user->id)->update([
-                'last_activity' => now(),
-            ]);
-    
-            // Get user roles and permissions
-            $user_roles = user_roles::where('user_id', $user->id)
-                ->join('roles', 'roles.id', '=', 'user_roles.role_id')
-                ->select('user_roles.*', 'roles.name as role_name')
-                ->first();
-    
-            $user_permission = role_access::where('role_id', $user_roles->role_id)
-            ->leftjoin('modules','modules.id','=','role_access.module_id')
-            ->select('module_id','modules.slug as slug','add','edit','delete','view','att_add','att_delete','print','report')
-            ->get();
-    
-            $user_access = $user_permission->toArray();
-            // Store user session data
-            session([
+            user_devices::create([
                 'user_id' => $user->id,
-                'user_name' => $user->name,
-                'role_name' => $user_roles->role_name,
-                'user_role' => $user_roles->role_id,
-                'user_access' => $user_access,
+                'device_id' => Hash::make($request->browser_id),
+                'device_name' => $user->id,
+                'browser' => $browserName . "(" . $browserVersion . ")",
+                'date' => Carbon::today(),
             ]);
 
-            // Redirect to intended page
-            return redirect()->intended('/home');
+            // OTP dobara use na ho sake
+            login_otps::where('user_id', $user->id)->delete();
         }
-    
-        // Authentication failed
+
+        // Saari checks pass hone ke baad login
+        Auth::login($user);
+        $request->session()->regenerate();
+        RateLimiter::clear($throttleKey);
+
+        // Mark the user as active (last_activity is used for Active Users and idle logout)
+        DB::table('users')->where('id', $user->id)->update([
+            'last_activity' => now(),
+        ]);
+
+        $user_access = role_access::where('role_id', $user_roles->role_id)
+            ->leftjoin('modules', 'modules.id', '=', 'role_access.module_id')
+            ->select('module_id', 'modules.slug as slug', 'add', 'edit', 'delete', 'view', 'att_add', 'att_delete', 'print', 'report')
+            ->get()
+            ->toArray();
+
+        // Store user session data
+        session([
+            'user_id' => $user->id,
+            'user_name' => $user->name,
+            'role_name' => $user_roles->role_name,
+            'user_role' => $user_roles->role_id,
+            'user_access' => $user_access,
+        ]);
+
+        // Redirect to intended page
+        return redirect()->intended('/home');
+    }
+
+    private function sendLoginOtp($user, $browserName, $browserVersion)
+    {
+        $otp = random_int(100000, 999999);
+        $location = (array) $this->getUserLocation()->getData();
+
+        $record = login_otps::create([
+            'user_id' => $user->id,
+            'otp' => Hash::make($otp),
+        ]);
+
+        try {
+            $this->sendEmail($location + [
+                'otp' => $otp,
+                'browser' => $browserName,
+                'version' => $browserVersion,
+                'username' => $user->name,
+            ]);
+        } catch (\Exception $e) {
+            report($e);
+            $record->delete();
+
+            return back()->withErrors([
+                'error' => 'OTP email could not be sent. Please Contact Administration',
+            ]);
+        }
+
         return back()->withErrors([
-            'error' => 'Invalid Username or Password.',
+            'not_registered' => 'Device not registered. OTP sent.',
         ]);
     }
     
@@ -364,12 +364,11 @@ class UsersController extends Controller
 
     public function delUserDevices($id)
     {
-        if ($id) {
-            user_devices::where('id', $id)->delete();
+        if (user_devices::where('id', $id)->delete()) {
             return response()->json(['message' => 'Device deleted successfully.']);
-        } else {
-            return response()->json(['message' => 'Device not found.'], 404);
         }
+
+        return response()->json(['message' => 'Device not found.'], 404);
     }
 
     public function sendEmail($data)
@@ -381,21 +380,22 @@ class UsersController extends Controller
 
     public function getUserLocation()
     {
-        // Get the user's IP address (you can use request()->ip() to get the IP)
         $ip = request()->ip();
-        
-        // Call ipinfo.io API to get location details
-        $response = Http::get("http://ipinfo.io/{$ip}/json");
+        $data = [];
 
-        // Decode the response to get location data
-        $data = $response->json();
+        // Location na mile to bhi login band nahi hona chahiye
+        try {
+            $data = Http::timeout(5)->get("https://ipinfo.io/{$ip}/json")->json() ?? [];
+        } catch (\Exception $e) {
+            report($e);
+        }
 
         return response()->json([
-            'ip' => $data['ip'],
-            'city' => $data['city'],
-            'region' => $data['region'],
-            'country' => $data['country'],
-            'location' => $data['loc'],  // Latitude, Longitude
+            'ip' => $data['ip'] ?? $ip,
+            'city' => $data['city'] ?? 'Unknown',
+            'region' => $data['region'] ?? 'Unknown',
+            'country' => $data['country'] ?? 'Unknown',
+            'location' => $data['loc'] ?? 'Unknown', // Latitude, Longitude
         ]);
     }
 
@@ -442,7 +442,7 @@ class UsersController extends Controller
 
     public function logout(Request $request)
     {
-        DB::table('users')->where('id', session('user_id'))->update([
+        DB::table('users')->where('id', Auth::id() ?? session('user_id'))->update([
             'last_activity' => null,
         ]);
 
@@ -457,24 +457,19 @@ class UsersController extends Controller
 
     public function logoutBrowser(Request $request)
     {
-        DB::table('users')->where('id', session('user_id'))->update([
-            'last_activity' => null,
-        ]);
-
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('login');
+        return $this->logout($request);
     }
 
-    public function assignRole(Request $request, User $user)
+    public function assignRole(Request $request, users $user)
     {
         $request->validate([
             'role_id' => 'required|exists:roles,id',
         ]);
 
-        $user->roles()->attach($request->role_id);
+        user_roles::updateOrCreate(
+            ['user_id' => $user->id],
+            ['role_id' => $request->role_id]
+        );
 
         return redirect()->back()->with('success', 'Role assigned successfully!');
     }
@@ -482,7 +477,10 @@ class UsersController extends Controller
     public function getUserDetails(Request $request){
         $user = users::where('id', $request->id)->first();
         $user_role=user_roles::where('user_id',$request->id)->first();
-       
+
+        // password hash browser ko nahi bhejna
+        $user?->makeHidden(['password', 'remember_token']);
+
         return response()->json([
             'user' => $user,
             'user_role' => $user_role
@@ -498,14 +496,7 @@ class UsersController extends Controller
     }
 
     public function deleteDevice($id){
-        $device = user_devices::where('id', $id)->get();
-        $filePath = public_path($doc['att_path']);
-        if ($device) {
-            $device = user_devices::where('id', $id)->delete();
-            return response()->json(['message' => 'Device deleted successfully.']);
-        } else {
-            return response()->json(['message' => 'Device not found.'], 404);
-        }	
+        return $this->delUserDevices($id);
     }
 
     public function deactivateUser(Request $request)
@@ -536,22 +527,25 @@ class UsersController extends Controller
     }
 
     public function changeCredentials(Request $request){
-        $user = users::where('id', $request->user_cred_id)
-        ->select('username','password')
-        ->first();
+        $user = users::where('id', $request->user_cred_id)->firstOrFail();
 
-        if ($request->has('update_user_username') && $request->update_user_username) {
-            $user->username=$request->update_user_username;
-        }
-
-        if ($request->has('update_user_password') && $request->update_user_password) {
-            $user->password=Hash::make($request->update_user_password);
-        }
-
-        users::where('id', $request->user_cred_id)->update([
-            'username'=> $user->username,
-            'password' => $user->password,
+        $request->validate([
+            'update_user_username' => ['nullable', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
+            'update_user_password' => 'nullable|string|min:8',
         ]);
+
+        $data = [];
+
+        if ($request->filled('update_user_username')) {
+            $data['username'] = $request->update_user_username;
+        }
+        if ($request->filled('update_user_password')) {
+            $data['password'] = Hash::make($request->update_user_password);
+        }
+
+        if ($data) {
+            users::where('id', $user->id)->update($data);
+        }
 
         return redirect()->route('all-users');
     }
@@ -570,17 +564,10 @@ class UsersController extends Controller
             'new_password' => 'required|string|min:8',
         ]);
 
-        $user = users::where('id', session('user_id'))
-        ->select('password')
-        ->first();
-
-        if ($request->has('new_password') && $request->new_password) {
-            $user->password=Hash::make($request->new_password);
-        }
-
         users::where('id', session('user_id'))->update([
-            'password' => $user->password,
+            'password' => Hash::make($request->new_password),
         ]);
+
         return redirect('/home');
     }
 }
