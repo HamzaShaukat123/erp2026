@@ -1,224 +1,310 @@
 @include('../layouts.header')
 	<body>
 		<section class="body">
-			<div class="inner-wrapper">
-				<section role="main" class="content-body" style="margin:0px;padding:75px 10px !important">
-					@include('../layouts.pageheader')
+            @include('../layouts.homepageheader')
+            <div class="inner-wrapper cust-pad">
+                @include('layouts.leftmenu')
+				<section role="main" class="content-body">
+                    <div class="row">
+                        <div class="col">
+                            <section class="card">
+                                <header class="card-header" style="display: flex;justify-content: space-between;">
+                                    <h2 class="card-title">
+                                        <a>All Purchase Pipe</a>
+                                        <a href="{{ route('all-purchases2') }}"><small><small>&nbsp;&nbsp;&nbsp;Fetch All</small></small></a>
+                                    </h2> 
+                                    <form class="text-end" action="{{ route('new-purchases2') }}" method="GET">
+                                        <button type="submit" class="btn btn-primary"> <i class="fas fa-plus"></i> New Invoice</button>
+                                    </form>
+                                </header>
+                                <div class="card-body">
+                                    <div>
+                                        <div class="col-md-5" style="display:flex;">
+                                            <select class="form-control" style="margin-right:10px" id="columnSelect">
+                                                <option selected disabled>Search by</option>
+                                                <option value="1">by Code</option>
+                                                <option value="2">by Date</option>
+                                                <option value="3">Company Name</option>
+                                                <option value="4">Mill Inv #</option>
+                                                <option value="5">Dispatch To</option>
+                                                <option value="6">Person Name</option>
+                                                <option value="7">Remarks</option>
+                                                <option value="8">SaleInv #</option>
+                                                <option value="9">Item Group</option>
+                                                <option value="10">Weight (kg)</option>
+                                                <option value="11">Bill Amount</option>
+                                                <option value="12">Conveyance Charges</option>
+                                                <option value="13">Labour Charges</option>
+                                                <option value="14">Discount</option>
+                                                <option value="15">Net Amount</option>
+                                            </select>
+                                            <input type="text" class="form-control" id="columnSearch" placeholder="Search By Column"/>
 
-                    <section class="card">
-
-						<div class="card-body">
-
-							<div class="invoice">
-
-								<header class="clearfix">
-									<div class="row">
-										<div class="col-8 mt-3 mb-3">
-											<h2 class="h2 mt-0 mb-1" style="color:#17365D">PURCHASE INVOICE NO:</h2>
-											<h4 class="h4 m-0 text-dark font-weight-bold">{{$pur->prefix}}{{$pur->Sale_inv_no}}</h4>
-										</div>
-										<div class="col-4 text-end mt-3 mb-3">
-											<div class="ib">
-												<img width="100px" src="/assets/img/logo.png" alt="MFI Logo" />
-											</div>
-										</div>
-									</div>
-								</header>
-								<div class="bill-info">
-									<div class="row">
-										<div class="col-md-7">
-											<div class="bill-to">
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Invoice Date: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value">  {{\Carbon\Carbon::parse($pur->sa_date)->format('d-m-y')}}</span>
-												</h4>
-
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">To: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->ac_name}}</span>
-												</h4>
-
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Address: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->address}}</span>
-												</h4>
-
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Phone No: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->phone_no}}</span>
-												</h4>
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Mill Inv No: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->pur_ord_no}}</span>
-												</h4>
-											</div>
-										</div>
-										<div class="col-md-5">
-											<div class="bill-data">
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Dispatch To: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->disp_to}}</span>
-												</h4>
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Name Of Person: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->Cash_pur_name}}</span>
-												</h4>
-												
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Person Address: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->cash_Pur_address}}</span>
-												</h4>
-
-												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Sale Inv No: &nbsp </span>
-													<span style="font-weight:400;color:black" class="value"> {{$pur->sales_against}}</span>
-												</h4>
-											</div>
-										</div>
-									</div>
-								</div>
-
-								<table class="table table-responsive-md invoice-items table-striped" style="overflow-x: auto;">
-									<thead>
-										<tr class="text-dark">
-											<th width="4%" class="font-weight-semibold" style="color:#17365D">S.No</th>
-											<th width="24%" class="font-weight-semibold" style="color:#17365D">Item Name</th>
-											<th width="22%" class="font-weight-semibold" style="color:#17365D">Remarks</th>
-											<th class="text-center font-weight-semibold" style="color:#17365D">Qty</th>
-											<th class="text-center font-weight-semibold" style="color:#17365D">Price/Unit</th>
-											<th class="text-center font-weight-semibold" style="color:#17365D">Length</th>
-											<th class="text-center font-weight-semibold" style="color:#17365D">%</th>
-											<th class="text-center font-weight-semibold" style="color:#17365D">Amount</th>
-										</tr>
-									</thead>
-									@php($subtotal = 0)
-									@php($total_quantity = 0)
-									@php($total_weight = 0)
-									<tbody>
-										@foreach($pur2 as $key => $pur_item)
-										<tr>
-											<td>{{$key+1}}</td>
-											<td class="font-weight-semibold text-dark">{{$pur_item->item_name}}</td>
-											<td>{{$pur_item->remarks}}</td>
-											<td class="text-center">{{$pur_item->Sales_qty2}}</td>
-											<td class="text-center">{{$pur_item->sales_price}}</td>
-											<td class="text-center">{{$pur_item->length}}</td>
-											<td class="text-center">{{$pur_item->discount}}</td>
-											<td class="text-center">{{(($pur_item->Sales_qty2 * $pur_item->sales_price)+( ($pur_item->Sales_qty2 * $pur_item->sales_price) * ($pur_item->discount/100))) * $pur_item->length}}</td>
-										</tr>
-										<?php $subtotal=$subtotal+((($pur_item->Sales_qty2 * $pur_item->sales_price)+( ($pur_item->Sales_qty2 * $pur_item->sales_price) * ($pur_item->discount/100))) * $pur_item->length) ?>
-										<?php $total_weight=$total_weight+($pur_item->Sales_qty2*$pur_item->weight_pc) ?>
-										<?php $total_quantity=$total_quantity+ $pur_item->Sales_qty2 ?>
-
-										@endforeach
-									</tbody>
-								</table>
-
-								<div class="row" style="justify-content: space-between">
-									<div class="col-12 col-md-4">
-										<table class="table h6 text-dark">
-											<tbody>
-												<tr class="b-top-0">
-													<td colspan="2" style="color:#17365D">Total Quantity</td>
-													<td class="text-left">{{$total_quantity}}</td>
-												</tr>
-												<tr>
-													<td colspan="2" style="color:#17365D">Total Weight(KGs)</td>
-													<td class="text-left">{{$total_weight}}</td>
-												</tr>
-	
-											</tbody>
-										</table>
-										<h3 style="color:#17365D; text-decoration: underline;" id="numberInWords"></h3>
-									</div>
-
-									<div class="col-12 col-md-4">
-										<table class="table h6 text-dark">
-											<tbody>
-												<tr class="b-top-0">
-													<td colspan="2" style="color:#17365D">Subtotal</td>
-													<td class="text-left">{{$subtotal}}</td>
-												</tr>
-												<tr>
-													<td colspan="2" style="color:#17365D">Labour Charges</td>
-													<td class="text-left" style="color:#17365D">{{$pur->LaborCharges}} PKR</td>
-												</tr>
-													<td colspan="2" style="color:#17365D">Convance Charges</td>
-													<td class="text-left">{{$pur->ConvanceCharges}} PKR</td>
-												</tr>
-												</tr>
-													<td colspan="2" style="color:#17365D">Discount</td>
-													<td class="text-left">{{$pur->Bill_discount}} PKR</td>
-												</tr>
-												<?php $netamount=round($subtotal + $pur->LaborCharges + $pur->ConvanceCharges - $pur->Bill_discount) ?>
-												<tr class="h5">
-													<td colspan="2" style="color:#17365D">Net Amount</td>
-													<td class="text-left text-danger" style="font-weight:700">{{number_format($netamount)}} PKR</td>
-												</tr>
-											</tbody>
-										</table>
-									</div>
-								<div>
-							</div>
-
-							{{-- <div class="text-end">
-							<a onclick="window.location='{{ route('all-purchases2-paginate') }}'" class="btn btn-primary mt-2 mb-2">
-								<i class="fas fa-arrow-left"></i> Back
-							</a>
-							<a href="{{ route('edit-purchases2', $pur->Sale_inv_no) }}" class="btn btn-warning mt-2 mb-2">
-								<i class="fas fa-edit"></i> Edit
-							</a>
-							<a href="{{ route('print-purc2-invoice', $pur->Sale_inv_no) }}" class="btn btn-danger mt-2 mb-2" target="_blank">
-								<i class="fas fa-print"></i> Print
-							</a>
-
-							</div> --}}
-							<div class="text-end">
-								<div class="btn-group dropup mt-2 mb-2 position-relative">
-									<!-- Back Button -->
-									<button type="button" onclick="window.location='{{ route('all-purchases2-paginate') }}'" class="btn btn-primary">
-										<i class="fas fa-arrow-left"></i> Back
-									</button>
-
-									<!-- Dropdown Split Button -->
-									<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-										<span class="visually-hidden">Toggle Dropdown</span>
-									</button>
-
-									<!-- Dropdown Menu -->
-									<ul class="dropdown-menu dropdown-menu-end" style="inset: auto 100% 100% auto; transform: translateX(-8px);">
-										<li>
-											<a class="dropdown-item text-success fw-semibold" href="{{ route('new-purchases2') }}">
-												<i class="fas fa-plus me-2"></i> Add New
-											</a>
-										</li>
-									</ul>
-								</div>
-
-								<!-- Other Buttons -->
-								<a href="{{ route('edit-purchases2', $pur->Sale_inv_no) }}" class="btn btn-warning mt-2 mb-2">
-									<i class="fas fa-edit"></i> Edit
-								</a>
-
-								<a href="{{ route('print-purc2-invoice', $pur->Sale_inv_no) }}" class="btn btn-danger mt-2 mb-2" target="_blank">
-									<i class="fas fa-print"></i> Print
-								</a>
-							</div>
-
-						</div>
-
-					</section>
-				</section>
-			</div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-wrapper table-scroll">
+                                        <table class="table table-bordered table-striped mb-0" id="cust-datatable-default" >
+                                            <thead>
+                                                <tr>
+                                                    <th style="display:none">Inv #</th>
+                                                    <th style="border-left:1px solid #dee2e6 ">Code</th>
+                                                    <th>Date</th>
+                                                    <th>Company Name</th>
+                                                    <th>Mill Inv #</th>
+                                                    <th>Dispatch To</th>
+                                                    <th>Person Name</th>
+                                                    <th>Remarks</th>
+                                                    <th>SaleInv #</th>
+                                                    <th>Item Group</th>
+                                                    <th>Weight (kg)</th>
+                                                    <th>Bill Amount</th>
+                                                    <th>Conveyance Charges</th>
+                                                    <th>Labour Charges</th>
+                                                    <th>Discount</th>
+                                                    <th>Net Amount</th>
+                                                    <th>Att.</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($pur2 as $key => $row)
+                                                <tr>
+                                                    <td style="display:none">{{$row->Sale_inv_no}}</td>
+                                                    <td style="border-left:1px solid #dee2e6 ">{{$row->prefix}}{{$row->Sale_inv_no}}</td>
+                                                    <td data-order="{{ \Carbon\Carbon::parse($row->sa_date)->format('Y-m-d') }}">{{ \Carbon\Carbon::parse($row->sa_date)->format('d-m-y') }}</td>
+                                                    <td><strong>{{$row->acc_name}}</strong></td>
+                                                    <td>{{$row->pur_ord_no}}</td>
+                                                    <td>{{$row->disp_to}}</td>
+                                                    <td>{{$row->Cash_pur_name}}</td>
+                                                    <td>{{$row->Sales_Remarks}}</td>
+                                                    <td>{{$row->sales_against}}</td>
+                                                    <td>{{$row->group_name}}</td>
+                                                    <td>{{$row->weight_sum}}</td>
+                                                    <td>{{number_format(round($row->total_bill), 0)}}</td>
+                                                    <td>{{$row->ConvanceCharges}}</td>
+                                                    <td>{{$row->LaborCharges}}</td>
+                                                    <td>{{$row->Bill_discount}}</td>
+                                                    @php ($net_amount=(float)$row->total_bill+(float)$row->ConvanceCharges+(float)$row->LaborCharges-(float)$row->Bill_discount)
+                                                    {{-- @if(substr(strval($row->net_amount), strpos(strval($row->net_amount), '.') + 1)>0) 
+                                                        <td><strong style="font-size:15px">{{ rtrim(rtrim(number_format($net_amount), '0'), '.') }}</strong></td>
+                                                    @else
+                                                        <td><strong style="font-size:15px">{{ number_format(intval($net_amount))}}</strong></td>
+                                                    @endif --}}
+                                                    <td><strong style="font-size:15px">{{ number_format(round($net_amount), 0) }}</strong></td>
+                                                    <td style="vertical-align: middle;">
+                                                        <a class="mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal text-dark" onclick="getAttachements({{$row->Sale_inv_no}})" href="#attModal"><i class="fa fa-eye"> </i></a>
+                                                        <span class="separator"> | </span>
+                                                        <a class="mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal text-danger" onclick="setAttId({{$row->Sale_inv_no}})" href="#addAttModal"> <i class="fas fa-paperclip"> </i></a>
+                                                    </td>
+                                                    @if($row->sales_against!=null) 
+                                                        <td> <i class="fas fa-circle" style="color:green;font-size:10px"></i> Closed </td>
+                                                    @else
+                                                        <td> <i class="fas fa-circle" style="color:red;font-size:10px"></i> Not Close </td>
+                                                    @endif
+                                                   
+                                                    <td class="actions">
+                                                        <!-- <a href="{{ route('print-purc2-invoice', $row->Sale_inv_no) }}" class="text-danger"> <i class="fas fa-print"></i></a> -->
+                                                        <a href="{{ route('show-purchases2',$row->Sale_inv_no) }}" class=""><i class="fas fa-eye text-primary"></i></a>
+                                                        <span class="separator"> | </span>
+                                                        <a href="{{ route('edit-purchases2',$row->Sale_inv_no) }}" class=""><i class="fas fa-pencil-alt text-success"></i></a>
+                                                        @if(session('user_role')==1)
+                                                        <span class="separator"> | </span>
+                                                        <a class="mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal" onclick="setId({{$row->Sale_inv_no}})" href="#deleteModal"><i class="far fa-trash-alt text-danger" style="color:red"></i></a>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </section>		
 			</div>
 		</section>
-        @include('../layouts.footerlinks')
-	</body>
 
-	<script>
-		var netAmount = <?php echo json_encode($netamount); ?>;
-		var words = convertCurrencyToWords(netAmount);
-		document.getElementById('numberInWords').innerHTML = words;
-	</script>
-	
+        <div id="deleteModal" class="zoom-anim-dialog modal-block modal-block-danger mfp-hide">
+            <form method="post" action="{{ route('delete-purchases2') }}" enctype="multipart/form-data">
+                @csrf
+                <section class="card">
+                    <header class="card-header">
+                        <h2 class="card-title">Delete Purchase Invoice</h2>
+                    </header>
+                    <div class="card-body">
+                        <div class="modal-wrapper">
+                            <div class="modal-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <div class="modal-text">
+                                <p class="mb-0">Are you sure that you want to delete this Purchase Invoice?</p>
+                                <input name="delete_purc2" id="deleteID" hidden>
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="card-footer">
+                        <div class="row">
+                            <div class="col-md-12 text-end">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                            </div>
+                        </div>
+                    </footer>
+                </section>
+            </form>
+        </div>
+
+        <div id="attModal" class="zoom-anim-dialog modal-block modal-block-danger mfp-hide">
+            <section class="card">
+                <header class="card-header">
+                    <h2 class="card-title">All Attachements</h2>
+                </header>
+                <div class="card-body">
+
+                        <table class="table table-bordered table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Attachement Path</th>
+                                    <th>Download</th>
+                                    <th>View</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pur2_attachements">
+
+                            </tbody>
+                        </table>
+                </div>
+                <footer class="card-footer">
+                    <div class="row">
+                        <div class="col-md-12 text-end">
+                            <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                        </div>
+                    </div>
+                </footer>
+            </section>
+        </div>
+
+        <div id="addAttModal" class="zoom-anim-dialog modal-block modal-block-danger mfp-hide">
+            <form method="post" action="{{ route('pur2-att-add') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter';">
+                @csrf  
+                <section class="card">
+                    <header class="card-header">
+                        <h2 class="card-title">Upload Attachements</h2>
+                    </header>
+                    <div class="card-body">
+                        <div class="modal-wrapper">
+                            <div class="col-lg-12 mb-2">
+                                <input type="file" class="form-control" name="addAtt[]" multiple required accept="application/pdf, image/png, image/jpeg">
+                                <input type="hidden" class="form-control" name="att_id" id="att_id">
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="card-footer">
+                        <div class="row">
+                            <div class="col-md-12 text-end">
+                                <button type="submit" class="btn btn-danger">Upload</button>
+                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                            </div>
+                        </div>
+                    </footer>
+                </section>
+            </form>
+        </div>
+        @include('../layouts.footerlinks')
+<script>
+    $(document).ready(function(){
+        var table = $('#cust-datatable-default').DataTable();
+
+        function applySearch() {
+            var columnIndex = $('#columnSelect').val();
+            var value = $('#columnSearch').val();
+            table.search('').columns().search(''); // purane filters saaf
+            if (columnIndex === null) {
+                table.search(value); // column select nahi to poori table mein search
+            } else {
+                table.column(columnIndex).search(value);
+            }
+            table.draw();
+        }
+
+        $('#columnSelect').on('change', applySearch);
+        $('#columnSearch').on('input change', applySearch);
+    });
+
+    function setId(id){
+        $('#deleteID').val(id);
+    }
+
+    function setAttId(id){
+        $('#att_id').val(id);
+    }
+
+    var attRequest = null;
+
+    function getAttachements(id){
+
+        var table = document.getElementById('pur2_attachements');
+        while (table.rows.length > 0) {
+            table.deleteRow(0);
+        }
+
+        // pichli request cancel, warna do invoices ki files mix ho jati hain
+        if (attRequest) attRequest.abort();
+
+        attRequest = $.ajax({
+            type: "GET",
+            url: "/purchase2/attachements",
+            data: {id:id},
+            success: function(result){
+                $.each(result, function(k,v){
+                    var html="<tr>";
+                    html+= "<td>"+$('<div>').text(v['att_path']).html()+"</td>"
+                    html+= "<td class='text-center'><a class='mb-1 mt-1 mr-2 me-1 text-danger' href='/purchase2/download/"+v['att_id']+"'><i class='fas fa-download'></i></a></td>"
+                    html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/purchase2/view/"+v['att_id']+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>"
+                    html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile("+v['att_id']+")'><i class='fas fa-trash'></i></a></td>"
+                    html+="</tr>";
+                    $('#pur2_attachements').append(html);
+                });
+            },
+            error: function(xhr, status){
+                if (status !== 'abort') alert("error");
+            }
+        });
+    }
+
+    function deleteFile(fileId) {
+        if (!confirm('Are you sure you want to delete this file?')) {
+            return;
+        }
+
+        fetch('/purchase2/deleteAttachment/' + fileId, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('File deleted successfully.');
+                // Optionally, remove the element or reload the page
+                location.reload();
+            } else {
+                // server JSON na bheje to bhi saaf message dikhe
+                return response.json().catch(() => ({})).then(data => {
+                    throw new Error(data.message || 'An error occurred.');
+                });
+            }
+        })
+        .catch(error => {
+            alert(error.message);
+        });
+    }
+
+</script>
+	</body>
 </html>
