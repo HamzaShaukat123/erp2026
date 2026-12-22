@@ -53,9 +53,13 @@
 		.dataTables_wrapper .dataTables_length .select2-container {
 			display: none !important;
 		}
-		.dataTables_wrapper .dataTables_length select {
+		.dataTables_wrapper .dataTables_length select,
+		.dataTables_wrapper .dataTables_length select.form-select {
 			display: inline-block !important;
-			width: auto !important;
+			width: 110px !important;
+			min-width: 110px !important;
+			padding-right: 28px !important;
+			margin-right: 6px !important;
 		}
 	</style>
 </head>
