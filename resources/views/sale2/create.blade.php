@@ -4,7 +4,7 @@
 			@include('../layouts.pageheader')
 			<div class="inner-wrapper cust-pad">
 				<section role="main" class="content-body" style="margin:0px">
-					<form method="post" action="{{ route('store-sales2') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter';" id="addForm">
+					<form method="post" action="{{ route('store-sales2') }}" enctype="multipart/form-data" id="addForm">
 						@csrf
 						<div class="row">	
 							<div class="col-md-6 col-sm-12  mb-3">								
@@ -37,7 +37,7 @@
 											</div>
 											<div class="col-6 mb-3">
 												<label class="col-form-label">Attachements</label>
-												<input type="file" class="form-control" name="att[]" multiple accept=".zip, appliation/zip, application/pdf, image/png, image/jpeg">
+												<input type="file" class="form-control" name="att[]" multiple accept=".zip, application/zip, application/pdf, image/png, image/jpeg">
 											</div>
 											<div class="col-sm-12 col-md-12 mb-3">
 												<label class="col-form-label">Account Name<span style="color: red;"><strong>*</strong></span></label>
@@ -122,49 +122,6 @@
 												</tr>
 											</thead>
 											<tbody id="Purchase2Table">
-												<tr>
-													<td>
-														<input type="text" class="form-control" name="item_cod[]"  id="item_cod1" onchange="getItemDetails(1,1)" required>
-													</td>
-													<td>
-														<select data-plugin-selecttwo class="form-control select2-js"  id="item_name1" name="item_name[]" onchange="getItemDetails(1,2)" required>
-															<option value="" selected disabled>Select Item</option>
-															@foreach($items as $key => $row)	
-																<option value="{{$row->it_cod}}">{{$row->item_name}}</option>
-															@endforeach
-														</select>													
-													</td>
-													<td>
-														<input type="text" class="form-control" id="remarks1" name="remarks[]">
-													</td>	
-													<td>
-														<input type="number" class="form-control" name="pur2_qty2[]" id="pur2_qty2_1" onchange="CalculateRowWeight(1)" value="0" step="any" required>
-													</td>
-													<td>
-														<input type="number" class="form-control" name="pur2_per_unit[]" onchange="rowTotal(1)" id="pur2_per_unit1" value="0" step="any" required>
-                                                    </td>
-													<td>
-														<input type="number" class="form-control" name="pur2_len[]" id="pur2_len1" onchange="rowTotal(1)" value="20" step="any" required>
-                                                    </td>
-                                                    <td>
-														<input type="number" class="form-control" name="pur2_percentage[]" id="pur2_percentage1" onchange="rowTotal(1)" value="0" step="any" required>
-														<input type="hidden" class="form-control" name="weight_per_piece[]" id="weight_per_piece1" onchange="CalculateRowWeight(1)" value="0" step="any" required>
-													</td>
-													<td>
-														<input type="number" class="form-control" id="pur2_qty1" value="0"  step="any" required disabled>
-													</td>
-													<td>
-														<input type="number" class="form-control" id="amount1" onchange="tableTotal()" value="0" required step="any" disabled>
-													</td>
-													<td>
-														<input type="date" class="form-control" disabled id="pur2_price_date1">
-														<input type="hidden" class="form-control" name="pur2_price_date[]" id="pur2_price_date_show1">
-													</td>
-
-													<td style="vertical-align: middle;">
-														<button type="button" onclick="removeRow(this)" class="btn btn-danger" tabindex="1"><i class="fas fa-times"></i></button>
-													</td>
-												</tr>
 											</tbody>
 										</table>
 									</div>
@@ -189,20 +146,20 @@
 
 
 												<div class="col-6 col-md-2 pb-sm-3 pb-md-0">
-													<label class="col-form-label">Convance Charges</label>
-													<input type="text" id="convance_charges" onchange="netTotal()" name="ConvanceCharges" placeholder="Convance Charges" class="form-control">
+													<label class="col-form-label">Conveyance Charges</label>
+													<input type="number" step="any" id="convance_charges" onchange="netTotal()" name="ConvanceCharges" placeholder="Conveyance Charges" class="form-control">
 												</div>
 
 												<div class="col-6 col-md-2 pb-sm-3 pb-md-0">
 													<label class="col-form-label">Labour Charges</label>
-													<input type="text" id="labour_charges"  onchange="netTotal()" name="LaborCharges" placeholder="Labour Charges" class="form-control">
+													<input type="number" step="any" id="labour_charges"  onchange="netTotal()" name="LaborCharges" placeholder="Labour Charges" class="form-control">
 												</div>
 
 												<div class="col-12 col-md-2 pb-sm-3 pb-md-0">
 													<label class="col-form-label">Bill Discount </label>
 													<div class="row">
 														<div class="col-8">
-															<input type="number" id="bill_discount" onchange="netTotal()" name="Bill_discount" placeholder="Bill Discount" class="form-control">
+															<input type="number" step="any" id="bill_discount" onchange="netTotal()" name="Bill_discount" placeholder="Bill Discount" class="form-control">
 														</div>
 														<div class="col-4">
 															<input type="text"  id="bill_perc" class="form-control" placeholder="0%" disabled>
@@ -223,7 +180,7 @@
 										<div class="row form-group mb-2">
 											<div class="text-end">
 												<button type="button" class="btn btn-danger mt-2"  onclick="window.location='{{ route('all-sale2invoices-paginate') }}'"> <i class="fas fa-trash"></i> Discard Invoice</button>
-												<button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-save"></i> Add Invoice</button>
+												<button type="submit" class="btn btn-primary mt-2" id="submitBtn"> <i class="fas fa-save"></i> Add Invoice</button>
 											</div>
 										</div>
 									</footer>
@@ -262,7 +219,7 @@
 				<footer class="card-footer">
 					<div class="row">
 						<div class="col-md-12 text-end">
-							<button class="btn btn-default modal-dismiss" id="closeModal">Cancel</button>
+							<button type="button" class="btn btn-default modal-dismiss">Cancel</button>
 						</div>
 					</div>
 				</footer>
@@ -297,474 +254,320 @@
 				<footer class="card-footer">
 					<div class="row">
 						<div class="col-md-12 text-end">
-							<button class="btn btn-default modal-dismiss" id="closeModal">Cancel</button>
+							<button type="button" class="btn btn-default modal-dismiss">Cancel</button>
 						</div>
 					</div>
 				</footer>
 			</section>
 		</div>
 
-		 
-		<script>
-
-			var index=2;
-			var itemCount = Number($('#itemCount').val());
-
-			$(document).ready(function() {
-				$(window).keydown(function(event){
-					if(event.keyCode == 13) {
-						event.preventDefault();
-						return false;
-					}
-				});
-
-				// document.getElementById('toggleSwitch').addEventListener('change', toggleInputs);
-				// toggleInputs();
-			});
-
-
-
-
-			function removeRow(button) {
-				if (confirm("Are you sure you want to remove this row?")) {
-					var tableRows = $("#Purchase2Table tr").length;
-					if (tableRows > 1) {
-						var row = button.parentNode.parentNode;
-						row.parentNode.removeChild(row);
-						index--;
-						var itemCount = Number($('#itemCount').val());
-						itemCount = itemCount - 1;
-						$('#itemCount').val(itemCount);
-					}
-					tableTotal(); 
-				} else {
-					// Do nothing if the user clicks "Cancel"
-				}
-			}
-
-
-			function addNewRow(){
-				var lastRow =  $('#myTable tr:last');
-				latestValue=lastRow[0].cells[1].querySelector('select').value;
-				if(latestValue!=""){
-					var table = document.getElementById('myTable').getElementsByTagName('tbody')[0];
-					var newRow = table.insertRow(table.rows.length);
-
-					var cell1 = newRow.insertCell(0);
-					var cell2 = newRow.insertCell(1);
-					var cell3 = newRow.insertCell(2);
-					var cell4 = newRow.insertCell(3);
-					var cell5 = newRow.insertCell(4);
-					var cell6 = newRow.insertCell(5);
-					var cell7 = newRow.insertCell(6);
-					var cell8 = newRow.insertCell(7);
-					var cell9 = newRow.insertCell(8);
-					var cell10 = newRow.insertCell(9);
-					var cell11 = newRow.insertCell(10);
-
-
-					cell1.innerHTML  = '<input type="text" class="form-control" name="item_cod[]" id="item_cod'+index+'" autofocus onchange="getItemDetails('+index+','+1+')" required>';
-					cell2.innerHTML  = '<select data-plugin-selecttwo class="form-control select2-js" id="item_name'+index+'"  onchange="getItemDetails('+index+','+2+')" name="item_name[]" required>'+
-											'<option value="" disabled selected>Select Item</option>'+
-											'@foreach($items as $key => $row)'+	
-												'<option value="{{$row->it_cod}}">{{$row->item_name}}</option>'+
-											'@endforeach'+
-										'</select>';
-					cell3.innerHTML  = '<input type="text" class="form-control" id="remarks'+index+'" name="remarks[]">';
-					cell4.innerHTML  = '<input type="number" class="form-control" onchange="rowTotal('+index+')" id="pur2_qty2_'+index+'" value="0" name="pur2_qty2[]" step="any" required>';
-					cell5.innerHTML  = '<input type="number" id="pur2_per_unit'+index+'" onchange="rowTotal('+index+')" class="form-control" name="pur2_per_unit[]" value="0" step="any" required>';
-					cell6.innerHTML  = '<input type="number" id="pur2_len'+index+'" onchange="rowTotal('+index+')" class="form-control" name="pur2_len[]"  value="20" step="any" required>';
-					cell7.innerHTML  = '<input type="number" class="form-control" name="pur2_percentage[]" onchange="rowTotal('+index+')" id="pur2_percentage'+index+'" value="0" step="any" required> <input type="hidden" class="form-control" id="weight_per_piece'+index+'" name="weight_per_piece[]" onchange="CalculateRowWeight('+index+')" value="0" step="any" required>';
-					cell8.innerHTML  = '<input type="number" class="form-control" id="pur2_qty'+index+'" value="0" step="any" required disabled>';
-					cell9.innerHTML  = '<input type="number" id="amount'+index+'" class="form-control"  value="0" step="any" disabled>';
-					cell10.innerHTML = '<input type="date" disabled class="form-control" id="pur2_price_date'+index+'" required><input type="hidden" class="form-control" name="pur2_price_date[]" id="pur2_price_date_show'+index+'">';
-					cell11.innerHTML = '<button type="button" onclick="removeRow(this)" class="btn btn-danger" tabindex="1"><i class="fas fa-times"></i></button>';
-
-					index++;
-
-					itemCount = Number($('#itemCount').val());
-					itemCount = itemCount+1;
-					$('#itemCount').val(itemCount);
-					$('#myTable select[data-plugin-selecttwo]').select2();
-
-				}
-			}
-		
-			function addNewRow_btn() {
-
-				addNewRow(); // Call the same function
-				// Set focus on the new item_code input field
-				document.getElementById('item_cod' + (index - 1)).focus();
-
-
-			}
-
-			function getItemDetails(row_no,option){
-				var itemId;
-				if(option==1){
-					itemId = document.getElementById("item_cod"+row_no).value;
-				}
-				else if(option==2){
-					itemId = document.getElementById("item_name"+row_no).value;
-				}
-				$.ajax({
-					type: "GET",
-					url: "/item2/detail",
-					data: {id:itemId},
-					success: function(result){
-						$('#item_cod'+row_no).val(result[0]['it_cod']);
-						$('#item_name'+row_no).val(result[0]['it_cod']).select2();
-						$('#remarks'+row_no).val(result[0]['item_remark']);
-						$('#pur2_per_unit'+row_no).val(result[0]['sales_price']);
-						$('#pur2_price_date'+row_no).val(result[0]['sale_rate_date']);
-						$('#pur2_price_date_show'+row_no).val(result[0]['sale_rate_date']);
-						$('#weight_per_piece'+row_no).val(result[0]['weight']);
-						$('#weight_per_piece'+row_no).trigger('change');
-
-						addNewRow();
-					},
-					error: function(){
-						alert("error");
-					}
-				});
-			}
-
-			function CalBillAfterDisc(){
-				var basic_amount = parseFloat($('#basic_amount').val());
-				var basic_amount_disc = parseFloat($('#basic_amount_disc').val());
-
-				sum= ((basic_amount * basic_amount_disc )/100)+basic_amount;
-				$('#BillAfterDisc').val(sum);
-			}
-
-			function getCOADetails(){
-				var coaId = document.getElementById("coa_name").value;
-				
-				$.ajax({
-					type: "GET",
-					url: "/coa/detail",
-					data: {id:coaId},
-					success: function(result){
-						$('#address').val(result[0]['address']);
-						$('#cash_pur_phone').val(result[0]['phone_no']);
-						$('#remarks').val(result[0]['remarks']);
-					},
-					error: function(){
-						alert("error");
-					}
-				});
-			}
-
-			function rowTotal(index){
-
-				var pur2_qty2 = parseFloat($('#pur2_qty2_'+index+'').val());
-				var sales_price = parseFloat($('#pur2_per_unit'+index+'').val());   
-				var discount = parseFloat($('#pur2_percentage'+index+'').val());
-				var length = parseFloat($('#pur2_len'+index+'').val());
-				var weight_per_piece = parseFloat($('#weight_per_piece'+index+'').val());
-
-				var amount = ((pur2_qty2 * sales_price)+((pur2_qty2 * sales_price) * (discount/100))) * length;
-
-				var weight = (pur2_qty2*weight_per_piece);
-
-				$('#amount'+index+'').val(amount);
-				$('#pur2_qty'+index+'').val(weight);
-				$('#pur2_qty_show'+index+'').val(weight);
-
-				tableTotal();
-			}
-
-			function tableTotal(){
-				var totalAmount=0;
-				var totalWeight=0;
-				var totalQuantity=0;
-				var tableRows = $("#Purchase2Table tr").length;
-				var table = document.getElementById('myTable').getElementsByTagName('tbody')[0];
-
-				for (var i = 0; i < tableRows; i++) {
-					var currentRow =  table.rows[i];
-					totalAmount = totalAmount + Number(currentRow.cells[8].querySelector('input').value);
-					totalWeight = totalWeight + Number(currentRow.cells[7].querySelector('input').value);
-					totalQuantity = totalQuantity + Number(currentRow.cells[3].querySelector('input').value);
-				}
-				
-				$('#totalAmount').val(totalAmount.toFixed());
-				$('#total_amount_show').val(totalAmount);
-				$('#total_weight').val(totalWeight);
-				$('#total_weight_show').val(totalWeight);
-				$('#total_quantity').val(totalQuantity);
-				$('#total_quantity_show').val(totalQuantity);
-				
-				netTotal();
-			}
-
-			function netTotal(){
-				var netTotal = 0;
-				var total = Number($('#totalAmount').val());
-				var convance_charges = Number($('#convance_charges').val());
-				var labour_charges = Number($('#labour_charges').val());
-				var bill_discount = Number($('#bill_discount').val());
-
-				netTotal = total + convance_charges + labour_charges - bill_discount;
-				netTotal = netTotal.toFixed(0);
-				FormattednetTotal = formatNumberWithCommas(netTotal);
-				document.getElementById("netTotal").innerHTML = '<span class="text-4 text-danger">'+FormattednetTotal+'</span>';
-				$('#net_amount').val(netTotal);
-
-				var bill_perc = ((bill_discount/total)*100).toFixed() + ' %';
-				
-				$('#bill_perc').val(bill_perc);
-			}
-		
-			function formatNumberWithCommas(number) {
-				// Convert number to string and add commas
-				return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-			}
-
-			function CalculateRowWeight(index){
-				var pur2_qty = $('#pur2_qty2_'+index+'').val();
-				var weight_per_piece = $('#weight_per_piece'+index+'').val();
-
-				rowWeight= pur2_qty*weight_per_piece;
-				$('#pur2_qty'+index+'').val(rowWeight);
-				rowTotal(index);
-			}
-
-			function toggleInputs() {
-				const isChecked = document.getElementById('toggleSwitch').checked;
-				const inputGroups = document.querySelectorAll('.comm-form-field');
-				inputGroups.forEach(input => {
-					// Show or hide input groups based on the toggle switch state
-					if (input.id !== 'BillAfterDisc') {
-						input.disabled = !isChecked;
-					}
-				});
-				
-				var switchElement = document.getElementById('toggleSwitch');
-				if(switchElement.checked){
-					$('#isCommissionForm').val(1);
-				}
-				else{
-					$('#isCommissionForm').val(0);
-				}
-			}
-
-			function getInvFromStockOut(){
-				var table = document.getElementById('unclosed_purchases_list_from_stock_out');
-				while (table.rows.length > 0) {
-					table.deleteRow(0);
-				}
-				$.ajax({
-					type: "GET",
-					url: "/tstock_out/getunclosed/",
-					success: function(result){
-						$.each(result, function(k,v){
-							var html="<tr>";
-							html+= "<td>"+v['prefix']+""+v['Sal_inv_no']+"</td>"
-							html+= "<td>"+v['acc_name']+"</td>"
-							html+= "<td>"+moment(v['sa_date']).format('DD-MM-YY')+"</td>"
-							html+= "<td>"+v['mill_gate']+"</td>"
-							html+= "<td>"+v['cash_pur_name']+"</td>"
-							// html += "<td>";
-							// if (v['item_type'] == 1) {
-							// 	html += "<strong>Pipes</strong>";
-							// } else if (v['item_type'] == 2) {
-							// 	html += "<strong>Garder / TR</strong>";
-							// }
-							// html += "</td>";
-
-							html+= "<td class='text-center'><a class='btn btn-danger mb-1 mt-1 me-1' href='#' onclick='inducedStockOutItems("+v['Sal_inv_no']+")'><i class='fas fa-check text-light'></i></a></td>"
-							html+="</tr>";
-							$('#unclosed_purchases_list_from_stock_out').append(html);
-						});
-								
-					},
-					error: function(){
-						alert("error");
-					}
-				});
-    		}
-
-			function getFromPurchase2(){
-				var table = document.getElementById('unclosed_purchases_list');
-				
-				while (table.rows.length > 0) {
-					table.deleteRow(0);
-				}
-				$.ajax({
-					type: "GET",
-					url: "/purchase2/getunclosed/",
-					success: function(result){
-						$.each(result, function(k,v){
-							var html="<tr>";
-							html+= "<td>"+v['prefix']+""+v['Sale_inv_no']+"</td>"
-							html+= "<td>"+v['acc_name']+"</td>"
-							html+= "<td>"+moment(v['sa_date']).format('DD-MM-YY')+"</td>"
-							html+= "<td>"+v['pur_ord_no']+"</td>"
-							html+= "<td>"+v['disp_acc']+"</td>"
-							html+= "<td class='text-center'><a class='btn btn-danger mb-1 mt-1 me-1' href='#' onclick='inducedPurchase2Items("+v['Sale_inv_no']+")'><i class='fas fa-check text-light'></i></a></td>"
-							html+="</tr>";
-							$('#unclosed_purchases_list').append(html);
-						});
-								
-					},
-					error: function(){
-						alert("error");
-					}
-				});
-    		}
-
-			function inducedPurchase2Items(id){
-				var ind_total_qty=0, ind_total_weight=0;
-				var table = document.getElementById('Purchase2Table');
-				while (table.rows.length > 0) {
-					table.deleteRow(0);
-				}
-				index=1;
-				$('#itemCount').val(1);
-
-				$.ajax({
-					type: "GET",
-					url: "/purchase2/getItems/"+id,
-					success: function(result){
-						$('#stck_in_date').val(result['pur1']['sa_date']);
-						$('#account_name').val(result['pur1']['Cash_pur_name_ac']).trigger('change');
-						$('#company_name').val(result['pur1']['account_name']).trigger('change');
-						$('#disp_account_name').val(result['pur1']['account_name']);
-						$('#Cash_pur_name').val(result['pur1']['Cash_pur_name']);
-						$('#sal_inv_no').val(result['pur1']['prefix']+""+result['pur1']['Sale_inv_no']);
-						$('#show_sal_inv_no').val(result['pur1']['prefix']+""+result['pur1']['Sale_inv_no']);
-						$('#inducedID').val(result['pur1']['Sale_inv_no']);
-						$('#inducedPrefix').val(result['pur1']['prefix']);
-						$('#cash_pur_address').val(result['pur1']['cash_Pur_address']);
-
-						var table = $('#myTable').find('tbody');
-
-						$.each(result['pur2'], function(k,v){
-							var newRow = $('<tr>');
-							newRow.append('<td><input type="number" id="item_cod'+index+'" value="'+v['item_cod']+'" name="item_cod[]" placeholder="Code" class="form-control" required onchange="getItemDetails(' + index + ', 1)"></td>');
-							newRow.append('<td><select data-plugin-selecttwo class="form-control select2-js" id="item_name'+index+'" name="item_name[]" onchange="getItemDetails('+index+',2)"><option>Select Item</option>@foreach($items as $key => $row)+<option value="{{$row->it_cod}}" >{{ $row->item_name }}</option>@endforeach</select></td>');
-							newRow.append('<td><input type="text" id="remarks'+index+'" value="'+v['remarks']+'" name="remarks[]" placeholder="Remarks" class="form-control"></td>');
-							newRow.append('<td><input type="number" id="pur2_qty2_'+index+'" value="'+v['Sales_qty2']+'" name="pur2_qty2[]" placeholder="Qty" step="any" required class="form-control" onchange="rowTotal('+index+')"></td>');
-							newRow.append('<td><input type="number" id="pur2_per_unit'+index+'" value="'+v['sales_price']+'" name="pur2_per_unit[]" onchange="rowTotal('+index+')" placeholder="Sales Price" step="any" required class="form-control" ></td>');
-							newRow.append('<td><input type="number" id="pur2_len'+index+'" name="pur2_len[]" placeholder="Length" step="any" onchange="rowTotal('+index+')"  value="'+v['length']+'" required class="form-control" ></td>');
-							newRow.append('<td><input type="number" id="pur2_percentage'+index+'" name="pur2_percentage[]" placeholder="%" step="any" onchange="rowTotal('+index+')" value="'+v['discount']+'"  required class="form-control" ><input type="hidden" id="weight_per_piece'+index+'"  name="weight_per_piece[]" placeholder="Weight" value="'+v['weight_pc']+'" step="any" required onchange="CalculateRowWeight('+index+')" class="form-control"></td>');
-							newRow.append('<td><input type="number" id="pur2_qty'+index+'" disabled name="pur2_qty[]" placeholder="weight" value="0" step="any"  required class="form-control"></td>');
-							newRow.append('<td><input type="number" id="amount'+index+'" name="amount[]" placeholder="Amount"  value="0" step="any" onchange="rowTotal('+index+')"  required class="form-control" disabled></td>');
-							newRow.append('<td><input type="date" id="pur2_price_date'+index+'" name="pur2_price_date[]" value="'+v['rat_dat']+'" step="any" onchange="rowTotal('+index+')"  required class="form-control" disabled><input type="hidden"  value="'+v['rat_dat']+'" class="form-control" name="pur2_price_date[]" id="pur2_price_date_show'+index+'"></td>');
-							newRow.append('<td><button type="button" onclick="removeRow(this)" class="btn btn-danger"><i class="fas fa-times"></i></button><button type="button" onclick="enablePrice('+index+')" class="btn btn-warning"><i class="bx bx-refresh" style="font-size:20px"></i></button></td>');
-
-							table.append(newRow);
-							$('#item_name'+index).val(v['item_cod']);
-							$('#itemCount').val(index);
-							rowTotal(index);							
-							index++;
-
-							ind_total_qty= ind_total_qty + v['Sales_qty2']
-							ind_total_weight= ind_total_weight + (v['Sales_qty2'] * v['weight_pc'])
-							$('#myTable select[data-plugin-selecttwo]').select2();
-
-						}); 
-						$("#total_qty").val(ind_total_qty);
-						$("#total_weight").val(ind_total_weight);
-						$("#isInduced").val(2);
-						$("#sale_against").val(id);
-						$("#closeModal").trigger('click');
-					},
-					error: function(){
-						alert("error");
-					}
-				});
-   			}
-
-			function enablePrice(row_no) {
-				var itemId = $('#item_cod' + row_no).val();
-
-				$.ajax({
-					type: "GET",
-					url: "/item2/detail",
-					data: { id: itemId },
-					success: function(result) {
-						var pur2PerUnit = $('#pur2_per_unit' + row_no);
-						var pur2PriceDate = $('#pur2_price_date' + row_no);
-						var pur2PriceDateShow = $('#pur2_price_date_show' + row_no);
-
-						pur2PerUnit.val(result[0]['sales_price']).addClass('text-danger fw-bold');
-						pur2PriceDate.val(result[0]['sale_rate_date']);
-						pur2PriceDateShow.val(result[0]['sale_rate_date']);
-					},
-					error: function() {
-						alert("error");
-					}
-				});
-			}
-
-
-			function inducedStockOutItems(id){
-				var ind_total_qty=0, ind_total_weight=0;
-				var table = document.getElementById('Purchase2Table');
-				while (table.rows.length > 0) {
-					table.deleteRow(0);
-				}
-				index=1;
-				$('#itemCount').val(1);
-
-				$.ajax({
-					type: "GET",
-					url: "/tstock_out/getItems/"+id,
-					success: function(result){
-						$('#stck_in_date').val(result['pur1']['sa_date']);
-						$('#account_name').val(result['pur1']['account_name']).trigger('change');
-						$('#company_name').val(32).trigger('change');
-						$('#disp_account_name').val(32);
-						$('#Cash_pur_name').val(result['pur1']['cash_pur_name']);
-						$('#sal_inv_no').val(result['pur1']['prefix']+""+result['pur1']['Sal_inv_no']);
-						$('#show_sal_inv_no').val(result['pur1']['prefix']+""+result['pur1']['Sal_inv_no']);
-						$('#inducedID').val(result['pur1']['Sal_inv_no']);
-						$('#inducedPrefix').val(result['pur1']['prefix']);
-						$('#cash_pur_address').val(result['pur1']['cash_pur_address']);
-						$('#Sales_Remarks').val(result['pur1']['sales_remarks']);
-
-						$.each(result['pur2'], function(k,v){
-							var table = $('#myTable').find('tbody');
-							var newRow = $('<tr>');
-							newRow.append('<td><input type="number" id="item_cod'+index+'" value="'+v['item_cod']+'" name="item_cod[]" placeholder="Code" class="form-control" required onchange="getItemDetails(' + index + ', 1)"></td>');
-							newRow.append('<td><select data-plugin-selecttwo class="form-control select2-js" id="item_name'+index+'" name="item_name[]" onchange="getItemDetails('+index+',2)"><option>Select Item</option>@foreach($items as $key => $row)+<option value="{{$row->it_cod}}" >{{ $row->item_name }}</option>@endforeach</select></td>');
-							newRow.append('<td><input type="text" id="remarks'+index+'" value="'+v['remarks']+'" name="remarks[]" placeholder="Remarks" class="form-control"></td>');
-							newRow.append('<td><input type="number" id="pur2_qty2_'+index+'" value="'+v['sales_qty']+'" name="pur2_qty2[]" placeholder="Qty" step="any" required class="form-control" onchange="rowTotal('+index+')"></td>');
-							newRow.append('<td><input type="number" id="pur2_per_unit'+index+'" value="'+v['sales_price']+'" name="pur2_per_unit[]" onchange="rowTotal('+index+')" placeholder="Sales Price" step="any" required class="form-control" ></td>');
-							newRow.append('<td><input type="number" id="pur2_len'+index+'" name="pur2_len[]" placeholder="Length" step="any" onchange="rowTotal('+index+')" value="20" required class="form-control" ></td>');
-							newRow.append('<td><input type="number" id="pur2_percentage'+index+'" name="pur2_percentage[]" placeholder="%" step="any" onchange="rowTotal('+index+')"  required class="form-control" ><input type="hidden" id="weight_per_piece'+index+'"  name="weight_per_piece[]" placeholder="Weight" value="'+v['weight_pc']+'" step="any" required onchange="CalculateRowWeight('+index+')" class="form-control"></td>');
-							newRow.append('<td><input type="number" id="pur2_qty'+index+'" name="pur2_qty[]" placeholder="weight" value="0" step="any"  required class="form-control" disabled></td>');
-							newRow.append('<td><input type="number" id="amount'+index+'" name="amount[]" placeholder="Amount"  value="0" step="any" onchange="rowTotal('+index+')"  required class="form-control" disabled></td>');
-							newRow.append('<td><input type="date" id="pur2_price_date'+index+'" name="pur2_price_date[]" value="'+v['sale_rate_date']+'" step="any" onchange="rowTotal('+index+')"  required class="form-control" disabled><input type="hidden"  value="'+v['sale_rate_date']+'" class="form-control" name="pur2_price_date[]" id="pur2_price_date_show'+index+'"></td>');
-							newRow.append('<td><button type="button" onclick="removeRow(this)" class="btn btn-danger"><i class="fas fa-times"></i></button></td>');
-
-							table.append(newRow);
-							$('#item_name'+index).val(v['item_cod']);
-							$('#itemCount').val(index);
-							rowTotal(index);
-							index++;
-
-							ind_total_qty= ind_total_qty + v['sales_qty']
-							ind_total_weight= ind_total_weight + (v['sales_qty'] * v['weight_pc'])
-							$('#myTable select[data-plugin-selecttwo]').select2();
-
-						}); 
-						$("#total_qty").val(ind_total_qty);
-						$("#total_weight").val(ind_total_weight);
-						$("#isInduced").val(1);
-						$("#sale_against").val(id);
-
-						$("#closeModal").trigger('click');
-					},
-					error: function(){
-						alert("error");
-					}
-				});
-   			}
-
-		</script>
 	@include('../layouts.footerlinks')
+
+<template id="itemOptions">
+	<option value="" disabled selected>Select Item</option>
+	@foreach($items as $key => $row)
+		<option value="{{$row->it_cod}}">{{$row->item_name}}</option>
+	@endforeach
+</template>
+<script>
+	var index = 1;
+
+	$(document).ready(function() {
+		$(window).keydown(function(event){
+			// Textarea mein Enter (nayi line) chalne do
+			if (event.keyCode === 13 && event.target.tagName !== 'TEXTAREA') {
+				event.preventDefault();
+				return false;
+			}
+		});
+
+		addRow(); // pehli khali row
+
+		// Validation se pehle khali rows hata do (auto-add wali row submit rokti thi)
+		$('#submitBtn').on('click', function() {
+			$('#Purchase2Table tr').each(function() {
+				var blank = !$(this).find('input[name="item_cod[]"]').val() && !$(this).find('select[name="item_name[]"]').val();
+				if (blank && $('#Purchase2Table tr').length > 1) $(this).remove();
+			});
+			tableTotal();
+		});
+
+		$('#addForm').on('submit', function() {
+			$('#submitBtn').prop('disabled', true); // double submit na ho
+		});
+	});
+
+	// Tamam rows (manual, Purchase 2, Stock Out) isi function se banti hain
+	function addRow(data, showRefresh) {
+		data = data || {};
+		var i = index++;
+
+		var row = $('<tr>' +
+			'<td><input type="text" class="form-control" name="item_cod[]" id="item_cod'+i+'" onchange="getItemDetails('+i+',1)" required></td>' +
+			'<td><select data-plugin-selecttwo class="form-control select2-js" name="item_name[]" id="item_name'+i+'" onchange="getItemDetails('+i+',2)" required>' + $('#itemOptions').html() + '</select></td>' +
+			'<td><input type="text" class="form-control" name="remarks[]" id="remarks'+i+'"></td>' +
+			'<td><input type="number" class="form-control" name="pur2_qty2[]" id="pur2_qty2_'+i+'" onchange="rowTotal('+i+')" step="any" required></td>' +
+			'<td><input type="number" class="form-control" name="pur2_per_unit[]" id="pur2_per_unit'+i+'" onchange="rowTotal('+i+')" step="any" required></td>' +
+			'<td><input type="number" class="form-control" name="pur2_len[]" id="pur2_len'+i+'" onchange="rowTotal('+i+')" step="any" required></td>' +
+			'<td><input type="number" class="form-control" name="pur2_percentage[]" id="pur2_percentage'+i+'" onchange="rowTotal('+i+')" step="any" required>' +
+				'<input type="hidden" name="weight_per_piece[]" id="weight_per_piece'+i+'" onchange="rowTotal('+i+')"></td>' +
+			'<td><input type="number" class="form-control" id="pur2_qty'+i+'" disabled>' +
+				'<input type="hidden" name="pur2_qty[]" id="pur2_qty_show'+i+'"></td>' +
+			'<td><input type="number" class="form-control" id="amount'+i+'" disabled></td>' +
+			'<td><input type="date" class="form-control" id="pur2_price_date'+i+'" disabled>' +
+				'<input type="hidden" name="pur2_price_date[]" id="pur2_price_date_show'+i+'"></td>' +
+			'<td style="vertical-align: middle;"><button type="button" onclick="removeRow(this)" class="btn btn-danger" tabindex="1"><i class="fas fa-times"></i></button>' +
+				(showRefresh ? ' <button type="button" onclick="enablePrice('+i+')" class="btn btn-warning"><i class="bx bx-refresh" style="font-size:20px"></i></button>' : '') +
+			'</td></tr>');
+
+		$('#Purchase2Table').append(row);
+
+		// .val() se set karne par quotes aur null values HTML nahi torte
+		$('#item_cod'+i).val(data.item_cod || '');
+		$('#item_name'+i).val(data.item_cod || '');
+		$('#remarks'+i).val(data.remarks || '');
+		$('#pur2_qty2_'+i).val(data.qty || 0);
+		$('#pur2_per_unit'+i).val(data.price || 0);
+		$('#pur2_len'+i).val(data.length || 20);
+		$('#pur2_percentage'+i).val(data.discount || 0);
+		$('#weight_per_piece'+i).val(data.weight || 0);
+		$('#pur2_price_date'+i+', #pur2_price_date_show'+i).val(data.date || '');
+
+		$('#item_name'+i).select2();
+		rowTotal(i);
+		return i;
+	}
+
+	function removeRow(button) {
+		if (!confirm("Are you sure you want to remove this row?")) return;
+		if ($('#Purchase2Table tr').length > 1) {
+			$(button).closest('tr').remove();
+		}
+		tableTotal();
+	}
+
+	function addNewRow() {
+		var last = $('#Purchase2Table tr:last');
+		if (!last.length || last.find('select').val()) {
+			addRow();
+		}
+	}
+
+	function addNewRow_btn() {
+		addNewRow();
+		$('#Purchase2Table tr:last input[name="item_cod[]"]').focus();
+	}
+
+	function getItemDetails(row_no, option) {
+		var itemId = $((option == 1 ? '#item_cod' : '#item_name') + row_no).val();
+		if (!itemId) return;
+
+		$.ajax({
+			type: "GET",
+			url: "/item2/detail",
+			data: {id: itemId},
+			success: function(result) {
+				if (!result || !result.length) {
+					alert("Item not found");
+					$('#item_cod'+row_no).val('').focus();
+					$('#item_name'+row_no).val('').select2();
+					$('#remarks'+row_no+', #pur2_price_date'+row_no+', #pur2_price_date_show'+row_no).val('');
+					$('#pur2_per_unit'+row_no+', #weight_per_piece'+row_no).val(0);
+					rowTotal(row_no);
+					return;
+				}
+				$('#item_cod'+row_no).val(result[0]['it_cod']);
+				$('#item_name'+row_no).val(result[0]['it_cod']).select2();
+				$('#remarks'+row_no).val(result[0]['item_remark']);
+				$('#pur2_per_unit'+row_no).val(result[0]['sales_price']);
+				$('#pur2_price_date'+row_no+', #pur2_price_date_show'+row_no).val(result[0]['sale_rate_date']);
+				$('#weight_per_piece'+row_no).val(result[0]['weight']);
+				rowTotal(row_no);
+
+				// Nayi row sirf tab jab aakhri row bhari ho
+				if ($('#item_cod'+row_no).closest('tr').is(':last-child')) {
+					addNewRow();
+				}
+			},
+			error: function() {
+				alert("error");
+			}
+		});
+	}
+
+	function rowTotal(i) {
+		var qty = parseFloat($('#pur2_qty2_'+i).val()) || 0;
+		var price = parseFloat($('#pur2_per_unit'+i).val()) || 0;
+		var percent = parseFloat($('#pur2_percentage'+i).val()) || 0;
+		var length = parseFloat($('#pur2_len'+i).val()) || 0;
+		var weightPc = parseFloat($('#weight_per_piece'+i).val()) || 0;
+
+		var amount = ((qty * price) + ((qty * price) * (percent / 100))) * length;
+		var weight = Number((qty * weightPc).toFixed(3));
+
+		$('#amount'+i).val(amount.toFixed(2));
+		$('#pur2_qty'+i+', #pur2_qty_show'+i).val(weight);
+
+		tableTotal();
+	}
+
+	function tableTotal() {
+		var totalAmount = 0, totalWeight = 0, totalQuantity = 0;
+
+		$('#Purchase2Table tr').each(function() {
+			totalAmount += Number($(this.cells[8]).find('input').val());
+			totalWeight += Number($(this.cells[7]).find('input').val());
+			totalQuantity += Number($(this.cells[3]).find('input').val());
+		});
+
+		$('#totalAmount').val(totalAmount.toFixed());
+		$('#total_weight').val(Number(totalWeight.toFixed(3)));
+		$('#total_quantity').val(totalQuantity);
+		$('#itemCount').val($('#Purchase2Table tr').length);
+		netTotal();
+	}
+
+	function netTotal() {
+		var total = Number($('#totalAmount').val());
+		var conveyance = Number($('#convance_charges').val());
+		var labour = Number($('#labour_charges').val());
+		var discount = Number($('#bill_discount').val());
+
+		var net = (total + conveyance + labour - discount).toFixed(0);
+		$('#netTotal').text(net.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+		$('#bill_perc').val((total ? Number(((discount / total) * 100).toFixed(2)) : 0) + ' %');
+	}
+
+	// null ko khali aur HTML ko escape karo
+	function esc(value) {
+		return $('<div>').text(value == null ? '' : value).html();
+	}
+
+	function loadUnclosed(url, tbody, buildCells) {
+		$(tbody).empty();
+		$.ajax({
+			type: "GET",
+			url: url,
+			success: function(result) {
+				$(tbody).empty(); // double click par duplicate rows na banein
+				$.each(result, function(k, v) {
+					$(tbody).append('<tr>' + buildCells(v) + '</tr>');
+				});
+			},
+			error: function() {
+				alert("error");
+			}
+		});
+	}
+
+	function pickButton(fn, id) {
+		return "<td class='text-center'><a class='btn btn-danger mb-1 mt-1 me-1' href='#' onclick='"+fn+"("+Number(id)+"); return false;'><i class='fas fa-check text-light'></i></a></td>";
+	}
+
+	function getInvFromStockOut() {
+		loadUnclosed("/tstock_out/getunclosed/", '#unclosed_purchases_list_from_stock_out', function(v) {
+			return "<td>"+esc(v['prefix'])+esc(v['Sal_inv_no'])+"</td>" +
+				"<td>"+esc(v['acc_name'])+"</td>" +
+				"<td>"+moment(v['sa_date']).format('DD-MM-YY')+"</td>" +
+				"<td>"+esc(v['mill_gate'])+"</td>" +
+				"<td>"+esc(v['cash_pur_name'])+"</td>" +
+				pickButton('inducedStockOutItems', v['Sal_inv_no']);
+		});
+	}
+
+	function getFromPurchase2() {
+		loadUnclosed("/purchase2/getunclosed/", '#unclosed_purchases_list', function(v) {
+			return "<td>"+esc(v['prefix'])+esc(v['Sale_inv_no'])+"</td>" +
+				"<td>"+esc(v['acc_name'])+"</td>" +
+				"<td>"+moment(v['sa_date']).format('DD-MM-YY')+"</td>" +
+				"<td>"+esc(v['pur_ord_no'])+"</td>" +
+				"<td>"+esc(v['disp_acc'])+"</td>" +
+				pickButton('inducedPurchase2Items', v['Sale_inv_no']);
+		});
+	}
+
+	function fillHeader(h, invNo, accountId, companyId, type) {
+		var ref = (h['prefix'] || '') + invNo;
+		$('#stck_in_date').val(h['sa_date']);
+		$('#account_name').val(accountId).trigger('change');
+		$('#company_name').val(companyId).trigger('change');
+		$('#disp_account_name').val(companyId);
+		$('#sal_inv_no, #show_sal_inv_no').val(ref);
+		$('#inducedID').val(invNo);
+		$('#inducedPrefix').val(h['prefix']);
+		$('#isInduced').val(type);
+	}
+
+	function loadInvoice(url, fill) {
+		$.ajax({
+			type: "GET",
+			url: url,
+			success: function(result) {
+				// Data aane ke baad hi purani rows hatao
+				$('#Purchase2Table').empty();
+				index = 1;
+				fill(result['pur1'], result['pur2']);
+				if (!$('#Purchase2Table tr').length) addRow();
+				tableTotal();
+				$.magnificPopup.close();
+			},
+			error: function() {
+				alert("error");
+			}
+		});
+	}
+
+	function inducedPurchase2Items(id) {
+		loadInvoice("/purchase2/getItems/" + id, function(h, items) {
+			fillHeader(h, h['Sale_inv_no'], h['Cash_pur_name_ac'], h['account_name'], 2);
+			$('#Cash_pur_name').val(h['Cash_pur_name']);
+			$('#cash_pur_address').val(h['cash_Pur_address']);
+
+			$.each(items, function(k, v) {
+				addRow({
+					item_cod: v['item_cod'], remarks: v['remarks'], qty: v['Sales_qty2'],
+					price: v['sales_price'], length: v['length'], discount: v['discount'],
+					weight: v['weight_pc'], date: v['rat_dat']
+				}, true);
+			});
+		});
+	}
+
+	function inducedStockOutItems(id) {
+		loadInvoice("/tstock_out/getItems/" + id, function(h, items) {
+			fillHeader(h, h['Sal_inv_no'], h['account_name'], 32, 1); // 32 = fixed company account
+			$('#Cash_pur_name').val(h['cash_pur_name']);
+			$('#cash_pur_address').val(h['cash_pur_address']);
+			$('#Sales_Remarks').val(h['sales_remarks']);
+
+			$.each(items, function(k, v) {
+				addRow({
+					item_cod: v['item_cod'], remarks: v['remarks'], qty: v['sales_qty'],
+					price: v['sales_price'], weight: v['weight_pc'], date: v['sale_rate_date']
+				});
+			});
+		});
+	}
+
+	function enablePrice(row_no) {
+		var itemId = $('#item_cod' + row_no).val();
+		if (!itemId) return;
+
+		$.ajax({
+			type: "GET",
+			url: "/item2/detail",
+			data: {id: itemId},
+			success: function(result) {
+				if (!result || !result.length) return alert("Item not found");
+				$('#pur2_per_unit' + row_no).val(result[0]['sales_price']).addClass('text-danger fw-bold');
+				$('#pur2_price_date'+row_no+', #pur2_price_date_show'+row_no).val(result[0]['sale_rate_date']);
+				rowTotal(row_no); // naya rate aane par amount bhi update ho
+			},
+			error: function() {
+				alert("error");
+			}
+		});
+	}
+</script>
 	</body>
 </html>
