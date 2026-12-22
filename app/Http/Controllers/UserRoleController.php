@@ -7,17 +7,27 @@ use App\Models\roles;
 use App\Models\role_access;
 use App\Models\user_roles;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Response;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class UserRoleController extends Controller
 {
-    
+    // form field => database column
+    private const PERMISSIONS = [
+        'create' => 'add',
+        'view' => 'view',
+        'update' => 'edit',
+        'delete' => 'delete',
+        'att_add' => 'att_add',
+        'att_delete' => 'att_delete',
+        'print' => 'print',
+        'report' => 'report',
+    ];
+
     public function index(){
 
         $roles = roles::leftJoin('user_roles', 'user_roles.role_id', '=', 'roles.id')
-        ->select('roles.id','roles.name','roles.shortcode', \DB::raw('COUNT(user_roles.user_id) as user_count'))
-        ->groupBy('roles.id','roles.name','roles.shortcode') 
+        ->select('roles.id','roles.name','roles.shortcode', DB::raw('COUNT(user_roles.user_id) as user_count'))
+        ->groupBy('roles.id','roles.name','roles.shortcode')
         ->get();
 
         return view('users.roles',compact('roles'));
@@ -32,45 +42,34 @@ class UserRoleController extends Controller
 
     public function store(Request $request)
     {
-        // Create a new role
-        $roles = new roles();
-        $roles->name = $request->role_name;
-        $roles->shortcode = $request->shortcode ?? null; // Use null if shortcode is not present
-        $roles->created_by = session('user_id');
-        $roles->save();
+        $this->validateRole($request);
 
-        // Retrieve the newly created role ID
-        $role_id = $roles->id; // Use the ID directly from the newly created role
+        // Role aur permissions ek saath save hon, warna kuch bhi na ho
+        DB::transaction(function () use ($request) {
+            $role = new roles();
+            $role->name = $request->role_name;
+            $role->shortcode = $request->shortcode;
+            $role->created_by = session('user_id');
+            $role->save();
 
-        // Loop through the modules and create role access
-        for ($i = 1; $i <= $request->modules_count; $i++) {
-            $role_access = new role_access();
-            $role_access->created_by = session('user_id');
-            $role_access->module_id = $request->module[$i];
-            $role_access->role_id = $role_id;
-
-            // Set permissions based on checkbox values
-            $role_access->add = $request->has("create.$i") ? ($request["create"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->view = $request->has("view.$i") ? ($request["view"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->edit = $request->has("update.$i") ? ($request["update"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->delete = $request->has("delete.$i") ? ($request["delete"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->att_add = $request->has("att_add.$i") ? ($request["att_add"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->att_delete = $request->has("att_delete.$i") ? ($request["att_delete"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->print = $request->has("print.$i") ? ($request["print"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->report = $request->has("report.$i") ? ($request["report"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->save();
-        }
+            $this->saveAccess($request, $role->id);
+        });
 
         return redirect()->route('all-roles');
     }
 
     public function edit($id){
 
-        $role = roles::where('id',$id)->first();
-        $role_access = role_access::where('role_access.role_id', $id)
-        ->join('modules', 'modules.id', '=', 'role_access.module_id')
-        ->select('role_access.*', 'modules.name as module_name')
-        ->get();
+        $role = roles::findOrFail($id);
+
+        // modules se start karo taake naye modules bhi edit page par nazar aayen
+        $role_access = modules::leftJoin('role_access', function ($join) use ($role) {
+                $join->on('role_access.module_id', '=', 'modules.id')
+                    ->where('role_access.role_id', '=', $role->id);
+            })
+            ->select('role_access.*', 'modules.id as module_id', 'modules.name as module_name')
+            ->orderBy('modules.id')
+            ->get();
 
         $count = count($role_access);
 
@@ -79,36 +78,49 @@ class UserRoleController extends Controller
 
     public function update(Request $request)
     {
-        $role_id = $request->role_id;
+        $request->validate(['role_id' => 'required|exists:roles,id']);
+        $this->validateRole($request);
 
-        roles::where('id', $request->role_id)->update([
-            'name'=> $request->role_name,
-            'shortcode'=> $request->shortcode,
-            'updated_by' => session('user_id'),
-        ]);
+        // Error aaye to purani permissions delete na hon
+        DB::transaction(function () use ($request) {
+            roles::where('id', $request->role_id)->update([
+                'name' => $request->role_name,
+                'shortcode' => $request->shortcode,
+                'updated_by' => session('user_id'),
+            ]);
 
+            role_access::where('role_id', $request->role_id)->delete();
 
-        role_access::where('role_id', $request->role_id)->delete();
-
-        // Loop through the modules and create role access
-        for ($i = 1; $i <= $request->modules_count; $i++) {
-            $role_access = new role_access();
-            $role_access->created_by = session('user_id');
-            $role_access->module_id = $request->module[$i];
-            $role_access->role_id = $role_id;
-
-            // Set permissions based on checkbox values
-            $role_access->add = $request->has("create.$i") ? ($request["create"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->view = $request->has("view.$i") ? ($request["view"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->edit = $request->has("update.$i") ? ($request["update"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->delete = $request->has("delete.$i") ? ($request["delete"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->att_add = $request->has("att_add.$i") ? ($request["att_add"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->att_delete = $request->has("att_delete.$i") ? ($request["att_delete"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->print = $request->has("print.$i") ? ($request["print"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->report = $request->has("report.$i") ? ($request["report"][$i] === "on" ? 1 : 0) : 0;
-            $role_access->save();
-        }
+            $this->saveAccess($request, $request->role_id);
+        });
 
         return redirect()->route('all-roles');
+    }
+
+    private function validateRole(Request $request)
+    {
+        $request->validate([
+            'role_name' => 'required|string|max:255',
+            'shortcode' => 'nullable|string|max:255',
+            'module' => 'required|array',
+            'module.*' => 'required|exists:modules,id',
+        ]);
+    }
+
+    private function saveAccess(Request $request, $roleId)
+    {
+        // Form jo modules bheje un par loop, IDs mein gap ho to bhi chalega
+        foreach ($request->module as $key => $moduleId) {
+            $role_access = new role_access();
+            $role_access->created_by = session('user_id');
+            $role_access->role_id = $roleId;
+            $role_access->module_id = $moduleId;
+
+            foreach (self::PERMISSIONS as $field => $column) {
+                $role_access->$column = $request->input("$field.$key") === 'on' ? 1 : 0;
+            }
+
+            $role_access->save();
+        }
     }
 }

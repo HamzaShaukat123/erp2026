@@ -18,16 +18,16 @@
 											<div class="col-sm-12 col-md-4 mb-2">
 												<label class="col-form-label" >Role Id</label>
 												<input type="text" placeholder="(New Role)" class="form-control" disabled>
-												<input type="hidden" value={{$modulesCount}} name="modules_count" class="form-control">
+												<input type="hidden" value="{{$modulesCount}}" name="modules_count" class="form-control">
 
 											</div>
 											<div class="col-sm-12 col-md-4 mb-2">
-												<label class="col-form-label">Role Name</label>
-												<input type="text" name="role_name" required class="form-control">
+												<label class="col-form-label">Role Name<span style="color: red;"><strong>*</strong></span></label>
+												<input type="text" name="role_name" value="{{ old('role_name') }}" required maxlength="255" class="form-control">
 											</div>
 											<div class="col-sm-12 col-md-4 mb-2">
 												<label class="col-form-label" >Role Shortcode</label>
-												<input type="text" placeholder="Shortcode" name="shortcode" class="form-control">
+												<input type="text" placeholder="Shortcode" name="shortcode" value="{{ old('shortcode') }}" maxlength="255" class="form-control">
 											</div>
 									  </div>
 									</div>
@@ -35,10 +35,10 @@
 							</div>
 							<div class="col-12 mb-3">
 								<section class="card">
-									<div class="card-body" style="height: 450px;overflow-y: auto;padding:0px !important">
+									<div class="card-body" style="height: 450px;overflow: auto;padding:0px !important">
 										<table class="table table-bordered table-striped mb-0" id="myTable">
 
-											<thead style="position: sticky; top: 0; background-color: white;">
+											<thead style="position: sticky; top: 0; z-index: 1; background-color: white;">
 												<tr>
 													<th>Module Name</th>
 													<th>
@@ -95,7 +95,7 @@
 										<div class="row form-group mb-2">
 											<div class="text-end">
 												<button type="button" class="btn btn-danger mt-2"  onclick="window.location='{{ route('all-roles') }}'"> <i class="fas fa-trash"></i> Discard</button>
-												<button type="submit" class="btn btn-primary mt-2"> <i class="fas fa-save"></i> Add Role</button>
+												<button type="submit" class="btn btn-primary mt-2" id="submitBtn"> <i class="fas fa-save"></i> Add Role</button>
 											</div>
 										</div>
 									</footer>
@@ -107,13 +107,13 @@
 			</div>
 		</section>
         @include('../layouts.footerlinks')
-	</body>
-</html>
-
- 
 <script>
 	
 	$(document).ready(function() {
+		$('#addForm').on('submit', function() {
+			$('#submitBtn').prop('disabled', true); // double submit na ho
+		});
+
 		$(window).keydown(function(event){
 			if(event.keyCode == 13) {
 				event.preventDefault();
@@ -188,3 +188,5 @@
 
 
 </script>
+	</body>
+</html>
