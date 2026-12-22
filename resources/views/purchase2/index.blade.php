@@ -22,7 +22,7 @@
                                         <div class="col-md-5" style="display:flex;">
                                             <select class="form-control" style="margin-right:10px" id="columnSelect">
                                                 <option selected disabled>Search by</option>
-                                                <option value="0">by Code</option>
+                                                <option value="1">by Code</option>
                                                 <option value="2">by Date</option>
                                                 <option value="3">Company Name</option>
                                                 <option value="4">Mill Inv #</option>
@@ -33,7 +33,7 @@
                                                 <option value="9">Item Group</option>
                                                 <option value="10">Weight (kg)</option>
                                                 <option value="11">Bill Amount</option>
-                                                <option value="12">Convance Charges</option>
+                                                <option value="12">Conveyance Charges</option>
                                                 <option value="13">Labour Charges</option>
                                                 <option value="14">Discount</option>
                                                 <option value="15">Net Amount</option>
@@ -58,7 +58,7 @@
                                                     <th>Item Group</th>
                                                     <th>Weight (kg)</th>
                                                     <th>Bill Amount</th>
-                                                    <th>Convance Charges</th>
+                                                    <th>Conveyance Charges</th>
                                                     <th>Labour Charges</th>
                                                     <th>Discount</th>
                                                     <th>Net Amount</th>
@@ -72,7 +72,7 @@
                                                 <tr>
                                                     <td style="display:none">{{$row->Sale_inv_no}}</td>
                                                     <td style="border-left:1px solid #dee2e6 ">{{$row->prefix}}{{$row->Sale_inv_no}}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($row->sa_date)->format('d-m-y') }}</td>
+                                                    <td data-order="{{ \Carbon\Carbon::parse($row->sa_date)->format('Y-m-d') }}">{{ \Carbon\Carbon::parse($row->sa_date)->format('d-m-y') }}</td>
                                                     <td><strong>{{$row->acc_name}}</strong></td>
                                                     <td>{{$row->pur_ord_no}}</td>
                                                     <td>{{$row->disp_to}}</td>
@@ -85,7 +85,7 @@
                                                     <td>{{$row->ConvanceCharges}}</td>
                                                     <td>{{$row->LaborCharges}}</td>
                                                     <td>{{$row->Bill_discount}}</td>
-                                                    @php ($net_amount=$row->total_bill+$row->ConvanceCharges+$row->LaborCharges-$row->Bill_discount)
+                                                    @php ($net_amount=(float)$row->total_bill+(float)$row->ConvanceCharges+(float)$row->LaborCharges-(float)$row->Bill_discount)
                                                     {{-- @if(substr(strval($row->net_amount), strpos(strval($row->net_amount), '.') + 1)>0) 
                                                         <td><strong style="font-size:15px">{{ rtrim(rtrim(number_format($net_amount), '0'), '.') }}</strong></td>
                                                     @else
@@ -148,7 +148,7 @@
                         <div class="row">
                             <div class="col-md-12 text-end">
                                 <button type="submit" class="btn btn-danger">Delete</button>
-                                <button class="btn btn-default modal-dismiss">Cancel</button>
+                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -180,7 +180,7 @@
                 <footer class="card-footer">
                     <div class="row">
                         <div class="col-md-12 text-end">
-                            <button class="btn btn-default modal-dismiss">Cancel</button>
+                            <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
                         </div>
                     </div>
                 </footer>
@@ -197,7 +197,7 @@
                     <div class="card-body">
                         <div class="modal-wrapper">
                             <div class="col-lg-12 mb-2">
-                                <input type="file" class="form-control" name="addAtt[]" multiple accept="application/pdf, image/png, image/jpeg">
+                                <input type="file" class="form-control" name="addAtt[]" multiple required accept="application/pdf, image/png, image/jpeg">
                                 <input type="hidden" class="form-control" name="att_id" id="att_id">
                             </div>
                         </div>
@@ -205,8 +205,8 @@
                     <footer class="card-footer">
                         <div class="row">
                             <div class="col-md-12 text-end">
-                                <button type="sumit" class="btn btn-danger">Upload</button>
-                                <button class="btn btn-default modal-dismiss">Cancel</button>
+                                <button type="submit" class="btn btn-danger">Upload</button>
+                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -214,20 +214,24 @@
             </form>
         </div>
         @include('../layouts.footerlinks')
-	</body>
-</html>
 <script>
     $(document).ready(function(){
         var table = $('#cust-datatable-default').DataTable();
 
-        $('#columnSelect').on('change', function () {
-            // Clear the previous search
-            table.search('').columns().search('').draw(); // Reset global and column-specific filters
-        });
-        $('#columnSearch').on('keyup change', function () {
-            var columnIndex = $('#columnSelect').val(); // Get selected column index
-            table.column(columnIndex).search(this.value).draw(); // Apply search and redraw
-        });
+        function applySearch() {
+            var columnIndex = $('#columnSelect').val();
+            var value = $('#columnSearch').val();
+            table.search('').columns().search(''); // purane filters saaf
+            if (columnIndex === null) {
+                table.search(value); // column select nahi to poori table mein search
+            } else {
+                table.column(columnIndex).search(value);
+            }
+            table.draw();
+        }
+
+        $('#columnSelect').on('change', applySearch);
+        $('#columnSearch').on('input change', applySearch);
     });
 
     function setId(id){
@@ -238,6 +242,8 @@
         $('#att_id').val(id);
     }
 
+    var attRequest = null;
+
     function getAttachements(id){
 
         var table = document.getElementById('pur2_attachements');
@@ -245,14 +251,17 @@
             table.deleteRow(0);
         }
 
-        $.ajax({
+        // pichli request cancel, warna do invoices ki files mix ho jati hain
+        if (attRequest) attRequest.abort();
+
+        attRequest = $.ajax({
             type: "GET",
             url: "/purchase2/attachements",
             data: {id:id},
             success: function(result){
                 $.each(result, function(k,v){
                     var html="<tr>";
-                    html+= "<td>"+v['att_path']+"</td>"
+                    html+= "<td>"+$('<div>').text(v['att_path']).html()+"</td>"
                     html+= "<td class='text-center'><a class='mb-1 mt-1 mr-2 me-1 text-danger' href='/purchase2/download/"+v['att_id']+"'><i class='fas fa-download'></i></a></td>"
                     html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/purchase2/view/"+v['att_id']+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>"
                     html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile("+v['att_id']+")'><i class='fas fa-trash'></i></a></td>"
@@ -260,8 +269,8 @@
                     $('#pur2_attachements').append(html);
                 });
             },
-            error: function(){
-                alert("error");
+            error: function(xhr, status){
+                if (status !== 'abort') alert("error");
             }
         });
     }
@@ -274,7 +283,8 @@
         fetch('/purchase2/deleteAttachment/' + fileId, {
             method: 'DELETE',
             headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json',
                 'Content-Type': 'application/json'
             }
         })
@@ -284,7 +294,8 @@
                 // Optionally, remove the element or reload the page
                 location.reload();
             } else {
-                return response.json().then(data => {
+                // server JSON na bheje to bhi saaf message dikhe
+                return response.json().catch(() => ({})).then(data => {
                     throw new Error(data.message || 'An error occurred.');
                 });
             }
@@ -295,3 +306,5 @@
     }
 
 </script>
+	</body>
+</html>
