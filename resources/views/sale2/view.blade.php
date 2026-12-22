@@ -14,7 +14,7 @@
 								<header class="clearfix">
 									<div class="row">
 										<div class="col-8 mt-3 mb-3">
-											<h2 class="h2 mt-0 mb-1" style="color:#17365D">Sale INVOICE NO:</h2>
+											<h2 class="h2 mt-0 mb-1" style="color:#17365D">SALE INVOICE NO:</h2>
 											<h4 class="h4 m-0 text-dark font-weight-bold">{{$pur->prefix}}{{$pur->Sal_inv_no}}</h4>
 										</div>
 										<div class="col-4 text-end mt-3 mb-3">
@@ -29,26 +29,26 @@
 										<div class="col-md-7">
 											<div class="bill-to">
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Invoice Date: &nbsp </span>
+													<span style="color:#17365D">Invoice Date: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value">  {{\Carbon\Carbon::parse($pur->sa_date)->format('d-m-y')}}</span>
 												</h4>
 
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">To: &nbsp </span>
+													<span style="color:#17365D">To: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->ac_name}}</span>
 												</h4>
 
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Address: &nbsp </span>
+													<span style="color:#17365D">Address: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->address}}</span>
 												</h4>
 
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Phone No: &nbsp </span>
+													<span style="color:#17365D">Phone No: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->phone_no}}</span>
 												</h4>
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Purchase Inv No: &nbsp </span>
+													<span style="color:#17365D">Purchase Inv No: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->pur_against}}</span>
 												</h4>
 											</div>
@@ -56,16 +56,16 @@
 										<div class="col-md-5">
 											<div class="bill-data">
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Dispatch From: &nbsp </span>
+													<span style="color:#17365D">Dispatch From: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->disp_to}}</span>
 												</h4>
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Name Of Person: &nbsp </span>
+													<span style="color:#17365D">Name Of Person: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->Cash_name}}</span>
 												</h4>
 												
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Person Address: &nbsp </span>
+													<span style="color:#17365D">Person Address: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->cash_Pur_address}}</span>
 												</h4>
 
@@ -77,7 +77,7 @@
 												</h4>
 
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Remarks: &nbsp </span>
+													<span style="color:#17365D">Remarks: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{$pur->Sales_Remarks}}</span>
 												</h4>
 											</div>
@@ -103,6 +103,7 @@
 									@php($total_weight = 0)
 									<tbody>
 										@foreach($pur2 as $key => $pur2_item)
+										@php($amount = (($pur2_item->Sales_qty2 * $pur2_item->sales_price) + (($pur2_item->Sales_qty2 * $pur2_item->sales_price) * ($pur2_item->discount / 100))) * $pur2_item->length)
 										<tr>
 											<td>{{$key+1}}</td>
 											<td class="font-weight-semibold text-dark">{{$pur2_item->item_name}}</td>
@@ -111,11 +112,11 @@
 											<td class="text-center">{{$pur2_item->sales_price}}</td>
 											<td class="text-center">{{$pur2_item->length}}</td>
 											<td class="text-center">{{$pur2_item->discount}}</td>
-											<td class="text-center">{{(($pur2_item->Sales_qty2 * $pur2_item->sales_price)+( ($pur2_item->Sales_qty2 * $pur2_item->sales_price) * ($pur2_item->discount/100))) * $pur2_item->length}}</td>
+											<td class="text-center">{{ number_format($amount, 2) }}</td>
 										</tr>
-										<?php $subtotal=$subtotal+((($pur2_item->Sales_qty2 * $pur2_item->sales_price)+( ($pur2_item->Sales_qty2 * $pur2_item->sales_price) * ($pur2_item->discount/100))) * $pur2_item->length) ?>
-										<?php $total_weight=$total_weight+($pur2_item->Sales_qty2*$pur2_item->weight_pc) ?>
-										<?php $total_quantity=$total_quantity+ $pur2_item->Sales_qty2 ?>
+										<?php $subtotal = $subtotal + $amount; ?>
+										<?php $total_weight=$total_weight+($pur2_item->Sales_qty2*$pur2_item->weight_pc); ?>
+										<?php $total_quantity=$total_quantity+ $pur2_item->Sales_qty2; ?>
 
 										@endforeach
 									</tbody>
@@ -131,7 +132,7 @@
 												</tr>
 												<tr>
 													<td colspan="2" style="color:#17365D">Total Weight(KGs)</td>
-													<td class="text-left">{{$total_weight}}</td>
+													<td class="text-left">{{ round($total_weight, 3) }}</td>
 												</tr>
 	
 											</tbody>
@@ -144,20 +145,21 @@
 											<tbody>
 												<tr class="b-top-0">
 													<td colspan="2" style="color:#17365D">Subtotal</td>
-													<td class="text-left">{{$subtotal}}</td>
+													<td class="text-left">{{ number_format($subtotal, 2) }} PKR</td>
 												</tr>
 												<tr>
-													<td colspan="2" style="color:#17365D">Labour Charges</td>
-													<td class="text-left" style="color:#17365D">{{$pur->LaborCharges}} PKR</td>
-												</tr>
-													<td colspan="2" style="color:#17365D">Convance Charges</td>
-													<td class="text-left">{{$pur->ConvanceCharges}} PKR</td>
-												</tr>
-												</tr>
-													<td colspan="2" style="color:#17365D">Discount</td>
-													<td class="text-left">{{$pur->Bill_discount}} PKR</td>
-												</tr>
-												<?php $netamount=round($subtotal + $pur->LaborCharges + $pur->ConvanceCharges - $pur->Bill_discount) ?>
+												<td colspan="2" style="color:#17365D">Labour Charges</td>
+												<td class="text-left">{{ number_format((float)$pur->LaborCharges, 2) }} PKR</td>
+											</tr>
+											<tr>
+												<td colspan="2" style="color:#17365D">Conveyance Charges</td>
+												<td class="text-left">{{ number_format((float)$pur->ConvanceCharges, 2) }} PKR</td>
+											</tr>
+											<tr>
+												<td colspan="2" style="color:#17365D">Discount</td>
+												<td class="text-left">{{ number_format((float)$pur->Bill_discount, 2) }} PKR</td>
+											</tr>
+											<?php $netamount = round($subtotal + (float)$pur->LaborCharges + (float)$pur->ConvanceCharges - (float)$pur->Bill_discount); ?>
 												<tr class="h5">
 													<td colspan="2" style="color:#17365D">Net Amount</td>
 													<td class="text-left text-danger" style="font-weight:700">{{number_format($netamount)}} PKR</td>
@@ -165,7 +167,7 @@
 											</tbody>
 										</table>
 									</div>
-								<div>
+								</div>
 
 							</div>
 
@@ -202,7 +204,6 @@
 
 						<div id="printModal" class="zoom-anim-dialog modal-block modal-block-danger mfp-hide" style="max-width: 350px;">
 							<form method="get" action="{{ route('print-sales2-invoice') }}" target="_blank" enctype="multipart/form-data">
-								@csrf
 								<section class="card">
 									<header class="card-header">
 										<h2 class="card-title">Select Print Format</h2>
@@ -223,29 +224,6 @@
 											<div class="col-md-12 text-end">
 												<button type="submit" class="btn btn-danger">Print Invoice</button>
 												<button type="button" class="btn btn-default modal-dismiss">Cancel</button>
-												{{-- <a href="{{ route('all-sale2invoices-paginate') }}" class="btn btn-primary mt-2 mb-2">
-													<i class="fas fa-arrow-left"></i> Back
-												</a> --}}
-												<div class="btn-group dropup mt-2 mb-2 position-relative">
-													<!-- Back Button -->
-													<button type="button" onclick="window.location='{{ route('all-sale2invoices-paginate') }}'" class="btn btn-primary">
-														<i class="fas fa-arrow-left"></i> Back
-													</button>
-
-													<!-- Dropdown Split Button -->
-													<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-														<span class="visually-hidden">Toggle Dropdown</span>
-													</button>
-
-													<!-- Dropdown Menu -->
-													<ul class="dropdown-menu dropdown-menu-end" style="inset: auto 100% 100% auto; transform: translateX(-8px);">
-														<li>
-															<a class="dropdown-item text-success fw-semibold" href="{{ route('new-sales2') }}">
-																<i class="fas fa-plus me-2"></i> Add New
-															</a>
-														</li>
-													</ul>
-												</div>
 											</div>
 										</div>
 									</footer>
@@ -256,8 +234,7 @@
 					</section>
 				</section>
 			</div>
-			</div>
-		</section>
+			</section>
 		
 		<!-- Edit Bill Modal -->
 		<div class="modal fade" id="editBillModal" tabindex="-1" aria-labelledby="editBillModalLabel" aria-hidden="true">
@@ -287,17 +264,15 @@
 
 
         @include('../layouts.footerlinks')
-	</body>
-
 	<script>
-		var netAmount = <?php echo json_encode($netamount); ?>;
-		var words = convertCurrencyToWords(netAmount);
-		document.getElementById('numberInWords').innerHTML = words;
-
-
+		var netAmount = {!! json_encode($netamount) !!};
 		function setPrintId(id){
 			$('#printID').val(id);
 		}
+
+		if (typeof convertCurrencyToWords === 'function') {
+			document.getElementById('numberInWords').innerHTML = convertCurrencyToWords(netAmount);
+		}
 	</script>
-	
+	</body>
 </html>
