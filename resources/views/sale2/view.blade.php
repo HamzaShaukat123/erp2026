@@ -224,6 +224,26 @@
 											<div class="col-md-12 text-end">
 												<button type="submit" class="btn btn-danger">Print Invoice</button>
 												<button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+												<div class="btn-group dropup mt-2 mb-2 position-relative">
+													<!-- Back Button -->
+													<button type="button" onclick="window.location='{{ route('all-sale2invoices-paginate') }}'" class="btn btn-primary">
+														<i class="fas fa-arrow-left"></i> Back
+													</button>
+
+													<!-- Dropdown Split Button -->
+													<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+														<span class="visually-hidden">Toggle Dropdown</span>
+													</button>
+
+													<!-- Dropdown Menu -->
+													<ul class="dropdown-menu dropdown-menu-end" style="inset: auto 100% 100% auto; transform: translateX(-8px);">
+														<li>
+															<a class="dropdown-item text-success fw-semibold" href="{{ route('new-sales2') }}">
+																<i class="fas fa-plus me-2"></i> Add New
+															</a>
+														</li>
+													</ul>
+												</div>
 											</div>
 										</div>
 									</footer>
