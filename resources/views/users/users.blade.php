@@ -36,14 +36,7 @@
                                     </div>
                                 </header>
                                 <div class="card-body">
-                                    @if($errors->any())
-                                        <div class="alert alert-danger">
-                                            @foreach($errors->all() as $error)
-                                                <div>{{ $error }}</div>
-                                            @endforeach
-                                        </div>
-                                    @endif
-                                    <div class="modal-wrapper table-responsive">
+                                    <div class="modal-wrapper">
                                         <table class="table table-bordered table-striped mb-0" id="datatable-default">
                                             <thead>
                                                 <tr>
@@ -77,7 +70,7 @@
                                                         @if($row->status==1)
                                                         <td class="actions">
                                                             <a class="mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal modal-with-form" onclick="getUserDetails({{$row->id}})" href="#updateModal"><i class="fas fa-pencil-alt text-success"></i></a>
-                                                            <a class="mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal text-primary" href="#updateCred" data-username="{{$row->username}}" onclick="setUserCredID({{$row->id}}, this.dataset.username)" ><i class="fa fa-user-lock"></i></a>
+                                                            <a class="mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal text-primary" href="#updateCred" onclick="setUserCredID({{$row->id}},'{{$row->username}}')" ><i class="fa fa-user-lock"></i></a>
                                                             <a class="mb-1 mt-1 me-1 modal-with-zoom-anim ws-normal text-danger" href="#deactivateUser" onclick="setDeactivateID({{$row->id}})"><i class="fa fa-times"></i></a>
                                                         </td>
                                                         @elseif($row->status==0)
@@ -121,7 +114,7 @@
                         <div class="row">
                             <div class="col-md-12 text-end">
                                 <button type="submit" class="btn btn-danger">Deactivate</button>
-                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                                <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -151,7 +144,7 @@
                         <div class="row">
                             <div class="col-md-12 text-end">
                                 <button type="submit" class="btn btn-danger">Deactivate</button>
-                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                                <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -181,7 +174,7 @@
                         <div class="row">
                             <div class="col-md-12 text-end">
                                 <button type="submit" class="btn btn-primary">Activate</button>
-                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                                <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -197,7 +190,7 @@
                 <div class="card-body">
                     <div class="modal-wrapper">
 
-                        <table class="table table-bordered table-striped mb-0">
+                        <table class="table table-bordered table-striped mb-0" id="datatable-default">
                             <thead>
                                 <tr>
                                     <th>Name</th>
@@ -216,7 +209,7 @@
                 <footer class="card-footer">
                     <div class="row">
                         <div class="col-md-12 text-end">
-                            <button type="button" class="btn btn-default modal-dismiss">Close</button>
+                            <button class="btn btn-default modal-dismiss">Close</button>
                         </div>
                     </div>
                 </footer>
@@ -246,7 +239,7 @@
                         <div class="row">
                             <div class="col-md-12 text-end">
                                 <button type="submit" class="btn btn-danger">Print</button>
-                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                                <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -256,7 +249,7 @@
 
         <div id="addModal" class="modal-block modal-block-primary mfp-hide">
             <section class="card">
-                <form method="post" id="addForm" action="{{ route('new-user') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter' || event.target.tagName == 'TEXTAREA';">
+                <form method="post" id="addForm" action="{{ route('new-user') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter';">
                     @csrf
                     <header class="card-header">
                         <h2 class="card-title">Add New User</h2>
@@ -314,11 +307,11 @@
                             </div>
                             <div class="col-lg-6 mb-2">
                                 <label>Login Username</label>
-                                <input type="text" class="form-control" placeholder="@username" name="username" required>
+                                <input type="text" class="form-control" placeholder="@username" name="username">
                             </div>
                             <div class="col-lg-6 mb-2">
                                 <label>Login Password</label>
-                                <input type="password" class="form-control" placeholder="password" name="password" minlength="8" required>
+                                <input type="password" class="form-control" placeholder="password" name="password">
                             </div>
                         </div>
                         <div id="validationError"></div>
@@ -326,8 +319,8 @@
                     <footer class="card-footer">
                         <div class="row">
                             <div class="col-md-12 text-end">
-                                <button type="submit" class="btn btn-primary" id="addUserBtn">Add User</button>
-                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Add User</button>
+                                <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -337,7 +330,7 @@
 
         <div id="updateModal" class="modal-block modal-block-primary mfp-hide">
             <section class="card">
-                <form method="post" id="updateForm" action="{{ route('update-user') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter' || event.target.tagName == 'TEXTAREA';">
+                <form method="post" id="updateForm" action="{{ route('update-user') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter';">
                     @csrf
                     <header class="card-header">
                         <h2 class="card-title">Update User</h2>
@@ -375,22 +368,22 @@
                             </div>
                             <div class="col-lg-6 mb-2">
                                 <label>Picture</label>
-                                <input type="file" class="form-control" name="update_att" accept="image/png, image/jpeg">
+                                <input type="file" class="form-control" name="update_att" multiple accept="image/png, image/jpeg">
                             </div>
                             <div class="col-lg-6 mb-2">
                                 <label>CNIC Front</label>
-                                <input type="file" class="form-control" name="update_cnic_front" accept="image/png, image/jpeg">
+                                <input type="file" class="form-control" name="update_cnic_front" multiple accept="image/png, image/jpeg">
                             </div>
                             <div class="col-lg-6 mb-2">
                                 <label>CNIC Back</label>
-                                <input type="file" class="form-control" name="update_cnic_back" accept="image/png, image/jpeg">
+                                <input type="file" class="form-control" name="update_cnic_back" multiple accept="image/png, image/jpeg">
                             </div>
                             <div class="col-lg-6 mb-2">
                                 <label>Role</label>
                                 <select class="form-control" name="update_role" required id="update_role">
                                     <option value="" selected disabled>Select User Role</option>
                                     @foreach ($roles as $key => $row)
-                                        <option value="{{$row->id}}">{{$row->name}}</option>
+                                        <option value={{$row->id}}>{{$row->name}}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -400,7 +393,7 @@
                         <div class="row">
                             <div class="col-md-12 text-end">
                                 <button type="submit" class="btn btn-primary">Update User</button>
-                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                                <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -410,7 +403,7 @@
 
         <div id="updateCred" class="modal-block modal-block-primary mfp-hide">
             <section class="card">
-                <form method="post" action="{{ route('change-user-credentials') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter' || event.target.tagName == 'TEXTAREA';">
+                <form method="post" action="{{ route('change-user-credentials') }}" enctype="multipart/form-data" onkeydown="return event.key != 'Enter';">
                     @csrf
                     <header class="card-header">
                         <h2 class="card-title">Update User Login Details</h2>
@@ -424,7 +417,7 @@
                             </div> 
                             <div class="col-lg-6 mb-2">
                                 <label>Password</label>
-                                <input type="password" class="form-control" placeholder="Khali chorein to nahi badlega" name="update_user_password" minlength="8">
+                                <input type="password" class="form-control" placeholder="password" name="update_user_password" required>
                             </div>
                         </div>
                     </div>
@@ -432,7 +425,7 @@
                         <div class="row">
                             <div class="col-md-12 text-end">
                                 <button type="submit" class="btn btn-primary">Change Details</button>
-                                <button type="button" class="btn btn-default modal-dismiss">Cancel</button>
+                                <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
                     </footer>
@@ -449,7 +442,7 @@
                     <div class="card-body">
                         <div class="modal-wrapper">
 
-                            <table class="table table-bordered table-striped mb-0">
+                            <table class="table table-bordered table-striped mb-0" id="datatable-default">
                                 <thead>
                                     <tr>
                                         <th>S No.</th>
@@ -469,7 +462,7 @@
                     <footer class="card-footer">
                         <div class="row">
                             <div class="col-md-12 text-end">
-                                <button type="button" class="btn btn-default modal-dismiss">Close</button>
+                                <button class="btn btn-default modal-dismiss">Close</button>
                             </div>
                         </div>
                     </footer>
@@ -478,6 +471,9 @@
         </div>
 
         @include('../layouts.footerlinks')
+	</body>
+</html>
+
 <script>
     
     $(document).ready(function(){
@@ -485,31 +481,31 @@
         $('#addForm').on('submit', function(e){
             e.preventDefault();
 
-            var form = this;
-            var $button = $('#addUserBtn').prop('disabled', true); // double click par do users na banein
-            $('#validationError').empty(); // purane errors saaf
+            var formData = $(this).serialize();
 
             $.ajax({
                 type: 'POST',
                 url: '/user/create/validate',
-                data: $(form).serialize(),
-                success: function(){
+                data: formData,
+                success: function(response){
+                    var form = document.getElementById('addForm');
                     form.submit();
                 },
                 error: function(response) {
-                    $button.prop('disabled', false);
-
-                    var errors = response.responseJSON && response.responseJSON.errors;
-                    if (!errors) {
-                        $('#validationError').text('An unexpected error occurred.');
-                        return;
+                    if (response.responseJSON.errors) {
+                        var errors = response.responseJSON.errors;
+                        for (const key in errors) {
+                            if (errors.hasOwnProperty(key)) {
+                                const messages = errors[key];
+                                messages.forEach(message => {
+                                    $('#validationError').append(`<span style="color:red">${message}</span><br>`);
+                                });
+                            }
+                        }
+                        
+                    } else {
+                        $('#validationError').html('An unexpected error occurred.');
                     }
-
-                    $.each(errors, function(key, messages) {
-                        $.each([].concat(messages), function(i, message) {
-                            $('#validationError').append($('<div style="color:red">').text(message));
-                        });
-                    });
                 }
             });
         });
@@ -558,83 +554,110 @@
         });
 	}
 
-    var detailsRequest = null;
-    var attRequest = null;
-
-    // null ko khali aur HTML ko escape karo
-    function esc(value) {
-        return $('<div>').text(value == null ? '' : value).html();
-    }
-
     function getUserDetails(id){
-        // pichle user ka data aur selected files saaf, warna wo is user par save ho sakti hain
-        $('#updateForm')[0].reset();
-        $('#update_user_id, #show_update_user_id').val('');
-
-        if (detailsRequest) detailsRequest.abort();
-
-        detailsRequest = $.ajax({
+        $.ajax({
             type: "GET",
             url: "/user/details",
             data: {id:id},
             success: function(result){
-                var user = result['user'];
-                $('#update_user_id, #show_update_user_id').val(user['id']);
-                $('#update_date').val(user['date']);
-                $('#update_emp_name').val(user['name']);
-                $('#update_phone_no').val(user['phone_no']);
-                $('#update_email_add').val(user['email']);
-                $('#update_cnic_no').val(user['cnic_no']);
-                $('#update_add').val(user['address']);
-                $('#update_role').val(result['user_role'] ? result['user_role']['role_id'] : '');
+                $('#update_user_id').val(result['user']['id']);
+                $('#show_update_user_id').val(result['user']['id']);
+                $('#update_date').val(result['user']['date']);
+                $('#update_emp_name').val(result['user']['name']);
+                $('#update_phone_no').val(result['user']['phone_no']);
+                $('#update_email_add').val(result['user']['email']);
+                $('#update_cnic_no').val(result['user']['cnic_no']);
+                $('#update_add').val(result['user']['address']);
+                $('#update_role').val(result['user_role']['role_id']);
             },
-            error: function(xhr, status){
-                if (status !== 'abort') alert("error");
+            error: function(){
+                alert("error");
             }
         });
-    }
+	}
 
     function getAttachements(id){
-        $('#acc_attachements').empty();
 
-        if (attRequest) attRequest.abort();
+        var table = document.getElementById('acc_attachements');
+        while (table.rows.length > 0) {
+            table.deleteRow(0);
+        }
 
-        attRequest = $.ajax({
+        $.ajax({
             type: "GET",
             url: "/user/attachements",
             data: {id:id},
             success: function(result){
-                var labels = {picture: 'Profile Picture', cnic_front: 'CNIC Front', cnic_back: 'CNIC Back'};
-
-                $.each(result, function(k,v){
-                    $.each(labels, function(column, label){
-                        if (!v[column]) return; // null ya khali path
-
+                $.each(result, function(k,v){                    
+                    if(v['picture']!=null){
                         var html="<tr>";
-                        html+= "<td>"+label+"</td>";
-                        html+= "<td>"+esc(v[column])+"</td>";
-                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='/user/att/download/"+id+"'><i class='fas fa-download'></i></a></td>";
-                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/user/att/view/"+id+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>";
-                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile(); return false;'><i class='fas fa-trash'></i></a></td>";
+                        html+= "<td>Profile Picture</td>"
+                        html+= "<td>"+v['picture']+"</td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='/user/att/download/"+id+"'><i class='fas fa-download'></i></a></td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/user/att/view/"+id+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile("+id+")'><i class='fas fa-trash'></i></a></td>"
                         html+="</tr>";
                         $('#acc_attachements').append(html);
-                    });
+                    }
+                    if(v['cnic_front']!=null){
+                        var html="<tr>";
+                        html+= "<td>CNIC Front</td>"
+                        html+= "<td>"+v['cnic_front']+"</td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='/user/att/download/"+id+"'><i class='fas fa-download'></i></a></td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/user/att/view/"+id+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile("+id+")'><i class='fas fa-trash'></i></a></td>"
+                        html+="</tr>";
+                        $('#acc_attachements').append(html);
+                    }
+                    if(v['cnic_back']!=null){
+                        var html="<tr>";
+                        html+= "<td>CNIC Back</td>"
+                        html+= "<td>"+v['cnic_back']+"</td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='/user/att/download/"+id+"'><i class='fas fa-download'></i></a></td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/user/att/view/"+id+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>"
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile("+id+")'><i class='fas fa-trash'></i></a></td>"
+                        html+="</tr>";
+                        $('#acc_attachements').append(html);
+                    }
+                    
                 });
             },
-            error: function(xhr, status){
-                if (status !== 'abort') alert("error");
+            error: function(){
+                alert("error");
             }
         });
-    }
+	}
 
     function printReport(){
         window.location.href = "{{ route('print-acc')}}";
     }
 
-    // Pehle ye COA account ki attachment wala route call karta tha.
-    // User attachment ka apna delete route banne tak band hai.
-    function deleteFile() {
-        alert('User attachment delete abhi available nahi. File badalne ke liye Update User use karein.');
+    function deleteFile(fileId) {
+        if (!confirm('Are you sure you want to delete this file?')) {
+            return;
+        }
+
+        fetch('/coa/acc/deleteAtt/' + fileId, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('File deleted successfully.');
+                // Optionally, remove the element or reload the page
+                location.reload();
+            } else {
+                return response.json().then(data => {
+                    throw new Error(data.message || 'An error occurred.');
+                });
+            }
+        })
+        .catch(error => {
+            alert(error.message);
+        });
     }
 
     function deleteDevice(deviceID) {
@@ -645,8 +668,7 @@
         fetch('/user/del-devices/' + deviceID, {
             method: 'DELETE',
             headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                 'Content-Type': 'application/json'
             }
         })
@@ -656,7 +678,7 @@
                 // Optionally, remove the element or reload the page
                 location.reload();
             } else {
-                return response.json().catch(() => ({})).then(data => {
+                return response.json().then(data => {
                     throw new Error(data.message || 'An error occurred.');
                 });
             }
@@ -676,14 +698,13 @@
             type: "GET",
             url: "/user/reg-devices",
             success: function(result){
-                $('#regDevices').empty(); // double click par rows repeat na hon
-                $.each(result, function(k,v){
+                $.each(result, function(k,v){                    
                     var html="<tr>";
                     html+= "<td>"+(k+1)+"</td>"
-                    html+= "<td>"+esc(v['user'])+"</td>"
-                    html+= "<td>"+esc(v['system_name'] || v['device_name'])+"</td>"
-                    html+= "<td>"+esc(v['browser'])+"</td>"
-                    html+= "<td>"+esc(v['date'])+"</td>"
+                    html+= "<td>"+v['user']+"</td>"
+                    html+= "<td>"+v['system_name']+"</td>"
+                    html+= "<td>"+v['browser']+"</td>"
+                    html+= "<td>"+v['date']+"</td>"
                     html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='#' onclick='deleteDevice("+v['id']+")'><i class='fas fa-trash'></i></a></td>"
                     html+="</tr>";
                     $('#regDevices').append(html);
@@ -698,5 +719,3 @@
     
     
 </script>
-	</body>
-</html>
