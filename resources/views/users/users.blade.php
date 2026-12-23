@@ -613,9 +613,9 @@
                         var html="<tr>";
                         html+= "<td>"+label+"</td>";
                         html+= "<td>"+esc(v[column])+"</td>";
-                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='/user/att/download/"+id+"'><i class='fas fa-download'></i></a></td>";
-                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/user/att/view/"+id+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>";
-                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile(); return false;'><i class='fas fa-trash'></i></a></td>";
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='/user/att/download/"+id+"/"+column+"'><i class='fas fa-download'></i></a></td>";
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/user/att/view/"+id+"/"+column+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>";
+                        html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile("+id+", \""+column+"\"); return false;'><i class='fas fa-trash'></i></a></td>";
                         html+="</tr>";
                         $('#acc_attachements').append(html);
                     });
@@ -631,10 +631,28 @@
         window.location.href = "{{ route('print-acc')}}";
     }
 
-    // Pehle ye COA account ki attachment wala route call karta tha.
-    // User attachment ka apna delete route banne tak band hai.
-    function deleteFile() {
-        alert('User attachment delete abhi available nahi. File badalne ke liye Update User use karein.');
+    function deleteFile(userId, column) {
+        if (!confirm('Are you sure you want to delete this file?')) {
+            return;
+        }
+
+        fetch('/user/att/' + userId + '/' + column, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json().catch(() => ({})).then(data => {
+            if (!response.ok) {
+                throw new Error(data.message || 'An error occurred.');
+            }
+            alert('File deleted successfully.');
+            location.reload();
+        }))
+        .catch(error => {
+            alert(error.message);
+        });
     }
 
     function deleteDevice(deviceID) {

@@ -108,7 +108,9 @@
         Route::post('/complains/downloadAll', [App\Http\Controllers\ComplainsController::class, 'downloadAllAtt'])->name('complains-att-download-all');
         Route::get('/complains/download/{id}', [App\Http\Controllers\ComplainsController::class, 'downloadAtt'])->name('complains-att-download');
         Route::get('/complains/view/{id}', [App\Http\Controllers\ComplainsController::class, 'view'])->name('complains-att-view');
-
+        Route::get('/user/att/download/{id}/{type}', [App\Http\Controllers\UsersController::class, 'downloadUserAtt'])->name('user-att-download');
+        Route::get('/user/att/view/{id}/{type}', [App\Http\Controllers\UsersController::class, 'viewUserAtt'])->name('user-att-view');
+        
     });
 
     Route::middleware(['checkPermission:add'])->group(function () {
@@ -304,6 +306,7 @@
         Route::delete('/purchase2/deleteAttachment/{id}', [App\Http\Controllers\Purchase2Controller::class, 'deleteAtt'])->name('purc2-att-delete');
         Route::delete('/pdc/deleteAttachment/{id}', [App\Http\Controllers\PDCController::class, 'deleteAtt'])->name('pdc-att-delete');
         Route::delete('/vouchers2/deleteAttachment/{id}', [App\Http\Controllers\JV2Controller::class, 'deleteAtt'])->name('jv2-att-delete');
+        Route::delete('/user/att/{id}/{type}', [App\Http\Controllers\UsersController::class, 'deleteUserAtt'])->name('user-att-delete');
     });
 
     Route::middleware(['checkPermission:report'])->group(function () {

@@ -526,6 +526,52 @@ class UsersController extends Controller
         return $user_att;
     }
 
+    /* ===========================
+       USER ATTACHMENTS
+    =========================== */
+
+    public function viewUserAtt($id, $type)
+    {
+        [, $path] = $this->userAttachment($id, $type);
+
+        return response()->file($path);
+    }
+
+    public function downloadUserAtt($id, $type)
+    {
+        [$user, $path] = $this->userAttachment($id, $type);
+
+        return response()->download($path, $type . '-' . $user->id . '.' . pathinfo($path, PATHINFO_EXTENSION));
+    }
+
+    public function deleteUserAtt($id, $type)
+    {
+        [$user, $path] = $this->userAttachment($id, $type);
+
+        File::delete($path);
+
+        users::where('id', $user->id)->update([
+            $type => '',
+            'updated_by' => session('user_id'),
+        ]);
+
+        return response()->json(['message' => 'File deleted successfully.']);
+    }
+
+    // $type sirf teen columns mein se ek ho sakta hai
+    private function userAttachment($id, $type)
+    {
+        // CNIC sensitive hai: Active Users wala rule, sirf roles 1 aur 2
+        abort_unless(in_array(session('user_role'), [1, 2]), 403);
+        abort_unless(in_array($type, ['picture', 'cnic_front', 'cnic_back'], true), 404);
+
+        $user = users::findOrFail($id);
+
+        abort_unless($user->$type && File::isFile(public_path($user->$type)), 404, 'File not found on server');
+
+        return [$user, public_path($user->$type)];
+    }
+
     public function changeCredentials(Request $request){
         $user = users::where('id', $request->user_cred_id)->firstOrFail();
 
