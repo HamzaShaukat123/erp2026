@@ -15,7 +15,6 @@
 		<link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800|Shadows+Into+Light" rel="stylesheet" type="text/css">
 
 		<!-- Vendor CSS -->
-
 		<link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.css" />
 		<link rel="stylesheet" href="/assets/vendor/animate/animate.compat.css">
 		<link rel="stylesheet" href="/assets/vendor/font-awesome/css/all.min.css" />
@@ -39,20 +38,20 @@
 	<style>
 		/* Loader styles */
 		#loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.8);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-        }
-        #loader.hidden {
-            display: none;
-        }
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(255, 255, 255, 0.8);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			z-index: 9999;
+		}
+		#loader.hidden {
+			display: none;
+		}
 		.cust-pad {
 			padding-top: 0; /* or any other default padding */
 		}
@@ -61,6 +60,11 @@
 		}
 		.sidebar-logo{
 			width:30%;
+		}
+
+		/* Fix: records-per-page double dropdown */
+		.dataTables_length select.select2-hidden-accessible {
+			display: none !important;
 		}
 
 		@media (min-width: 768px) {
@@ -72,10 +76,9 @@
 			}
 			.sidebar-logo{
 				width:50%;
-			}	
-			
+			}
 		}
-    </style>
+	</style>
 	<div id="timeoutModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000;">
 		<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 5px; text-align: center;">
 			<h4>Do you want to continue your session?</h4>
