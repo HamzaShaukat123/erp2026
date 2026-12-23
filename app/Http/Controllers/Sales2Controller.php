@@ -51,7 +51,7 @@ class Sales2Controller extends Controller
                 DB::raw('SUM(weight_pc * Sales_qty2) as weight_sum'),
                 DB::raw('SUM(
                     ((Sales_qty2 * sales_price) 
-                    + ((Sales_qty2 * sales_price) * (discount/100))) 
+                    + ((Sales_qty2 * sales_price) * (COALESCE(discount,0)/100))) 
                     * length
                 ) as total_bill')
             )
@@ -154,7 +154,7 @@ class Sales2Controller extends Controller
                 DB::raw('SUM(weight_pc * Sales_qty2) as weight_sum'),
                 DB::raw('SUM(
                     ((Sales_qty2 * sales_price) 
-                    + ((Sales_qty2 * sales_price) * (discount/100))) 
+                    + ((Sales_qty2 * sales_price) * (COALESCE(discount,0)/100))) 
                     * length
                 ) as total_bill')
             )
@@ -221,9 +221,65 @@ class Sales2Controller extends Controller
         return view('sale2.create',compact('items','coa','coa2','item_group'));
     }
 
+    private function saveItems(Request $request, $invoiceId)
+    {
+        $columns = [
+            'remarks'          => 'remarks',
+            'pur2_qty2'        => 'Sales_qty2',
+            'pur2_per_unit'    => 'sales_price',
+            'weight_per_piece' => 'weight_pc',
+            'pur2_len'         => 'length',
+            'pur2_price_date'  => 'rat_dat',
+            'pur2_percentage'  => 'discount',
+        ];
+
+        for ($i = 0; $i < (int) $request->items; $i++) {
+            if (!filled($request->input("item_name.$i"))) {
+                continue;
+            }
+
+            $tsales_2 = new tsales_2();
+            $tsales_2->sales_inv_cod = $invoiceId;
+            $tsales_2->item_cod = $request->input("item_cod.$i");
+
+            foreach ($columns as $field => $column) {
+                $value = $request->input("$field.$i");
+                if ($value !== null) {
+                    $tsales_2->$column = $value;
+                }
+            }
+
+            $tsales_2->save();
+        }
+    }
+
+    private function saveAttachments(Request $request, $field, $invoiceId)
+    {
+        if (!$request->hasFile($field)) {
+            return;
+        }
+
+        foreach ($request->file($field) as $file) {
+            $att = new sale2_att();
+            $att->created_by = session('user_id');
+            $att->sale2_id = $invoiceId;
+            // extension from file content, not from the client file name
+            $att->att_path = $this->sale2Doc($file, $file->extension());
+            $att->save();
+        }
+    }
+
+    private function attachmentRules($field)
+    {
+        return ["$field.*" => 'file|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,csv,txt,zip'];
+    }
+
     public function store(Request $request)
     {
-        
+        $request->validate($this->attachmentRules('att'));
+
+        DB::beginTransaction();
+
         $pur2 = new tsales();
 
         if ($request->has('sa_date') && $request->sa_date) {
@@ -266,57 +322,11 @@ class Sales2Controller extends Controller
         $pur2->created_by = session('user_id');
         $pur2->save();
 
-        $pur_2_id = tsales::latest()->first();
-        
-        if($request->has('items'))
-        {
-            for($i=0;$i<$request->items;$i++)
-            {
-                if(filled($request->item_name[$i]))
-                {
-                    $tsales_2 = new tsales_2();
+        // id of the row just inserted (latest() could return another user's invoice)
+        $pur_2_id = tsales::where('Sal_inv_no', $pur2->getKey())->firstOrFail();
 
-                    $tsales_2->sales_inv_cod=$pur_2_id['Sal_inv_no'];
-                    $tsales_2->item_cod=$request->item_cod[$i];
-
-                    if ($request->remarks[$i]!=null) {
-                        $tsales_2->remarks=$request->remarks[$i];
-                    }
-                    if ($request->pur2_qty2[$i]!=null) {
-                        $tsales_2->Sales_qty2=$request->pur2_qty2[$i];
-                    }
-                    if ($request->pur2_per_unit[$i]!=null) {
-                        $tsales_2->sales_price=$request->pur2_per_unit[$i];
-                    }
-                    if ($request->weight_per_piece[$i]!=null) {
-                        $tsales_2->weight_pc=$request->weight_per_piece[$i];
-                    }
-                    if ($request->pur2_len[$i]!=null) {
-                        $tsales_2->length=$request->pur2_len[$i];
-                    }
-                    if ($request->pur2_price_date[$i]!=null) {
-                        $tsales_2->rat_dat=$request->pur2_price_date[$i];
-                    }
-                    if ($request->pur2_percentage[$i]!=null) {
-                        $tsales_2->discount=$request->pur2_percentage[$i];
-                    }
-                    
-                    $tsales_2->save();
-                }
-            }
-        }
-
-        if($request->hasFile('att')){
-            $files = $request->file('att');
-            foreach ($files as $file)
-            {
-                $pur2Att = new sale2_att();
-                $pur2Att->sale2_id = $pur_2_id['Sal_inv_no'];
-                $extension = $file->getClientOriginalExtension();
-                $pur2Att->att_path = $this->sale2Doc($file,$extension);
-                $pur2Att->save();
-            }
-        }
+        $this->saveItems($request, $pur_2_id['Sal_inv_no']);
+        $this->saveAttachments($request, 'att', $pur_2_id['Sal_inv_no']);
 
         // is induced 1 for From Stock Out
         if($request->has('isInduced') && $request->isInduced == 1){
@@ -343,6 +353,8 @@ class Sales2Controller extends Controller
                 'sales_against'=>$tpurchase->sales_against,
             ]);
         }
+
+        DB::commit();
 
         // return redirect()->route('all-sale2invoices-paginate');
 
@@ -372,7 +384,7 @@ class Sales2Controller extends Controller
         ->groupby('tsales.Sal_inv_no','tsales.sa_date','tsales.pur_ord_no','tsales.company_name',
         'tsales.Sales_Remarks','tsales.cash_Pur_address','tsales.pur_against','tsales.ConvanceCharges','tsales.account_name',
         'tsales.LaborCharges','tsales.Bill_discount','tsales.prefix','tsales.company_name','tsales.Cash_name')
-        ->first();
+        ->firstOrFail();
 
         $pur2_item = tsales_2::where('tsales_2.sales_inv_cod',$id)->get();
 
@@ -381,41 +393,39 @@ class Sales2Controller extends Controller
 
     public function update(Request $request){
 
-        $pur2 = tsales::where('Sal_inv_no',$request->pur2_id)->get()->first();
+        $request->validate($this->attachmentRules('att'));
 
-        if ($request->has('sa_date') && $request->sa_date) {
-            $pur2->sa_date=$request->sa_date;
+        $pur2 = tsales::where('Sal_inv_no', $request->pur2_id)->firstOrFail();
+
+        if ($request->filled('sa_date')) {
+            $pur2->sa_date = $request->sa_date;
         }
-        if ($request->has('pur_ord_no') && $request->pur_ord_no OR empty($request->pur_ord_no)) {
-            $pur2->pur_ord_no=$request->pur_ord_no;
+        if ($request->filled('account_name')) {
+            $pur2->account_name = $request->account_name;
         }
-        if ($request->has('sales_against') && $request->sales_against OR empty($request->sales_against)) {
-            $pur2->pur_against=$request->sales_against;
+        if ($request->filled('disp_account_name')) {
+            $pur2->company_name = $request->disp_account_name;
         }
-        if ($request->has('account_name') && $request->account_name) {
-            $pur2->account_name=$request->account_name;
+
+        // these may be cleared by the user, but only if the form sent them
+        $optional = [
+            'pur_ord_no'       => 'pur_ord_no',
+            'sales_against'    => 'pur_against',
+            'Cash_pur_name'    => 'Cash_name',
+            'cash_Pur_address' => 'cash_Pur_address',
+            'Sales_Remarks'    => 'Sales_Remarks',
+            'ConvanceCharges'  => 'ConvanceCharges',
+            'LaborCharges'     => 'LaborCharges',
+            'Bill_discount'    => 'Bill_discount',
+        ];
+        foreach ($optional as $field => $column) {
+            if ($request->has($field)) {
+                $pur2->$column = $request->input($field);
+            }
         }
-        if ($request->has('disp_account_name') && $request->disp_account_name) {
-            $pur2->company_name=$request->disp_account_name;
-        }
-        if ($request->has('Cash_pur_name') && $request->Cash_pur_name OR empty($request->Cash_pur_name)) {
-            $pur2->Cash_name=$request->Cash_pur_name;
-        }
-        if ($request->has('cash_Pur_address') && $request->cash_Pur_address OR empty($request->cash_Pur_address)) {
-            $pur2->cash_Pur_address=$request->cash_Pur_address;
-        }
-        if ($request->has('Sales_Remarks') && $request->Sales_Remarks OR empty($request->Sales_Remarks)) {
-            $pur2->Sales_Remarks=$request->Sales_Remarks;
-        }
-        if ($request->has('ConvanceCharges') && $request->ConvanceCharges OR $request->ConvanceCharges==0) {
-            $pur2->ConvanceCharges=$request->ConvanceCharges;
-        }
-        if ($request->has('LaborCharges') && $request->LaborCharges OR $request->LaborCharges==0) {
-            $pur2->LaborCharges=$request->LaborCharges;
-        }
-        if ($request->has('Bill_discount') && $request->Bill_discount OR $request->Bill_discount==0) {
-            $pur2->Bill_discount=$request->Bill_discount;
-        }
+
+        // if anything fails, old items must not be lost
+        DB::beginTransaction();
 
         tsales::where('Sal_inv_no', $request->pur2_id)->update([
             'sa_date'=>$pur2->sa_date,
@@ -434,55 +444,10 @@ class Sales2Controller extends Controller
 
         tsales_2::where('sales_inv_cod', $request->pur2_id)->delete();
 
-        if($request->has('items'))
-        {
-            for($i=0;$i<$request->items;$i++)
-            {
-                if(filled($request->item_name[$i]))
-                {
-                    $tsales_2 = new tsales_2();
+        $this->saveItems($request, $request->pur2_id);
+        $this->saveAttachments($request, 'att', $request->pur2_id);
 
-                    $tsales_2->sales_inv_cod=$request->pur2_id;
-                    $tsales_2->item_cod=$request->item_cod[$i];
-
-                    if ($request->remarks[$i]!=null OR empty($request->remarks[$i])) {
-                        $tsales_2->remarks=$request->remarks[$i];
-                    }
-                    if ($request->pur2_qty2[$i]!=null) {
-                        $tsales_2->Sales_qty2=$request->pur2_qty2[$i];
-                    }
-                    if ($request->pur2_per_unit[$i]!=null) {
-                        $tsales_2->sales_price=$request->pur2_per_unit[$i];
-                    }
-                    if ($request->weight_per_piece[$i]!=null) {
-                        $tsales_2->weight_pc=$request->weight_per_piece[$i];
-                    }
-                    if ($request->pur2_len[$i]!=null) {
-                        $tsales_2->length=$request->pur2_len[$i];
-                    }
-                    if ($request->pur2_price_date[$i]!=null) {
-                        $tsales_2->rat_dat=$request->pur2_price_date[$i];
-                    }
-                    if ($request->pur2_percentage[$i]!=null) {
-                        $tsales_2->discount=$request->pur2_percentage[$i];
-                    }
-                    
-                    $tsales_2->save();
-                }
-            }
-        }
-
-        if($request->hasFile('att')){
-            $files = $request->file('att');
-            foreach ($files as $file)
-            {
-                $pur2Att = new sale2_att();
-                $pur2Att->sale2_id = $request->pur2_id;
-                $extension = $file->getClientOriginalExtension();
-                $pur2Att->att_path = $this->sale2Doc($file,$extension);
-                $pur2Att->save();
-            }
-        }
+        DB::commit();
 
         return redirect()->route('show-sales2',$request->pur2_id);
     }
@@ -512,22 +477,11 @@ class Sales2Controller extends Controller
 
     public function addAtt(Request $request)
     {
-        $sale2_id=$request->att_id;
+        $request->validate(['att_id' => 'required|integer'] + $this->attachmentRules('addAtt'));
 
-        if($request->hasFile('addAtt')){
-            $files = $request->file('addAtt');
-            foreach ($files as $file)
-            {
-                $sale2_att = new sale2_att();
-                $sale2_att->created_by = session('user_id');
-                $sale2_att->sale2_id = $sale2_id;
-                $extension = $file->getClientOriginalExtension();
-                $sale2_att->att_path = $this->sale2Doc($file,$extension);
-                $sale2_att->save();
-            }
-        }
+        $this->saveAttachments($request, 'addAtt', $request->att_id);
+
         return redirect()->route('all-sale2invoices-paginate');
-
     }
 
     public function destroy(Request $request)
@@ -546,7 +500,7 @@ class Sales2Controller extends Controller
                 ->join('ac as dispt_to','tsales.company_name','=','dispt_to.ac_code')
                 ->select('tsales.*','dispt_to.ac_name as disp_to','acc_name.ac_name as ac_name', 
                 'acc_name.address as address', 'acc_name.phone_no as phone_no')
-                ->first();
+                ->firstOrFail();
 
         $pur2 = tsales_2::where('sales_inv_cod',$id)
                 ->join('item_entry2 as ie','tsales_2.item_cod','=','ie.it_cod')
@@ -565,7 +519,8 @@ class Sales2Controller extends Controller
 
     public function getunclosed()
     {
-        $unclosed_inv = tsales::where(function ($query) {
+        $unclosed_inv = tsales::where('tsales.status', 1)
+        ->where(function ($query) {
             $query->where('pur_against', '')
                   ->orWhereNull('pur_against');
         })
@@ -578,10 +533,10 @@ class Sales2Controller extends Controller
 
     public function getItems($id){
 
-        $pur1= tsales::where('Sal_inv_no',$id)->get()->first();
+        $pur1 = tsales::where('Sal_inv_no',$id)->firstOrFail();
 
         $pur2 = tsales_2::where('sales_inv_cod',$id)
-        ->join('item_entry as ie','tsales_2.item_cod','=','ie.it_cod')
+        ->join('item_entry2 as ie','tsales_2.item_cod','=','ie.it_cod')
         ->select('tsales_2.*','ie.item_name')
         ->get();
 
@@ -593,33 +548,41 @@ class Sales2Controller extends Controller
 
     public function deleteAtt($id)
     {
-        $doc=sale2_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (File::exists($filePath)) {
-            File::delete($filePath);
-            $sale2_att = sale2_att::where('att_id', $id)->delete();
-            return response()->json(['message' => 'File deleted successfully.']);
-        } else {
+        $doc = sale2_att::where('att_id', $id)->first();
+        if (!$doc) {
             return response()->json(['message' => 'File not found.'], 404);
-        }	
+        }
+
+        // delete() returns true/false; a missing file must not leave a dead record
+        $filePath = public_path($doc['att_path']);
+        if (File::exists($filePath) && !File::delete($filePath)) {
+            return response()->json(['message' => 'File could not be deleted.'], 500);
+        }
+
+        sale2_att::where('att_id', $id)->delete();
+
+        return response()->json(['message' => 'File deleted successfully.']);
+    }
+
+    private function attachmentPath($id)
+    {
+        $doc = sale2_att::where('att_id', $id)->select('att_path')->first();
+        abort_if(!$doc, 404);
+
+        $filePath = public_path($doc['att_path']);
+        abort_unless(File::isFile($filePath), 404);
+
+        return $filePath;
     }
 
     public function view($id)
     {
-        $doc=sale2_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (file_exists($filePath)) {
-            return Response::file($filePath);
-        } 
+        return Response::file($this->attachmentPath($id));
     }
 
     public function downloadAtt($id)
     {
-        $doc=sale2_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (file_exists($filePath)) {
-            return Response::download($filePath);
-        } 
+        return Response::download($this->attachmentPath($id));
     }
 
     public function showAllPDF($id)
@@ -629,7 +592,7 @@ class Sales2Controller extends Controller
         ->leftJoin('ac as account', 'account.ac_code', '=', 'tsales.account_name')
         ->leftJoin('ac as company', 'company.ac_code', '=', 'tsales.company_name')
         ->select('tsales.*', 'account.ac_name as ac_name', 'account.address as ac_add' , 'account.phone_no as ac_phone_no' ,'company.ac_name as company_name')
-        ->first();
+        ->firstOrFail();
 
 
         $purchase_items = tsales_2::where('sales_inv_cod',$id)
@@ -672,7 +635,7 @@ class Sales2Controller extends Controller
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Invoice No: &nbsp;<span style="text-decoration: underline;color:#000">'.$purchase['prefix'].$purchase['Sal_inv_no'].'</span></td>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Date: &nbsp;<span style="color:#000">'.\Carbon\Carbon::parse($purchase['sa_date'])->format('d-m-y').'</span></td>';
-        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.$purchase['pur_ord_no'].'</span></td>';
+        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.e($purchase['pur_ord_no']).'</span></td>';
         // $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Login: &nbsp; <span style="text-decoration: underline;color:#000">Hamza</span></td>';
         $html .= '</tr>';
         $html .= '</table>';
@@ -682,25 +645,25 @@ class Sales2Controller extends Controller
         $html .= '<table border="0.1px" style="border-collapse: collapse;">';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Account Name </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_name']).'</td>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Name Of Person</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['Cash_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['Cash_name']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D" >Address </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_add'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_add']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Company Name</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['company_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['company_name']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Phone </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_phone_no'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_phone_no']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Purchase Invoice#</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['pur_against'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['pur_against']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Remarks </td>';
-        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.$purchase['Sales_Remarks'].'</td>';
+        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.e($purchase['Sales_Remarks']).'</td>';
         $html .= '</tr>';
         $html .= '</table>';
         
@@ -733,8 +696,8 @@ class Sales2Controller extends Controller
 
             $html .= '<tr style="' . $bg_color . '">';
             $html .= '<td style="width:6%;border-right:1px dashed #000;border-left:1px dashed #000; text-align:center">' . $count . '</td>';
-            $html .= '<td style="width:26%;border-right:1px dashed #000">' . $items['item_name'] . '</td>';
-            $html .= '<td style="width:20%;border-right:1px dashed #000; font-size:9px;">' . $items['remarks'] . '</td>';
+            $html .= '<td style="width:26%;border-right:1px dashed #000">' . e($items['item_name']) . '</td>';
+            $html .= '<td style="width:20%;border-right:1px dashed #000; font-size:9px;">' . e($items['remarks']) . '</td>';
             $html .= '<td style="width:10%;border-right:1px dashed #000; text-align:center">' . $items['Sales_qty2'] . '</td>';
             $total_quantity += $items['Sales_qty2'];
             $html .= '<td style="width:11%;border-right:1px dashed #000; text-align:center">' . $items['sales_price'] . '</td>';
@@ -770,11 +733,11 @@ class Sales2Controller extends Controller
         // // Column 2
         $pdf->SetTextColor(0, 0, 0);
         $pdf->SetXY(50, $currentY);
-        $pdf->Cell(42, 5,  $total_weight, 1, 'R');
+        $pdf->Cell(42, 5,  round($total_weight, 2), 1, 0, 'R');
         $pdf->SetXY(50, $currentY+6.8);
         $pdf->SetFont('helvetica','', 10);
 
-        $pdf->Cell(42, 5, $total_quantity, 1,'R');
+        $pdf->Cell(42, 5, $total_quantity, 1, 0, 'R');
 
         $roundedTotal= round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']);
         $num_to_words=$pdf->convertCurrencyToWords($roundedTotal);
@@ -804,17 +767,17 @@ class Sales2Controller extends Controller
         $pdf->SetTextColor(0, 0, 0);
 
         $pdf->SetXY(165, $currentY);
-        $pdf->Cell(35, 5, $total_amount, 1, 'R');
+        $pdf->Cell(35, 5, number_format($total_amount, 2), 1, 0, 'R');
         $pdf->SetXY(165, $currentY+6.8);
-        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+13.7);
-        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+20.5);
-        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+27.3);
         $net_amount=number_format(round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']));
         $pdf->SetFont('helvetica','B', 12);
-        $pdf->Cell(35, 5,  $net_amount, 1, 'R');
+        $pdf->Cell(35, 5,  $net_amount, 1, 0, 'R');
         
         $pdf->SetFont('helvetica','BIU', 14);
         $pdf->SetTextColor(23, 54, 93);
@@ -836,7 +799,7 @@ class Sales2Controller extends Controller
         ->leftJoin('ac as account', 'account.ac_code', '=', 'tsales.account_name')
         ->leftJoin('ac as company', 'company.ac_code', '=', 'tsales.company_name')
         ->select('tsales.*', 'account.ac_name as ac_name', 'account.address as ac_add' , 'account.phone_no as ac_phone_no' ,'company.ac_name as company_name')
-        ->first();
+        ->firstOrFail();
 
 
         $purchase_items = tsales_2::where('sales_inv_cod',$id)
@@ -879,7 +842,7 @@ class Sales2Controller extends Controller
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Invoice No: &nbsp;<span style="text-decoration: underline;color:#000">'.$purchase['prefix'].$purchase['Sal_inv_no'].'</span></td>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Date: &nbsp;<span style="color:#000">'.\Carbon\Carbon::parse($purchase['sa_date'])->format('d-m-y').'</span></td>';
-        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.$purchase['pur_ord_no'].'</span></td>';
+        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.e($purchase['pur_ord_no']).'</span></td>';
         // $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Login: &nbsp; <span style="text-decoration: underline;color:#000">Hamza</span></td>';
         $html .= '</tr>';
         $html .= '</table>';
@@ -889,25 +852,25 @@ class Sales2Controller extends Controller
         $html .= '<table border="0.1px" style="border-collapse: collapse;">';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Account Name </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_name']).'</td>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Name Of Person</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['Cash_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['Cash_name']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D" >Address </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_add'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_add']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Company Name</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['company_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['company_name']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Phone </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_phone_no'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_phone_no']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Purchase Invoice#</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['pur_against'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['pur_against']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Remarks </td>';
-        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.$purchase['Sales_Remarks'].'</td>';
+        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.e($purchase['Sales_Remarks']).'</td>';
         $html .= '</tr>';
         $html .= '</table>';
         
@@ -939,8 +902,8 @@ class Sales2Controller extends Controller
 
             $html .= '<tr style="' . $bg_color . '">';
             $html .= '<td style="width:6%;border-right:1px dashed #000;border-left:1px dashed #000; text-align:center">' . $count . '</td>';
-            $html .= '<td style="width:28%;border-right:1px dashed #000">' . $items['item_name'] . '</td>';
-            $html .= '<td style="width:21%;border-right:1px dashed #000; font-size:9px;">' . $items['remarks'] . '</td>';
+            $html .= '<td style="width:28%;border-right:1px dashed #000">' . e($items['item_name']) . '</td>';
+            $html .= '<td style="width:21%;border-right:1px dashed #000; font-size:9px;">' . e($items['remarks']) . '</td>';
             $html .= '<td style="width:10%;border-right:1px dashed #000; text-align:center">' . $items['Sales_qty2'] . '</td>';
             $total_quantity += $items['Sales_qty2'];
              // Calculate the list price
@@ -977,11 +940,11 @@ class Sales2Controller extends Controller
         // // Column 2
         $pdf->SetTextColor(0, 0, 0);
         $pdf->SetXY(50, $currentY);
-        $pdf->Cell(42, 5,  $total_weight, 1, 'R');
+        $pdf->Cell(42, 5,  round($total_weight, 2), 1, 0, 'R');
         $pdf->SetXY(50, $currentY+6.8);
         $pdf->SetFont('helvetica','', 10);
 
-        $pdf->Cell(42, 5, $total_quantity, 1,'R');
+        $pdf->Cell(42, 5, $total_quantity, 1, 0, 'R');
 
         $roundedTotal= round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']);
         $num_to_words=$pdf->convertCurrencyToWords($roundedTotal);
@@ -1011,17 +974,17 @@ class Sales2Controller extends Controller
         $pdf->SetTextColor(0, 0, 0);
 
         $pdf->SetXY(165, $currentY);
-        $pdf->Cell(35, 5, $total_amount, 1, 'R');
+        $pdf->Cell(35, 5, number_format($total_amount, 2), 1, 0, 'R');
         $pdf->SetXY(165, $currentY+6.8);
-        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+13.7);
-        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+20.5);
-        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+27.3);
         $net_amount=number_format(round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']));
         $pdf->SetFont('helvetica','B', 12);
-        $pdf->Cell(35, 5,  $net_amount, 1, 'R');
+        $pdf->Cell(35, 5,  $net_amount, 1, 0, 'R');
         
         $pdf->SetFont('helvetica','BIU', 14);
         $pdf->SetTextColor(23, 54, 93);
@@ -1043,7 +1006,7 @@ class Sales2Controller extends Controller
         ->leftJoin('ac as account', 'account.ac_code', '=', 'tsales.account_name')
         ->leftJoin('ac as company', 'company.ac_code', '=', 'tsales.company_name')
         ->select('tsales.*', 'account.ac_name as ac_name', 'account.address as ac_add' , 'account.phone_no as ac_phone_no' ,'company.ac_name as company_name')
-        ->first();
+        ->firstOrFail();
 
 
         $purchase_items = tsales_2::where('sales_inv_cod',$id)
@@ -1086,7 +1049,7 @@ class Sales2Controller extends Controller
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Invoice No: &nbsp;<span style="text-decoration: underline;color:#000">'.$purchase['prefix'].$purchase['Sal_inv_no'].'</span></td>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Date: &nbsp;<span style="color:#000">'.\Carbon\Carbon::parse($purchase['sa_date'])->format('d-m-y').'</span></td>';
-        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.$purchase['pur_ord_no'].'</span></td>';
+        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.e($purchase['pur_ord_no']).'</span></td>';
         // $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Login: &nbsp; <span style="text-decoration: underline;color:#000">Hamza</span></td>';
         $html .= '</tr>';
         $html .= '</table>';
@@ -1096,25 +1059,25 @@ class Sales2Controller extends Controller
         $html .= '<table border="0.1px" style="border-collapse: collapse;">';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Account Name </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_name']).'</td>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Name Of Person</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['Cash_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['Cash_name']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D" >Address </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_add'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_add']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Company Name</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['company_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['company_name']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Phone </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_phone_no'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_phone_no']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Purchase Invoice#</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['pur_against'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['pur_against']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Remarks </td>';
-        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.$purchase['Sales_Remarks'].'</td>';
+        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.e($purchase['Sales_Remarks']).'</td>';
         $html .= '</tr>';
         $html .= '</table>';
         
@@ -1145,8 +1108,8 @@ class Sales2Controller extends Controller
 
             $html .= '<tr style="' . $bg_color . '">';
             $html .= '<td style="width:6%;border-right:1px dashed #000;border-left:1px dashed #000; text-align:center">' . $count . '</td>';
-            $html .= '<td style="width:29%;border-right:1px dashed #000">' . $items['item_name'] . '</td>';
-            $html .= '<td style="width:25%;border-right:1px dashed #000; font-size:9px;">' . $items['remarks'] . '</td>';
+            $html .= '<td style="width:29%;border-right:1px dashed #000">' . e($items['item_name']) . '</td>';
+            $html .= '<td style="width:25%;border-right:1px dashed #000; font-size:9px;">' . e($items['remarks']) . '</td>';
             $html .= '<td style="width:10%;border-right:1px dashed #000; text-align:center">' . $items['Sales_qty2'] . '</td>';
             $total_quantity += $items['Sales_qty2'];
              // Calculate the list price
@@ -1182,11 +1145,11 @@ class Sales2Controller extends Controller
         // // Column 2
         $pdf->SetTextColor(0, 0, 0);
         $pdf->SetXY(50, $currentY);
-        $pdf->Cell(42, 5,  $total_weight, 1, 'R');
+        $pdf->Cell(42, 5,  round($total_weight, 2), 1, 0, 'R');
         $pdf->SetXY(50, $currentY+6.8);
         $pdf->SetFont('helvetica','', 10);
 
-        $pdf->Cell(42, 5, $total_quantity, 1,'R');
+        $pdf->Cell(42, 5, $total_quantity, 1, 0, 'R');
 
         $roundedTotal= round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']);
         $num_to_words=$pdf->convertCurrencyToWords($roundedTotal);
@@ -1216,17 +1179,17 @@ class Sales2Controller extends Controller
         $pdf->SetTextColor(0, 0, 0);
 
         $pdf->SetXY(165, $currentY);
-        $pdf->Cell(35, 5, $total_amount, 1, 'R');
+        $pdf->Cell(35, 5, number_format($total_amount, 2), 1, 0, 'R');
         $pdf->SetXY(165, $currentY+6.8);
-        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+13.7);
-        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+20.5);
-        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+27.3);
         $net_amount=number_format(round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']));
         $pdf->SetFont('helvetica','B', 12);
-        $pdf->Cell(35, 5,  $net_amount, 1, 'R');
+        $pdf->Cell(35, 5,  $net_amount, 1, 0, 'R');
         
         $pdf->SetFont('helvetica','BIU', 14);
         $pdf->SetTextColor(23, 54, 93);
