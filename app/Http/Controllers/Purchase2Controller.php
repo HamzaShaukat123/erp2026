@@ -55,7 +55,7 @@ class Purchase2Controller extends Controller
                 DB::raw('SUM(weight_pc * Sales_qty2) as weight_sum'),
                 DB::raw('SUM(
                     ((Sales_qty2 * sales_price) 
-                    + ((Sales_qty2 * sales_price) * (discount/100))) 
+                    + ((Sales_qty2 * sales_price) * (COALESCE(discount,0)/100))) 
                     * length
                 ) as total_bill')
             )
@@ -112,7 +112,7 @@ class Purchase2Controller extends Controller
                 DB::raw('SUM(weight_pc * Sales_qty2) as weight_sum'),
                 DB::raw('SUM(
                     ((Sales_qty2 * sales_price) 
-                    + ((Sales_qty2 * sales_price) * (discount/100))) 
+                    + ((Sales_qty2 * sales_price) * (COALESCE(discount,0)/100))) 
                     * length
                 ) as total_bill')
             )
@@ -177,9 +177,65 @@ class Purchase2Controller extends Controller
     }
 
     
+    private function saveItems(Request $request, $invoiceId)
+    {
+        $columns = [
+            'remarks'          => 'remarks',
+            'pur2_qty2'        => 'Sales_qty2',
+            'pur2_per_unit'    => 'sales_price',
+            'weight_per_piece' => 'weight_pc',
+            'pur2_len'         => 'length',
+            'pur2_price_date'  => 'rat_dat',
+            'pur2_percentage'  => 'discount',
+        ];
+
+        for ($i = 0; $i < (int) $request->items; $i++) {
+            if (!filled($request->input("item_name.$i"))) {
+                continue;
+            }
+
+            $tpurchase_2 = new tpurchase_2();
+            $tpurchase_2->sales_inv_cod = $invoiceId;
+            $tpurchase_2->item_cod = $request->input("item_cod.$i");
+
+            foreach ($columns as $field => $column) {
+                $value = $request->input("$field.$i");
+                if ($value !== null) {
+                    $tpurchase_2->$column = $value;
+                }
+            }
+
+            $tpurchase_2->save();
+        }
+    }
+
+    private function saveAttachments(Request $request, $field, $invoiceId)
+    {
+        if (!$request->hasFile($field)) {
+            return;
+        }
+
+        foreach ($request->file($field) as $file) {
+            $att = new pur2_att();
+            $att->created_by = session('user_id');
+            $att->pur2_id = $invoiceId;
+            // extension from file content, not from the client file name
+            $att->att_path = $this->pur2Doc($file, $file->extension());
+            $att->save();
+        }
+    }
+
+    private function attachmentRules($field)
+    {
+        return ["$field.*" => 'file|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,csv,txt,zip'];
+    }
+
     public function store(Request $request)
     {
-        
+        $request->validate($this->attachmentRules('att'));
+
+        DB::beginTransaction();
+
         $pur2 = new tpurchase();
         $pur2->created_by = session('user_id');
 
@@ -222,45 +278,10 @@ class Purchase2Controller extends Controller
 
         $pur2->save();
 
-        $pur_2_id = tpurchase::latest()->first();
+        // id of the row just inserted (latest() could return another user's invoice)
+        $pur_2_id = tpurchase::where('Sale_inv_no', $pur2->getKey())->firstOrFail();
 
-        if($request->has('items'))
-        {
-            for($i=0;$i<$request->items;$i++)
-            {
-                if(filled($request->item_name[$i]))
-                {
-                    $tpurchase_2 = new tpurchase_2();
-
-                    $tpurchase_2->sales_inv_cod=$pur_2_id['Sale_inv_no'];
-                    $tpurchase_2->item_cod=$request->item_cod[$i];
-
-                    if ($request->remarks[$i]!=null) {
-                        $tpurchase_2->remarks=$request->remarks[$i];
-                    }
-                    if ($request->pur2_qty2[$i]!=null) {
-                        $tpurchase_2->Sales_qty2=$request->pur2_qty2[$i];
-                    }
-                    if ($request->pur2_per_unit[$i]!=null) {
-                        $tpurchase_2->sales_price=$request->pur2_per_unit[$i];
-                    }
-                    if ($request->weight_per_piece[$i]!=null) {
-                        $tpurchase_2->weight_pc=$request->weight_per_piece[$i];
-                    }
-                    if ($request->pur2_len[$i]!=null) {
-                        $tpurchase_2->length=$request->pur2_len[$i];
-                    }
-                    if ($request->pur2_price_date[$i]!=null) {
-                        $tpurchase_2->rat_dat=$request->pur2_price_date[$i];
-                    }
-                    if ($request->pur2_percentage[$i]!=null) {
-                        $tpurchase_2->discount=$request->pur2_percentage[$i];
-                    }
-                    
-                    $tpurchase_2->save();
-                }
-            }
-        }
+        $this->saveItems($request, $pur_2_id['Sale_inv_no']);
 
         $toggleValue = $request->isCommissionForm;
          
@@ -301,17 +322,9 @@ class Purchase2Controller extends Controller
             $tax_pur2->save();
         }
 
-        if($request->hasFile('att')){
-            $files = $request->file('att');
-            foreach ($files as $file)
-            {
-                $pur2Att = new pur2_att();
-                $pur2Att->pur2_id = $pur_2_id['Sale_inv_no'];
-                $extension = $file->getClientOriginalExtension();
-                $pur2Att->att_path = $this->pur2Doc($file,$extension);
-                $pur2Att->save();
-            }
-        }
+        $this->saveAttachments($request, 'att', $pur_2_id['Sale_inv_no']);
+
+        DB::commit();
 
         return redirect()->route('show-purchases2', $pur_2_id['Sale_inv_no']);
 
@@ -359,7 +372,7 @@ class Purchase2Controller extends Controller
         'tpurchase.Sales_Remarks','tpurchase.cash_Pur_address','tpurchase.sales_against','tpurchase.ConvanceCharges','tpurchase.account_name',
         'tpurchase.LaborCharges','tpurchase.Bill_discount','tpurchase.prefix','tpurchase.Cash_pur_name_ac','bamount', 'disc',
         'item', 'comm_amount', 'comm_disc', 'cd_disc','tax_id', 'income_tax','gst','tax_remarks' )
-        ->first();
+        ->firstOrFail();
 
         $pur2_item = tpurchase_2::where('tpurchase_2.sales_inv_cod',$id)->get();
 
@@ -368,41 +381,39 @@ class Purchase2Controller extends Controller
 
     public function update(Request $request){
 
-        $pur2 = tpurchase::where('Sale_inv_no',$request->pur2_id)->get()->first();
+        $request->validate($this->attachmentRules('att'));
 
-        if ($request->has('sa_date') && $request->sa_date) {
-            $pur2->sa_date=$request->sa_date;
+        $pur2 = tpurchase::where('Sale_inv_no', $request->pur2_id)->firstOrFail();
+
+        if ($request->filled('sa_date')) {
+            $pur2->sa_date = $request->sa_date;
         }
-        if ($request->has('pur_ord_no') && $request->pur_ord_no OR empty($request->pur_ord_no)) {
-            $pur2->pur_ord_no=$request->pur_ord_no;
+        if ($request->filled('account_name')) {
+            $pur2->account_name = $request->account_name;
         }
-        if ($request->has('hidden_sales_against') && $request->hidden_sales_against OR empty($request->hidden_sales_against)) {
-            $pur2->sales_against=$request->hidden_sales_against;
+        if ($request->filled('disp_account_name')) {
+            $pur2->Cash_pur_name_ac = $request->disp_account_name;
         }
-        if ($request->has('account_name') && $request->account_name) {
-            $pur2->account_name=$request->account_name;
+
+        // these may be cleared by the user, but only if the form sent them
+        $optional = [
+            'pur_ord_no'           => 'pur_ord_no',
+            'hidden_sales_against' => 'sales_against',
+            'Cash_pur_name'        => 'Cash_pur_name',
+            'cash_Pur_address'     => 'cash_Pur_address',
+            'Sales_Remarks'        => 'Sales_Remarks',
+            'ConvanceCharges'      => 'ConvanceCharges',
+            'LaborCharges'         => 'LaborCharges',
+            'Bill_discount'        => 'Bill_discount',
+        ];
+        foreach ($optional as $field => $column) {
+            if ($request->has($field)) {
+                $pur2->$column = $request->input($field);
+            }
         }
-        if ($request->has('disp_account_name') && $request->disp_account_name) {
-            $pur2->Cash_pur_name_ac=$request->disp_account_name;
-        }
-        if ($request->has('Cash_pur_name') && $request->Cash_pur_name OR empty($request->Cash_pur_name)) {
-            $pur2->Cash_pur_name=$request->Cash_pur_name;
-        }
-        if ($request->has('cash_Pur_address') && $request->cash_Pur_address OR empty($request->cash_Pur_address)) {
-            $pur2->cash_Pur_address=$request->cash_Pur_address;
-        }
-        if ($request->has('Sales_Remarks') && $request->Sales_Remarks OR empty($request->Sales_Remarks)) {
-            $pur2->Sales_Remarks=$request->Sales_Remarks;
-        }
-        if ($request->has('ConvanceCharges') && $request->ConvanceCharges OR $request->ConvanceCharges==0) {
-            $pur2->ConvanceCharges=$request->ConvanceCharges;
-        }
-        if ($request->has('LaborCharges') && $request->LaborCharges OR $request->LaborCharges==0) {
-            $pur2->LaborCharges=$request->LaborCharges;
-        }
-        if ($request->has('Bill_discount') && $request->Bill_discount OR $request->Bill_discount==0) {
-            $pur2->Bill_discount=$request->Bill_discount;
-        }
+
+        // if anything fails, old items must not be lost
+        DB::beginTransaction();
 
         tpurchase::where('Sale_inv_no', $request->pur2_id)->update([
             'sa_date'=>$pur2->sa_date,
@@ -421,164 +432,58 @@ class Purchase2Controller extends Controller
 
         tpurchase_2::where('sales_inv_cod', $request->pur2_id)->delete();
 
-        if($request->has('items'))
-        {
-            for($i=0;$i<$request->items;$i++)
-            {
-                if(filled($request->item_name[$i]))
-                {
-                    $tpurchase_2 = new tpurchase_2();
+        $this->saveItems($request, $request->pur2_id);
 
-                    $tpurchase_2->sales_inv_cod=$request->pur2_id;
-                    $tpurchase_2->item_cod=$request->item_cod[$i];
+        if ($request->isCommissionForm === "1") {
 
-                    if ($request->remarks[$i]!=null OR empty($request->remarks[$i])) {
-                        $tpurchase_2->remarks=$request->remarks[$i];
-                    }
-                    if ($request->pur2_qty2[$i]!=null) {
-                        $tpurchase_2->Sales_qty2=$request->pur2_qty2[$i];
-                    }
-                    if ($request->pur2_per_unit[$i]!=null) {
-                        $tpurchase_2->sales_price=$request->pur2_per_unit[$i];
-                    }
-                    if ($request->weight_per_piece[$i]!=null) {
-                        $tpurchase_2->weight_pc=$request->weight_per_piece[$i];
-                    }
-                    if ($request->pur2_len[$i]!=null) {
-                        $tpurchase_2->length=$request->pur2_len[$i];
-                    }
-                    if ($request->pur2_price_date[$i]!=null OR empty($request->pur2_price_date[$i])) {
-                        $tpurchase_2->rat_dat=$request->pur2_price_date[$i];
-                    }
-                    if ($request->pur2_percentage[$i]!=null) {
-                        $tpurchase_2->discount=$request->pur2_percentage[$i];
-                    }
-                    
-                    $tpurchase_2->save();
+            $taxData = [];
+            $taxFields = [
+                'bamount'     => 'bamount',
+                'disc'        => 'disc',
+                'cd_disc'     => 'cd_disc',
+                'comm_disc'   => 'comm_disc',
+                'gst'         => 'gst',
+                'income_tax'  => 'income_tax',
+                'comm_amount' => 'comm_amount',
+                'tax_remarks' => 'remarks',
+            ];
+            foreach ($taxFields as $field => $column) {
+                if ($request->has($field)) {
+                    $taxData[$column] = $request->input($field);
                 }
+            }
+            if ($request->filled('tax_item_name')) {
+                $taxData['item'] = $request->tax_item_name;
+            }
+
+            $query = tax_tpurchase_2::where('sales_inv_cod', $request->pur2_id);
+
+            if (!$query->exists()) {
+                $tax_pur2 = new tax_tpurchase_2();
+                $tax_pur2->sales_inv_cod = $request->pur2_id;
+                foreach ($taxData as $column => $value) {
+                    $tax_pur2->$column = $value;
+                }
+                $tax_pur2->save();
+            } elseif ($taxData) {
+                $query->update($taxData);
             }
         }
 
-        $toggleValue = $request->isCommissionForm;
+        $this->saveAttachments($request, 'att', $request->pur2_id);
 
-        if ($toggleValue === "1" ) {
-            
-            $tax_pur2 = tax_tpurchase_2::where('sales_inv_cod',$request->pur2_id)->get()->first();
-
-            if(is_null($tax_pur2)){
-
-                $new_tax_pur2 = new tax_tpurchase_2();
-
-                $new_tax_pur2->sales_inv_cod=$request->pur2_id;
-    
-                if ($request->has('bamount') && $request->bamount OR $request->bamount==0) {
-                    $new_tax_pur2->bamount=$request->bamount;
-                }
-                if ($request->has('disc') && $request->disc OR $request->disc==0) {
-                    $new_tax_pur2->disc=$request->disc;
-                }
-                if ($request->has('cd_disc') && $request->cd_disc OR $request->cd_disc==0) {
-                    $new_tax_pur2->cd_disc=$request->cd_disc;
-                }
-                if ($request->has('comm_disc') && $request->comm_disc OR $request->comm_disc==0) {
-                    $new_tax_pur2->comm_disc=$request->comm_disc;
-                }
-                if ($request->has('gst') && $request->gst OR $request->gst==0) {
-                    $new_tax_pur2->gst=$request->gst;
-                }
-                if ($request->has('income_tax') && $request->income_tax OR $request->income_tax==0) {
-                    $new_tax_pur2->income_tax=$request->income_tax;
-                }
-                if ($request->has('comm_amount') && $request->comm_amount OR $request->comm_amount==0) {
-                    $new_tax_pur2->comm_amount=$request->comm_amount;
-                }
-                if ($request->has('tax_item_name') && $request->tax_item_name) {
-                    $new_tax_pur2->item=$request->tax_item_name;
-                }
-                if ($request->has('tax_remarks') && $request->tax_remarks OR empty($request->tax_remarks)) {
-                    $new_tax_pur2->remarks=$request->tax_remarks;
-                }
-    
-                $new_tax_pur2->save();
-            }
-
-            else{
-                if ($request->has('bamount') && $request->bamount OR $request->bamount==0) {
-                    $tax_pur2->bamount=$request->bamount;
-                }
-                if ($request->has('disc') && $request->disc OR $request->disc==0) {
-                    $tax_pur2->disc=$request->disc;
-                }
-                if ($request->has('cd_disc') && $request->cd_disc OR $request->cd_disc==0) {
-                    $tax_pur2->cd_disc=$request->cd_disc;
-                }
-                if ($request->has('comm_disc') && $request->comm_disc OR $request->comm_disc==0) {
-                    $tax_pur2->comm_disc=$request->comm_disc;
-                }
-                if ($request->has('gst') && $request->gst OR $request->gst==0) {
-                    $tax_pur2->gst=$request->gst;
-                }
-                if ($request->has('income_tax') && $request->income_tax OR $request->income_tax==0) {
-                    $tax_pur2->income_tax=$request->income_tax;
-                }
-                if ($request->has('comm_amount') && $request->comm_amount OR $request->comm_amount==0) {
-                    $tax_pur2->comm_amount=$request->comm_amount;
-                }
-                if ($request->has('tax_item_name') && $request->tax_item_name) {
-                    $tax_pur2->item=$request->tax_item_name;
-                }
-                if ($request->has('tax_remarks') && $request->tax_remarks  OR empty($request->tax_remarks)) {
-                    $tax_pur2->remarks=$request->tax_remarks;
-                }
-
-                tax_tpurchase_2::where('sales_inv_cod', $request->pur2_id)->update([
-                    'bamount'=>$tax_pur2->bamount,
-                    'disc'=>$tax_pur2->disc,
-                    'cd_disc'=>$tax_pur2->cd_disc,
-                    'comm_disc'=>$tax_pur2->comm_disc,
-                    'gst'=>$tax_pur2->gst,
-                    'income_tax'=>$tax_pur2->income_tax,
-                    'comm_amount'=>$tax_pur2->comm_amount,
-                    'item'=>$tax_pur2->item,
-                    'remarks'=>$tax_pur2->remarks,
-                ]);
-            }
-        }
-
-
-        if($request->hasFile('att')){
-            $files = $request->file('att');
-            foreach ($files as $file)
-            {
-                $pur2Att = new pur2_att();
-                $pur2Att->pur2_id = $request->pur2_id;
-                $extension = $file->getClientOriginalExtension();
-                $pur2Att->att_path = $this->pur2Doc($file,$extension);
-                $pur2Att->save();
-            }
-        }
+        DB::commit();
 
         return redirect()->route('all-purchases2-paginate');
     }
 
     public function addAtt(Request $request)
     {
-        $pur2_id=$request->att_id;
+        $request->validate(['att_id' => 'required|integer'] + $this->attachmentRules('addAtt'));
 
-        if($request->hasFile('addAtt')){
-            $files = $request->file('addAtt');
-            foreach ($files as $file)
-            {
-                $pur2Att = new pur2_att();
-                $pur2Att->created_by = session('user_id');
-                $pur2Att->pur2_id = $pur2_id;
-                $extension = $file->getClientOriginalExtension();
-                $pur2Att->att_path = $this->pur2Doc($file,$extension);
-                $pur2Att->save();
-            }
-        }
+        $this->saveAttachments($request, 'addAtt', $request->att_id);
+
         return redirect()->route('all-purchases2-paginate');
-
     }
     
     public function destroy(Request $request)
@@ -597,7 +502,7 @@ class Purchase2Controller extends Controller
                 ->join('ac as dispt_to','tpurchase.Cash_pur_name_ac','=','dispt_to.ac_code')
                 ->select('tpurchase.*','dispt_to.ac_name as disp_to','acc_name.ac_name as ac_name', 
                 'acc_name.address as address', 'acc_name.phone_no as phone_no')
-                ->first();
+                ->firstOrFail();
 
         $pur2 = tpurchase_2::where('sales_inv_cod',$id)
                 ->join('item_entry2 as ie','tpurchase_2.item_cod','=','ie.it_cod')
@@ -618,11 +523,10 @@ class Purchase2Controller extends Controller
     {
         $unclosed_inv = tpurchase::where(function ($query) {
             $query->where('sales_against', '')
-                  ->orWhereNull('sales_against')
-                  ->where('tpurchase.status',1)
-                  ->where('tpurchase.Cash_pur_name_ac', '!=', 32);
-
+                  ->orWhereNull('sales_against');
         })
+        ->where('tpurchase.status', 1)
+        ->where('tpurchase.Cash_pur_name_ac', '!=', 32)
         ->join('ac', 'ac.ac_code', '=', 'tpurchase.account_name')
         ->join('ac as dispt_acc', 'dispt_acc.ac_code', '=', 'tpurchase.Cash_pur_name_ac')
         ->select('tpurchase.*', 'ac.ac_name as acc_name','dispt_acc.ac_name as disp_acc')  // Select fields from both tables as needed
@@ -635,11 +539,10 @@ class Purchase2Controller extends Controller
     {
         $unclosed_inv = tpurchase::where(function ($query) {
             $query->where('sales_against', '')
-                  ->orWhereNull('sales_against')
-                  ->where('tpurchase.status',1)
-                  ->where('tpurchase.Cash_pur_name_ac',32);
-
+                  ->orWhereNull('sales_against');
         })
+        ->where('tpurchase.status', 1)
+        ->where('tpurchase.Cash_pur_name_ac', 32)
         ->join('ac', 'ac.ac_code', '=', 'tpurchase.account_name')
         ->join('ac as dispt_acc', 'dispt_acc.ac_code', '=', 'tpurchase.Cash_pur_name_ac')
         ->select('tpurchase.*', 'ac.ac_name as acc_name','dispt_acc.ac_name as disp_acc')  // Select fields from both tables as needed
@@ -650,10 +553,10 @@ class Purchase2Controller extends Controller
 
     public function getItems($id){
 
-        $pur1= tpurchase::where('Sale_inv_no',$id)->get()->first();
+        $pur1 = tpurchase::where('Sale_inv_no',$id)->firstOrFail();
 
         $pur2 = tpurchase_2::where('sales_inv_cod',$id)
-        ->leftjoin('item_entry as ie','tpurchase_2.item_cod','=','ie.it_cod')
+        ->leftjoin('item_entry2 as ie','tpurchase_2.item_cod','=','ie.it_cod')
         ->select('tpurchase_2.*','ie.item_name')
         ->get();
 
@@ -665,40 +568,49 @@ class Purchase2Controller extends Controller
 
     public function deleteAtt($id)
     {
-        $doc=pur2_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (File::exists($filePath)) {
-            File::delete($filePath);
-            $pur2_att = pur2_att::where('att_id', $id)->delete();
-            return response()->json(['message' => 'File deleted successfully.']);
-        } else {
+        $doc = pur2_att::where('att_id', $id)->first();
+        if (!$doc) {
             return response()->json(['message' => 'File not found.'], 404);
-        }	
+        }
+
+        // delete() returns true/false; a missing file must not leave a dead record
+        $filePath = public_path($doc['att_path']);
+        if (File::exists($filePath) && !File::delete($filePath)) {
+            return response()->json(['message' => 'File could not be deleted.'], 500);
+        }
+
+        pur2_att::where('att_id', $id)->delete();
+
+        return response()->json(['message' => 'File deleted successfully.']);
+    }
+
+    private function attachmentPath($id)
+    {
+        $doc = pur2_att::where('att_id', $id)->select('att_path')->first();
+        abort_if(!$doc, 404);
+
+        $filePath = public_path($doc['att_path']);
+        abort_unless(File::isFile($filePath), 404);
+
+        return $filePath;
     }
 
     public function view($id)
     {
-        $doc=pur2_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (file_exists($filePath)) {
-            return Response::file($filePath);
-        } 
+        return Response::file($this->attachmentPath($id));
     }
 
     public function downloadAtt($id)
     {
-        $doc=pur2_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (file_exists($filePath)) {
-            return Response::download($filePath);
-        } 
+        return Response::download($this->attachmentPath($id));
     }
 
     public function generatePDF($id)
     {
         $purchase = tpurchase::where('Sale_inv_no',$id)
         ->join('ac','tpurchase.account_name','=','ac.ac_code')
-        ->first();
+        ->select('tpurchase.*', 'ac.ac_name', 'ac.address', 'ac.phone_no')
+        ->firstOrFail();
 
         $purchase_items = tpurchase_2::where('sales_inv_cod',$id)
                 ->join('item_entry2','tpurchase_2.item_cod','=','item_entry2.it_cod')
@@ -740,7 +652,7 @@ class Purchase2Controller extends Controller
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Invoice No: &nbsp;<span style="text-decoration: underline;color:#000">'.$purchase['prefix'].$purchase['Sale_inv_no'].'</span></td>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Date: &nbsp;<span style="color:#000">'.\Carbon\Carbon::parse($purchase['sa_date'])->format('d-m-y').'</span></td>';
-        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.$purchase['pur_ord_no'].'</span></td>';
+        $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Mill Inv No: <span style="text-decoration: underline;color:#000">'.e($purchase['pur_ord_no']).'</span></td>';
         // html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Login: &nbsp; <span style="text-decoration: underline;color:#000">Hamza</span></td>';
         $html .= '</tr>';
         $html .= '</table>';
@@ -750,25 +662,25 @@ class Purchase2Controller extends Controller
         $html .= '<table border="0.1px" style="border-collapse: collapse;">';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Account Name </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['ac_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['ac_name']).'</td>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Name Of Person</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['Cash_pur_name'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['Cash_pur_name']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D" >Address </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['address'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['address']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Persons Address</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['cash_Pur_address'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['cash_Pur_address']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Phone </td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['phone_no'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['phone_no']).'</td>';
         $html .= '<td width="20%" style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Persons Phone</td>';
-        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.$purchase['cash_pur_phone'].'</td>';
+        $html .= '<td width="30%" style="font-size:10px;font-family:poppins;">'.e($purchase['cash_pur_phone']).'</td>';
         $html .= '</tr>';
         $html .= '<tr>';
         $html .= '<td style="font-size:10px;font-weight:bold;font-family:poppins;color:#17365D">Remarks </td>';
-        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.$purchase['Sales_Remarks'].'</td>';
+        $html .= '<td width="80%" style="font-size:10px;font-family:poppins;">'.e($purchase['Sales_Remarks']).'</td>';
         $html .= '</tr>';
         $html .= '</table>';
         
@@ -801,8 +713,8 @@ class Purchase2Controller extends Controller
 
             $html .= '<tr style="' . $bg_color . '">';
             $html .= '<td style="width:6%;border-right:1px dashed #000;border-left:1px dashed #000; text-align:center">' . $count . '</td>';
-            $html .= '<td style="width:26%;border-right:1px dashed #000">' . $items['item_name'] . '</td>';
-            $html .= '<td style="width:20%;border-right:1px dashed #000; font-size:9px;">' . $items['remarks'] . '</td>';
+            $html .= '<td style="width:26%;border-right:1px dashed #000">' . e($items['item_name']) . '</td>';
+            $html .= '<td style="width:20%;border-right:1px dashed #000; font-size:9px;">' . e($items['remarks']) . '</td>';
             $html .= '<td style="width:10%;border-right:1px dashed #000; text-align:center">' . $items['Sales_qty2'] . '</td>';
             $total_quantity += $items['Sales_qty2'];
             $html .= '<td style="width:11%;border-right:1px dashed #000; text-align:center">' . $items['sales_price'] . '</td>';
@@ -812,7 +724,7 @@ class Purchase2Controller extends Controller
             // Calculate the total weight and amount
             $total_weight += $items['Sales_qty2'] * $items['weight_pc'];
             $amount = (($items['Sales_qty2'] * $items['sales_price']) + (($items['Sales_qty2'] * $items['sales_price']) * ($items['discount'] / 100))) * $items['length'];
-            $html .= '<td style="width:13%;border-right:1px dashed #000; text-align:center">' . $amount . '</td>';
+            $html .= '<td style="width:13%;border-right:1px dashed #000; text-align:center">' . round($amount, 2) . '</td>';
             $total_amount += $amount;
 
             $html .= '</tr>';
@@ -838,11 +750,11 @@ class Purchase2Controller extends Controller
         // // Column 2
         $pdf->SetTextColor(0, 0, 0);
         $pdf->SetXY(50, $currentY);
-        $pdf->Cell(42, 5,  $total_weight, 1, 'R');
+        $pdf->Cell(42, 5,  round($total_weight, 2), 1, 0, 'R');
         $pdf->SetXY(50, $currentY+6.8);
         $pdf->SetFont('helvetica','', 10);
 
-        $pdf->Cell(42, 5, $total_quantity, 1,'R');
+        $pdf->Cell(42, 5, $total_quantity, 1, 0, 'R');
 
         $roundedTotal= round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']);
         $num_to_words=$pdf->convertCurrencyToWords($roundedTotal);
@@ -872,17 +784,17 @@ class Purchase2Controller extends Controller
         $pdf->SetTextColor(0, 0, 0);
 
         $pdf->SetXY(165, $currentY);
-        $pdf->Cell(35, 5, $total_amount, 1, 'R');
+        $pdf->Cell(35, 5, number_format($total_amount, 2), 1, 0, 'R');
         $pdf->SetXY(165, $currentY+6.8);
-        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['LaborCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+13.7);
-        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['ConvanceCharges'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+20.5);
-        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 'R');
+        $pdf->Cell(35, 5, $purchase['Bill_discount'], 1, 0, 'R');
         $pdf->SetXY(165, $currentY+27.3);
         $net_amount=number_format(round($total_amount+$purchase['LaborCharges']+$purchase['ConvanceCharges']-$purchase['Bill_discount']));
         $pdf->SetFont('helvetica','B', 12);
-        $pdf->Cell(35, 5,  $net_amount, 1, 'R');
+        $pdf->Cell(35, 5,  $net_amount, 1, 0, 'R');
         
         $pdf->SetFont('helvetica','BIU', 14);
         $pdf->SetTextColor(23, 54, 93);
