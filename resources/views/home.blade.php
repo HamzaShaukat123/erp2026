@@ -546,10 +546,12 @@
 										{!! $card('WTItemByQtyTable', 'Water HR Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
 										{!! $card('CRCItemByWeightTable', 'CRC Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
 										{!! $card('CRCItemByQtyTable', 'CRC Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
-										{!! $card('ECOItemByWeightTable', 'Eco 201 Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
-										{!! $card('ECOItemByQtyTable', 'Eco 201 Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
+										{!! $card('HRSItemByWeightTable', 'HRS Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
+										{!! $card('HRSItemByQtyTable', 'HRS Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
 										{!! $card('COSMOItemByWeightTable', 'Cosmo 304 Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
 										{!! $card('COSMOItemByQtyTable', 'Cosmo 304 Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
+										{!! $card('ECOItemByWeightTable', 'Eco 201 Item Of The Month By Weight', ['Item Name', 'Tonnage']) !!}
+										{!! $card('ECOItemByQtyTable', 'Eco 201 Item Of The Month By Qty', ['Item Name', 'Quantity']) !!}
 									</div>
 								</div>
 
@@ -1461,8 +1463,8 @@
 		function loadItemOfMonth() {
 			var ids = {
 				HRItemByWeightTable: 2, HRItemByQtyTable: 2, WTItemByWeightTable: 2, WTItemByQtyTable: 2,
-				CRCItemByWeightTable: 2, CRCItemByQtyTable: 2, ECOItemByWeightTable: 2, ECOItemByQtyTable: 2,
-				COSMOItemByWeightTable: 2, COSMOItemByQtyTable: 2
+				CRCItemByWeightTable: 2, CRCItemByQtyTable: 2, HRSItemByWeightTable: 2, HRSItemByQtyTable: 2,
+				COSMOItemByWeightTable: 2, COSMOItemByQtyTable: 2, ECOItemByWeightTable: 2, ECOItemByQtyTable: 2
 			};
 			showLoading(ids);
 
@@ -1479,10 +1481,12 @@
 					renderTwoCol('WTItemByQtyTable', result.wtbyqty, 'item_name', 'qty', false);
 					renderTwoCol('CRCItemByWeightTable', result.crcbyweight, 'item_name', 'weight', false);
 					renderTwoCol('CRCItemByQtyTable', result.crcbyqty, 'item_name', 'qty', false);
-					renderTwoCol('ECOItemByWeightTable', result.ecobyweight, 'item_name', 'weight', false);
-					renderTwoCol('ECOItemByQtyTable', result.ecobyqty, 'item_name', 'qty', false);
+					renderTwoCol('HRSItemByWeightTable', result.ecobyweight, 'item_name', 'weight', false);
+					renderTwoCol('HRSItemByQtyTable', result.ecobyqty, 'item_name', 'qty', false);
 					renderTwoCol('COSMOItemByWeightTable', result.cosmobyweight, 'item_name', 'weight', false);
 					renderTwoCol('COSMOItemByQtyTable', result.cosmobyqty, 'item_name', 'qty', false);
+					renderTwoCol('ECOItemByWeightTable', result.ecobyweight, 'item_name', 'weight', false);
+					renderTwoCol('ECOItemByQtyTable', result.ecobyqty, 'item_name', 'qty', false);
 				},
 				error: function () {
 					showError(ids, 'Error loading Item Of The Month data');
