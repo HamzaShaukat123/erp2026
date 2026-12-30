@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Services\myPDF;
 use App\Models\AC;
-use NumberFormatter;
 use App\Models\jv1_att;
 use App\Models\jvsingel;
 use App\Models\pdc;
@@ -21,11 +20,13 @@ class JV1Controller extends Controller
 {
     use SaveImage;
 
+    private const FILE_RULE = 'file|mimes:pdf,png,jpg,jpeg,zip|max:10240';
+
     public function index()
     {
         $jv1 = jvsingel::where('jvsingel.status', 1)
                 ->leftjoin('ac as d_ac', 'd_ac.ac_code', '=', 'jvsingel.ac_dr_sid')
-                ->join('ac as c_ac', 'c_ac.ac_code', '=', 'jvsingel.ac_cr_sid')
+                ->leftjoin('ac as c_ac', 'c_ac.ac_code', '=', 'jvsingel.ac_cr_sid')
                 ->select('jvsingel.*', 
                 'd_ac.ac_name as debit_account', 
                 'c_ac.ac_name as credit_account')
@@ -52,7 +53,7 @@ class JV1Controller extends Controller
             ->select('jvsingel.*', 
             'd_ac.ac_name as debit_account', 
             'c_ac.ac_name as credit_account')
-        ->first();
+        ->firstOrFail();
 
         $acc = AC::where('status', 1)->orderBy('ac_name', 'asc')->get();
 
@@ -70,226 +71,127 @@ class JV1Controller extends Controller
     
     public function store(Request $request)
     {
-        // $validator = Validator::make($request->all(), [
-        //     'ac_dr_sid' => 'required',
-        //     'ac_cr_sid' => 'required',
-        // ]);
-        
-        // if ($validator->fails()) {
-        //     return response()->json(['errors' => $validator->errors()], 422);
-        // }
-    
-        // $jv1 = new jvsingel();
-        // $jv1->created_by = session('user_id');
-    
-        // if ($request->has('ac_dr_sid') && $request->ac_dr_sid) {
-        //     $jv1->ac_dr_sid = $request->ac_dr_sid;
-        // }
-        // if ($request->has('ac_cr_sid') && $request->ac_cr_sid) {
-        //     $jv1->ac_cr_sid = $request->ac_cr_sid;
-        // }
-        // if ($request->has('amount') && ($request->amount || $request->amount == 0)) {
-        //     $jv1->amount = $request->amount;
-        // }
-        // if ($request->has('date') && $request->date) {
-        //     $jv1->date = $request->date;
-        // }
-        // if ($request->has('remarks') && ($request->remarks || empty($request->remarks))) {
-        //     $jv1->remarks = $request->remarks;
-        // }
-        // $jv1->save();
-    
-        // // Fetch the latest jv1 entry for reference
-        // $latest_jv1 = jvsingel::latest()->first();
-    
-        // if ($request->hasFile('att')) {
-        //     $files = $request->file('att');
-        //     foreach ($files as $file) {
-        //         $jv1_att = new jv1_att();
-        //         $jv1_att->jv1_id = $latest_jv1['auto_lager'];
-        //         $extension = $file->getClientOriginalExtension();
-        //         $jv1_att->att_path = $this->jv1Doc($file, $extension);
-        //         $jv1_att->save();
-        //     }
-        // }
-     
+        $induced = $request->isInduced == 1;
+        $dr = $induced ? 'ac_dr_sid_hidden' : 'ac_dr_sid';
+        $cr = $induced ? 'ac_cr_sid_hidden' : 'ac_cr_sid';
 
-        if ($request->has('isInduced') && $request->isInduced == 1) {
-            // Fetch the latest JV1 record
-            $latest_jv1 = jvsingel::latest()->first();
-        
-            // Find PDC using pdc_id from the request
-            $pur_2_id = Pdc::where('pdc_id', $request->pdc_id)->first();
-            
-            if ($pur_2_id && $latest_jv1) {
-                // Update the PDC table with voch_id and voch_prefix
-                Pdc::where('pdc_id', $request->pdc_id)->update([
-                    'voch_id' => $latest_jv1->auto_lager,
-                    'voch_prefix' => $latest_jv1->prefix,
+        $request->validate([
+            $dr => 'required',
+            $cr => 'required',
+            'amount' => 'required|numeric|min:0.01',
+            'date' => 'required|date',
+            'att.*' => self::FILE_RULE,
+        ]);
+
+        DB::transaction(function () use ($request, $induced, $dr, $cr) {
+            if ($induced) {
+                $pdc = pdc::where('pdc_id', $request->pdc_id)
+                    ->whereNull('voch_id')
+                    ->lockForUpdate()
+                    ->first();
+
+                abort_if(!$pdc, 422, 'PDC nahi mila ya pehle se use ho chuka hai.');
+            }
+
+            $jv1 = new jvsingel();
+            $jv1->created_by  = session('user_id');
+            $jv1->ac_dr_sid   = $request->input($dr);
+            $jv1->ac_cr_sid   = $request->input($cr);
+            $jv1->amount      = $request->amount;
+            $jv1->date        = $request->date;
+            $jv1->remarks     = $request->remarks;
+            $jv1->jv2_id_sale = $request->jv2_id_sale;
+            $jv1->jv2_id_pur  = $request->jv2_id_pur;
+            $jv1->save();
+            $jv1->refresh(); // prefix DB se load ho
+
+            if ($induced) {
+                pdc::where('pdc_id', $request->pdc_id)->update([
+                    'voch_id' => $jv1->auto_lager,
+                    'voch_prefix' => $jv1->prefix,
                 ]);
             }
-        
-            // Validate input for induced transactions
-            $validator = Validator::make($request->all(), [
-                'ac_dr_sid_hidden' => 'required',
-                'ac_cr_sid_hidden' => 'required',
-            ]);
-        
-            if ($validator->fails()) {
-                return response()->json(['errors' => $validator->errors()], 422);
-            }
-        
-            // Create new jvsingel record
-            $jv1 = new jvsingel();
-            $jv1->created_by = session('user_id');
-            $jv1->ac_dr_sid = $request->ac_dr_sid_hidden;
-            $jv1->ac_cr_sid = $request->ac_cr_sid_hidden;
-            $jv1->amount = $request->amount ?? 0;
-            $jv1->date = $request->date ?? null;
-            $jv1->remarks = $request->remarks ?? null;
-            $jv1->jv2_id_sale = $request->jv2_id_sale ?? null;
-            $jv1->jv2_id_pur = $request->jv2_id_pur ?? null;
-            $jv1->save();
-        } else 
-        {
-            // Validate input for normal transactions
-            $validator = Validator::make($request->all(), [
-                'ac_dr_sid' => 'required',
-                'ac_cr_sid' => 'required',
-            ]);
-        
-            if ($validator->fails()) {
-                return response()->json(['errors' => $validator->errors()], 422);
-            }
-        
-            // Create new jvsingel record
-            $jv1 = new jvsingel();
-            $jv1->created_by = session('user_id');
-            $jv1->ac_dr_sid = $request->ac_dr_sid;
-            $jv1->ac_cr_sid = $request->ac_cr_sid;
-            $jv1->amount = $request->amount ?? 0;
-            $jv1->date = $request->date ?? null;
-            $jv1->remarks = $request->remarks ?? null;
-            $jv1->jv2_id_sale = $request->jv2_id_sale ?? null;
-            $jv1->jv2_id_pur = $request->jv2_id_pur ?? null;
-            $jv1->save();
-        }
-        
-        // Fetch the latest jv1 entry for reference
-        $latest_jv1 = jvsingel::latest()->first();
-        
-        if ($request->hasFile('att')) {
-            foreach ($request->file('att') as $file) {
-                $jv1_att = new jv1_att();
-                $jv1_att->jv1_id = $latest_jv1->auto_lager;
-                $jv1_att->att_path = $this->jv1Doc($file, $file->getClientOriginalExtension());
-                $jv1_att->save();
-            }
-        }
-        
-        // Redirect if no induced flag is set
+
+            $this->saveAttachments($request->file('att', []), $jv1->auto_lager);
+        });
+
         return redirect()->route('all-jv1');
-
-        
-
     }
-    
+
     public function update(Request $request)
     {
-
-        $validator = Validator::make($request->all(), [
+        $request->validate([
+            'update_auto_lager' => 'required',
             'update_ac_dr_sid' => 'required',
             'update_ac_cr_sid' => 'required',
+            'update_amount' => 'required|numeric|min:0.01',
+            'update_date' => 'required|date',
+            'update_att.*' => self::FILE_RULE,
         ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-        $jv1 = jvsingel::where('auto_lager', $request->update_auto_lager)->get()->first();
+        $jv1 = jvsingel::where('auto_lager', $request->update_auto_lager)->firstOrFail();
 
-        if ($request->has('update_ac_dr_sid') && $request->update_ac_dr_sid) {
-            $jv1->ac_dr_sid=$request->update_ac_dr_sid;
-        }
-        if ($request->has('update_ac_cr_sid') && $request->update_ac_cr_sid) {
-            $jv1->ac_cr_sid=$request->update_ac_cr_sid;
-        }
-        if ($request->has('update_amount') && $request->update_amount OR $request->update_amount==0 ) {
-            $jv1->amount=$request->update_amount;
-        }
-        if ($request->has('update_date') && $request->update_date) {
-            $jv1->date=$request->update_date;
-        }
-        if ($request->has('update_remarks') && $request->update_remarks OR empty($request->update_remarks))  {
-            $jv1->remarks=$request->update_remarks;
-        }
-        if ($request->has('update_jv2_id_sale') && $request->update_jv2_id_sale OR empty($request->update_jv2_id_sale))  {
-            $jv1->jv2_id_sale=$request->update_jv2_id_sale;
-        }
-        
-        if ($request->has('update_jv2_id_pur') && $request->update_jv2_id_pur OR empty($request->update_jv2_id_pur))  {
-            $jv1->jv2_id_pur=$request->update_jv2_id_pur;
-        }
-        
-        
-    
-        jvsingel::where('auto_lager', $request->update_auto_lager)->update([
-            'ac_dr_sid'=>$jv1->ac_dr_sid,
-            'ac_cr_sid'=>$jv1->ac_cr_sid,
-            'amount'=>$jv1->amount,
-            'date'=>$jv1->date,
-            'remarks'=>$jv1->remarks,
-            'jv2_id_sale'=>$jv1->jv2_id_sale,
-            'jv2_id_pur'=>$jv1->jv2_id_pur,
-            'updated_by' => session('user_id'),
-        ]);
+        DB::transaction(function () use ($request, $jv1) {
+            jvsingel::where('auto_lager', $jv1->auto_lager)->update([
+                'ac_dr_sid'   => $request->update_ac_dr_sid,
+                'ac_cr_sid'   => $request->update_ac_cr_sid,
+                'amount'      => $request->update_amount,
+                'date'        => $request->update_date,
+                'remarks'     => $request->update_remarks,
+                'jv2_id_sale' => $request->update_jv2_id_sale,
+                'jv2_id_pur'  => $request->update_jv2_id_pur,
+                'updated_by'  => session('user_id'),
+            ]);
 
-        if($request->hasFile('update_att')){
-            
-            // jv1_att::where('jv1_id', $request->update_auto_lager)->delete();
-            $files = $request->file('update_att');
-            foreach ($files as $file)
-            {
-                $jv1_att = new jv1_att();
-                $jv1_att->jv1_id =  $request->update_auto_lager;
-                $extension = $file->getClientOriginalExtension();
-                $jv1_att->att_path = $this->jv1Doc($file,$extension);
-                $jv1_att->save();
-            }
-        }
+            $this->saveAttachments($request->file('update_att', []), $jv1->auto_lager);
+        });
 
-        // return redirect()->route('all-jv1');
-
-        // After updating the JV1 record and handling attachments
         return redirect()->route('show-jv1', ['id' => $jv1->auto_lager]);
-
     }
 
     public function addAtt(Request $request)
     {
-        $jv1_id=$request->att_id;
+        $request->validate([
+            'att_id' => 'required',
+            'addAtt' => 'required|array',
+            'addAtt.*' => self::FILE_RULE,
+        ]);
 
-        if($request->hasFile('addAtt')){
-            $files = $request->file('addAtt');
-            foreach ($files as $file)
-            {
-                $jv1_att = new jv1_att();
-                $jv1_att->created_by = session('user_id');                
-                $jv1_att->jv1_id = $jv1_id;
-                $extension = $file->getClientOriginalExtension();
-                $jv1_att->att_path = $this->jv1Doc($file,$extension);
-                $jv1_att->save();
-            }
-        }
+        $jv1 = jvsingel::where('auto_lager', $request->att_id)->firstOrFail();
+        $this->saveAttachments($request->file('addAtt'), $jv1->auto_lager);
+
         return redirect()->route('all-jv1');
+    }
 
+    private function saveAttachments(array $files, $jv1Id)
+    {
+        foreach ($files as $file) {
+            $att = new jv1_att();
+            $att->created_by = session('user_id');
+            $att->jv1_id = $jv1Id;
+            $att->att_path = $this->jv1Doc($file, $file->extension());
+            $att->save();
+        }
     }
 
     public function destroy(Request $request)
     {
-        $jv1 = jvsingel::where('auto_lager', $request->delete_auto_lager)->update([
-            'status' => '0',
-            'updated_by' => session('user_id'),
-        ]);
+        abort_unless(session('user_role') == 1, 403);
+
+        DB::transaction(function () use ($request) {
+            $jv1 = jvsingel::where('auto_lager', $request->delete_auto_lager)->firstOrFail();
+
+            // PDC ko dobara list mein laane ke liye release karein
+            pdc::where('voch_id', $jv1->auto_lager)
+                ->where('voch_prefix', $jv1->prefix)
+                ->update(['voch_id' => null, 'voch_prefix' => null]);
+
+            jvsingel::where('auto_lager', $jv1->auto_lager)->update([
+                'status' => '0',
+                'updated_by' => session('user_id'),
+            ]);
+        });
+
         return redirect()->route('all-jv1');
     }
 
@@ -301,49 +203,48 @@ class JV1Controller extends Controller
 
     public function getJVDetails(Request $request)
     {
-        $jv1_details = jvsingel::where('auto_lager', $request->id)->get()->first();
+        $jv1_details = jvsingel::where('auto_lager', $request->id)->firstOrFail();
         return $jv1_details;
     }
 
     public function view($id)
     {
-        $doc=jv1_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (file_exists($filePath)) {
-            return Response::file($filePath);
-        } 
+        return Response::file($this->attachmentPath($id));
     }
 
     public function downloadAtt($id)
     {
-        $doc=jv1_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
-        if (file_exists($filePath)) {
-            return Response::download($filePath);
-        } 
+        return Response::download($this->attachmentPath($id));
+    }
+
+    private function attachmentPath($id)
+    {
+        $doc = jv1_att::where('att_id', $id)->firstOrFail();
+        $filePath = public_path($doc->att_path);
+        abort_unless(File::exists($filePath), 404, 'File not found.');
+
+        return $filePath;
     }
 
     public function deleteAtt($id)
     {
-        $doc=jv1_att::where('att_id', $id)->select('att_path')->first();
-        $filePath = public_path($doc['att_path']);
+        $doc = jv1_att::where('att_id', $id)->firstOrFail();
+        $filePath = public_path($doc->att_path);
 
         if (File::exists($filePath)) {
             File::delete($filePath);
-            $jv1_att = jv1_att::where('att_id', $id)->delete();
-            return response()->json(['message' => 'File deleted successfully.']);
-        } else {
-            return response()->json(['message' => 'File not found.'], 404);
         }
+        jv1_att::where('att_id', $id)->delete();
+
+        return response()->json(['message' => 'File deleted successfully.']);
     }
-    
 
     public function getpdc()
     {
         $unclosed_inv = pdc::where('pdc.status', 1)
         ->whereNull('pdc.voch_id')
         ->leftjoin('ac as d_ac', 'd_ac.ac_code', '=', 'pdc.ac_dr_sid')
-        ->join('ac as c_ac', 'c_ac.ac_code', '=', 'pdc.ac_cr_sid')
+        ->leftjoin('ac as c_ac', 'c_ac.ac_code', '=', 'pdc.ac_cr_sid')
         ->select('pdc.*', 
         'd_ac.ac_name as debit_account', 
         'c_ac.ac_name as credit_account')
@@ -360,7 +261,7 @@ class JV1Controller extends Controller
             \Log::info("Fetching PDC data for ID: " . $id); // Debugging log
     
             // Check if data exists
-            $pdc = Pdc::where('pdc_id', $id)->first();
+            $pdc = pdc::where('pdc_id', $id)->whereNull('voch_id')->first();
     
             if (!$pdc) {
                 \Log::warning("No PDC record found for ID: " . $id);
@@ -389,9 +290,9 @@ class JV1Controller extends Controller
         ->select('jvsingel.*', 
         'd_ac.ac_name as debit_account', 
         'c_ac.ac_name as credit_account')
-        ->first();
+        ->firstOrFail();
 
-        $pdf = new MyPDF();
+        $pdf = new myPDF();
 
         // Set document information
         $pdf->SetCreator(PDF_CREATOR);
@@ -433,7 +334,7 @@ class JV1Controller extends Controller
        
         $html .= '<tr>';
         $html .= '<td width="10%" style="font-size:12px;font-weight:bold;color:#17365D;font-family:poppins">Remarks:</td>';
-        $html .= '<td width="78%" style="color:black;font-weight:normal;">'.$jv1['remarks'].'</td>';
+        $html .= '<td width="78%" style="color:black;font-weight:normal;">'.e($jv1['remarks']).'</td>';
         $html .= '</tr>';
         $html .= '</table>';
 
@@ -457,9 +358,9 @@ class JV1Controller extends Controller
 
         $html .= '<table cellspacing="0" cellpadding="5">';
         $html .= '<tr>';
-        $html .= '<td style="width:40%;">'.$jv1['debit_account'].'</td>';
-        $html .= '<td style="width:40%;">'.$jv1['credit_account'].'</td>';
-        $html .= '<td style="width:20%;">' . number_format($jv1['amount'], 0) . '</td>';
+        $html .= '<td style="width:40%;">'.e($jv1['debit_account']).'</td>';
+        $html .= '<td style="width:40%;">'.e($jv1['credit_account']).'</td>';
+        $html .= '<td style="width:20%;">' . number_format($jv1['amount'], 2) . '</td>';
 
         $html .= '</tr>';
         

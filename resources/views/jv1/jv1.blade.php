@@ -5,6 +5,13 @@
 			<div class="inner-wrapper cust-pad">
 				@include('layouts.leftmenu')
 				<section role="main" class="content-body">
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            @foreach ($errors->all() as $error)
+                                <div>{{ $error }}</div>
+                            @endforeach
+                        </div>
+                    @endif
                     <div class="row">
                         <div class="col">
                             <section class="card">
@@ -29,7 +36,7 @@
                                                 <option value="0">by Vouch#</option>
                                                 <option value="1">by Date</option>
                                                 <option value="2">by Account Debit</option>
-                                                <option value="3">by Account Credti</option>
+                                                <option value="3">by Account Credit</option>
                                                 <option value="4">by Remarks</option>
                                                 <option value="5">by Amount</option>
                                                 <option value="6">by JV2-IDs</option>
@@ -56,15 +63,11 @@
                                                 @foreach ($jv1 as $key => $row)
                                                     <tr>
                                                         <td>{{$row->auto_lager}}</td>
-                                                        <td>{{ \Carbon\Carbon::parse($row->date)->format('d-m-y') }}</td>
+                                                        <td data-order="{{ $row->date }}">{{ \Carbon\Carbon::parse($row->date)->format('d-m-y') }}</td>
                                                         <td>{{$row->debit_account}}</td>
                                                         <td>{{$row->credit_account}}</td>
                                                         <td >{{$row->remarks}}</td>
-                                                        @if (strpos($row->amount, '.') !== false && substr($row->amount, strpos($row->amount, '.') + 1) > '0')
-                                                            <td><strong style="font-size:15px">{{ number_format($row->amount, 0, '.', ',') }}</strong></td>
-                                                        @else
-                                                            <td><strong style="font-size:15px">{{ number_format($row->amount, 0, '.', ',') }}</strong></td>
-                                                        @endif
+                                                        <td><strong style="font-size:15px">{{ number_format($row->amount, 2, '.', ',') }}</strong></td>
 
                                                         <td>
                                                             {{ $row->jv2_id_sale ? 'JV2-' . $row->jv2_id_sale : '' }}
@@ -158,11 +161,11 @@
 
                             <div class="col-lg-6 mb-2">
                                 <label>Attachments</label>
-                                <input type="file" class="form-control" name="update_att[]" multiple accept=".zip, appliation/zip, application/pdf, image/png, image/jpeg">
+                                <input type="file" class="form-control" name="update_att[]" multiple accept=".zip, application/zip, application/pdf, image/png, image/jpeg">
                             </div>  
                             <div class="col-lg-12 mb-2">
                                 <label>Remarks</label>
-                                <textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Remarks" id="update_remarks" name="update_remarks"> </textarea>
+                                <textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Remarks" id="update_remarks" name="update_remarks"></textarea>
                             </div>
 
                             
@@ -285,11 +288,11 @@
 
                             <div class="col-lg-6 mb-2">
                                 <label>Attachments</label>
-                                <input type="file" class="form-control" name="att[]" multiple accept=".zip, appliation/zip, application/pdf, image/png, image/jpeg">
+                                <input type="file" class="form-control" name="att[]" multiple accept=".zip, application/zip, application/pdf, image/png, image/jpeg">
                             </div>  
                             <div class="col-lg-12 mb-2">
                                 <label>Remarks</label>
-                                <textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Remarks" name="remarks"> </textarea>       
+                                <textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Remarks" name="remarks"></textarea>       
                             </div>
                             
                                 <div class="col-lg-6 mb-2">
@@ -378,7 +381,7 @@
                     <footer class="card-footer">
                         <div class="row">
                             <div class="col-md-12 text-end">
-                                <button type="sumit" class="btn btn-danger">Upload</button>
+                                <button type="submit" class="btn btn-danger">Upload</button>
                                 <button class="btn btn-default modal-dismiss">Cancel</button>
                             </div>
                         </div>
@@ -428,18 +431,18 @@
 
         
         @include('../layouts.footerlinks')
-	</body>
-</html>
 <script>
     $(document).ready(function(){
         var table = $('#cust-datatable-default').DataTable();
 
         $('#columnSelect').on('change', function () {
             // Clear the previous search
+            $('#columnSearch').val('');
             table.search('').columns().search('').draw(); // Reset global and column-specific filters
         });
         $('#columnSearch').on('keyup change', function () {
             var columnIndex = $('#columnSelect').val(); // Get selected column index
+            if (columnIndex === null) return;
             table.column(columnIndex).search(this.value).draw(); // Apply search and redraw
         });
     });
@@ -463,6 +466,16 @@
     });
 
 
+    // New Voucher: PDC ka purana data aur locks saaf karein
+    $('button[href="#addModal"]').on('click', function () {
+        const form = $('#addModal form');
+        form[0].reset();
+        $('#isInduced').val(0);
+        $('#pdc_id, #pdc_prefix, #ac_dr_sid_hidden, #ac_cr_sid_hidden').val('');
+        form.find('select').prop('disabled', false).val('').trigger('change');
+        form.find('[name="amount"], [name="remarks"]').prop('readonly', false);
+    });
+
     function setId(id){
         $('#deleteID').val(id);
     }
@@ -484,17 +497,20 @@
             data: {id:id},
             success: function(result){
                 $.each(result, function(k,v){
-                    var html="<tr>";
-                    html+= "<td>"+v['att_path']+"</td>"
-                    html+= "<td class='text-center'><a class='mb-1 mt-1 mr-2 me-1 text-danger' href='/vouchers/download/"+v['att_id']+"'><i class='fas fa-download'></i></a></td>"
-                    html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/vouchers/view/"+v['att_id']+"' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>"
-                    // html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='#' onclick='deleteFile("+v['att_id']+")'><i class='fas fa-trash'></i></a></td>"
-                    html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-success' href='#' onclick='inducedItems("+v['pdc_id']+")'><i class='fas fa-check'></i></a></td>";
+                    const attId = encodeURIComponent(v['att_id']);
+                    const row = $('<tr>');
+                    row.append($('<td>').text(v['att_path']));
+                    row.append("<td class='text-center'><a class='mb-1 mt-1 me-1 text-danger' href='/vouchers/download/" + attId + "'><i class='fas fa-download'></i></a></td>");
+                    row.append("<td class='text-center'><a class='mb-1 mt-1 me-1 text-primary' href='/vouchers/view/" + attId + "' target='_blank'><i class='fas fa-eye text-primary'></i></a></td>");
 
-                    html+="</tr>";
-                    $('#jv1_attachements').append(html);
+                    const del = $("<a class='mb-1 mt-1 me-1 text-danger' href='#'><i class='fas fa-trash'></i></a>");
+                    del.on('click', function (e) {
+                        e.preventDefault();
+                        deleteFile(v['att_id']);
+                    });
+                    row.append($("<td class='text-center'>").append(del));
+                    $('#jv1_attachements').append(row);
                 });
-                $('#download_id').val(result[0]['ac_code']);
             },
             error: function(){
                 alert("error");
@@ -502,7 +518,18 @@
         });
     }
 
+    // Voucher se juda JV2 "unadjusted" list mein na ho to option add karein
+    function setJv2(selector, value){
+        const select = $(selector);
+        select.find('option[data-temp]').remove();
+        if (value && !select.find('option').filter(function () { return this.value == value; }).length) {
+            select.append($('<option>').val(value).text('JV2-' + value).attr('data-temp', 1));
+        }
+        select.val(value).trigger('change');
+    }
+
     function getJVSDetails(id){
+        $('#ignore_sale_jv2, #ignore_pur_jv2').prop('checked', false).trigger('change');
         $.ajax({
             type: "GET",
             url: "/vouchers/detail",
@@ -515,8 +542,8 @@
                 $('#update_amount').val(result['amount']);
                 $('#update_date').val(result['date']);
                 $('#update_remarks').val(result['remarks']);
-                $('#update_jv2_id_sale').val(result['jv2_id_sale']).trigger('change');
-                $('#update_jv2_id_pur').val(result['jv2_id_pur']).trigger('change');
+                setJv2('#update_jv2_id_sale', result['jv2_id_sale']);
+                setJv2('#update_jv2_id_pur', result['jv2_id_pur']);
             },
             error: function(){
                 alert("error");
@@ -535,22 +562,25 @@
             url: "/vouchers/getpdc/",
             success: function(result) {
                 $.each(result, function(k,v){
-                    var html="<tr>";
-                    html+= "<td>"+v['pdc_id']+"</td>"
-                    html += "<td>" + moment(v['date']).format('DD-MM-YY') + "</td>";
-                    html+= "<td>"+v['debit_account']+"</td>"
-                    html+= "<td>"+v['credit_account']+"</td>"
-                    html += "<td>" + moment(v['chqdate']).format('DD-MM-YY') + "</td>";
-                    html+= "<td>"+v['instrumentnumber']+"</td>"
-                    html += "<td>" + v['remarks'] + " " + v['bankname'] + "</td>";
-                    html+= "<td>"+v['amount']+"</td>"
-                    html+= "<td class='text-center'><a class='mb-1 mt-1 me-1 text-success' href='#' onclick='inducedItems("+v['pdc_id']+", "+v['auto_lager']+", \""+v['prefix']+"\")'><i class='fas fa-check'></i></a></td>"
-                    html+="</tr>";
-                    $('#unclosed_pdc_list').append(html);
-                });
+                    const row = $('<tr>');
+                    const cell = value => row.append($('<td>').text(value ?? ''));
+                    cell(v['pdc_id']);
+                    cell(moment(v['date']).format('DD-MM-YY'));
+                    cell(v['debit_account']);
+                    cell(v['credit_account']);
+                    cell(moment(v['chqdate']).format('DD-MM-YY'));
+                    cell(v['instrumentnumber']);
+                    cell([v['remarks'], v['bankname']].filter(Boolean).join(' '));
+                    cell(v['amount']);
 
-                // Update induced flag
-                $("#isInduced").val(1);
+                    const pick = $("<a class='mb-1 mt-1 me-1 text-success' href='#'><i class='fas fa-check'></i></a>");
+                    pick.on('click', function (e) {
+                        e.preventDefault();
+                        inducedItems(v['pdc_id'], v['auto_lager'], v['prefix']);
+                    });
+                    row.append($("<td class='text-center'>").append(pick));
+                    $('#unclosed_pdc_list').append(row);
+                });
             },
             error: function(){
                 alert("error");
@@ -613,7 +643,7 @@
         fetch('/vouchers/deleteAttachment/' + fileId, {
             method: 'DELETE',
             headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
                 'Content-Type': 'application/json'
             }
         })
@@ -636,3 +666,5 @@
 
  
 </script>
+	</body>
+</html>
