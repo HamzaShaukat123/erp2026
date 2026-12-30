@@ -16,7 +16,7 @@ class DashboardItemOfTheMonthTabController extends Controller
             'hr' => 7,
             'wt' => 8,
             'crc' => 1,
-            'hrs' => 5,
+            'hrs' => 2,
             'cosmo' => 6,
             'eco' => 5
         ];
