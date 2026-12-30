@@ -16,8 +16,9 @@ class DashboardItemOfTheMonthTabController extends Controller
             'hr' => 7,
             'wt' => 8,
             'crc' => 1,
-            'eco' => 5,
-            'cosmo' => 6
+            'hrs' => 5,
+            'cosmo' => 6,
+            'eco' => 5
         ];
 
         $data = [];
