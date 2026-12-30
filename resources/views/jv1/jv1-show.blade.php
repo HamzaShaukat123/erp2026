@@ -4,6 +4,13 @@
 			<div class="inner-wrapper">
 				<section role="main" class="content-body" style="margin:0px;padding:75px 10px !important">
 					@include('../layouts.pageheader')
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            @foreach ($errors->all() as $error)
+                                <div>{{ $error }}</div>
+                            @endforeach
+                        </div>
+                    @endif
                     <section class="card">
 						<div class="card-body">
 							<div class="invoice">
@@ -26,7 +33,7 @@
 										<div class="col-md-7">
 											<div class="bill-to">
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Date: &nbsp </span>
+													<span style="color:#17365D">Date: &nbsp;</span>
 													<span style="font-weight:400;color:black" class="value"> {{\Carbon\Carbon::parse($jv1->date)->format('d-m-y')}}</span>
 												</h4>
 											</div>
@@ -34,8 +41,8 @@
 										<div class="col-md-5">
 											<div class="bill-data">
 												<h4 class="mb-0 h6 mb-1 text-dark font-weight-semibold">
-													<span style="color:#17365D">Remarks: &nbsp</span>
-													<span style="font-weight:400;color:black" class="value"> {{$jv1->remarks}}</span>
+													<span style="color:#17365D">Remarks: &nbsp;</span>
+													<span style="font-weight:400;color:black;white-space:pre-line" class="value">{{ trim($jv1->remarks) }}</span>
 												</h4>
 											</div>
 										</div>
@@ -54,19 +61,19 @@
 										<tr>
 											<td class="font-weight-semibold text-dark text-center">{{$jv1->debit_account}}</td>
 											<td class="font-weight-semibold text-dark text-center">{{$jv1->credit_account}}</td>
-											<td class="font-weight-semibold text-dark text-center">{{number_format($jv1->amount)}}</td>
+											<td class="font-weight-semibold text-dark text-center">{{ number_format($jv1->amount, 2) }}</td>
 										</tr>
 									</tbody>
 								</table>
 								
 								<div class="row mt-3">
 									<div class="col-12 col-md-4 ms-auto text-end">
-										<a onclick="window.location='{{ route('all-jv1') }}'" class="btn btn-primary">
+										<a href="{{ route('all-jv1') }}" class="btn btn-primary">
 											<i class="fas fa-arrow-left"></i> Back
 										</a>
 
 										<button type="button"
-											class="btn btn-warning modal-with-zoom-anim ws-normal modal-with-form"
+											class="btn btn-warning modal-with-form"
 											onclick="getJVSDetails({{ $jv1->auto_lager }})"
 											href="#updateModal"
 											title="Edit JV1">
@@ -84,7 +91,6 @@
 
 					</section>
 				</section>
-			</div>
 			</div>
 		</section>
 
@@ -126,16 +132,16 @@
                             </div>
                             <div class="col-lg-6 mb-2">
                                 <label>Amount<span style="color: red;"><strong>*</strong></span></label>
-                                <input type="number" class="form-control" placeholder="Amount" id="update_amount" value="0" step="any" name="update_amount" required>
+                                <input type="number" class="form-control" placeholder="Amount" id="update_amount" value="0" step="any" min="0.01" name="update_amount" required>
                             </div>
 
                             <div class="col-lg-6 mb-2">
                                 <label>Attachments</label>
-                                <input type="file" class="form-control" name="update_att[]" multiple accept=".zip, appliation/zip, application/pdf, image/png, image/jpeg">
+                                <input type="file" class="form-control" name="update_att[]" multiple accept=".zip, application/zip, application/pdf, image/png, image/jpeg">
                             </div>  
                             <div class="col-lg-12 mb-2">
                                 <label>Remarks</label>
-                                <textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Remarks" id="update_remarks" name="update_remarks"> </textarea>
+                                <textarea rows="4" cols="50" class="form-control cust-textarea" placeholder="Remarks" id="update_remarks" name="update_remarks"></textarea>
                             </div>
 
                             
@@ -178,16 +184,29 @@
 
 
         @include('../layouts.footerlinks')
-	</body>
-
-
 	<script>
-		
-		var netAmount = @json($jv1->amount);
-		var words = convertCurrencyToWords(netAmount);
-		document.getElementById('numberInWords').innerHTML = words;
+		$('#ignore_sale_jv2').on('change', function () {
+			if (this.checked) $('#update_jv2_id_sale').val(null).trigger('change');
+			$('#update_jv2_id_sale').prop('disabled', this.checked);
+		});
+
+		$('#ignore_pur_jv2').on('change', function () {
+			if (this.checked) $('#update_jv2_id_pur').val(null).trigger('change');
+			$('#update_jv2_id_pur').prop('disabled', this.checked);
+		});
+
+		// Voucher se juda JV2 "unadjusted" list mein na ho to option add karein
+		function setJv2(selector, value){
+			const select = $(selector);
+			select.find('option[data-temp]').remove();
+			if (value && !select.find('option').filter(function () { return this.value == value; }).length) {
+				select.append($('<option>').val(value).text('JV2-' + value).attr('data-temp', 1));
+			}
+			select.val(value).trigger('change');
+		}
 
 		function getJVSDetails(id){
+			$('#ignore_sale_jv2, #ignore_pur_jv2').prop('checked', false).trigger('change');
 			$.ajax({
 				type: "GET",
 				url: "/vouchers/detail",
@@ -200,16 +219,14 @@
 					$('#update_amount').val(result['amount']);
 					$('#update_date').val(result['date']);
 					$('#update_remarks').val(result['remarks']);
-					$('#update_jv2_id_sale').val(result['jv2_id_sale']).trigger('change');
-					$('#update_jv2_id_pur').val(result['jv2_id_pur']).trigger('change');
+					setJv2('#update_jv2_id_sale', result['jv2_id_sale']);
+					setJv2('#update_jv2_id_pur', result['jv2_id_pur']);
 				},
 				error: function(){
 					alert("error");
 				}
 			});
 		}
-
 	</script>
-	
-	
+	</body>
 </html>
