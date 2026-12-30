@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class jvsingel extends Model
 {
     use HasFactory;
+
     protected $table = "jvsingel";
+    protected $primaryKey = 'auto_lager';
+
     protected $fillable = [
     ];
 }
