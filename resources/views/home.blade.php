@@ -1481,8 +1481,8 @@
 					renderTwoCol('WTItemByQtyTable', result.wtbyqty, 'item_name', 'qty', false);
 					renderTwoCol('CRCItemByWeightTable', result.crcbyweight, 'item_name', 'weight', false);
 					renderTwoCol('CRCItemByQtyTable', result.crcbyqty, 'item_name', 'qty', false);
-					renderTwoCol('HRSItemByWeightTable', result.ecobyweight, 'item_name', 'weight', false);
-					renderTwoCol('HRSItemByQtyTable', result.ecobyqty, 'item_name', 'qty', false);
+					renderTwoCol('HRSItemByWeightTable', result.hrsbyweight, 'item_name', 'weight', false);
+					renderTwoCol('HRSItemByQtyTable', result.hrsbyqty, 'item_name', 'qty', false);
 					renderTwoCol('COSMOItemByWeightTable', result.cosmobyweight, 'item_name', 'weight', false);
 					renderTwoCol('COSMOItemByQtyTable', result.cosmobyqty, 'item_name', 'qty', false);
 					renderTwoCol('ECOItemByWeightTable', result.ecobyweight, 'item_name', 'weight', false);
