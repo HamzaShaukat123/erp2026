@@ -67,7 +67,7 @@
                                                         <td>{{$row->debit_account}}</td>
                                                         <td>{{$row->credit_account}}</td>
                                                         <td >{{$row->remarks}}</td>
-                                                        <td><strong style="font-size:15px">{{ number_format($row->amount, 2, '.', ',') }}</strong></td>
+                                                        <td><strong style="font-size:15px">{{ number_format($row->amount, 0, '.', ',') }}</strong></td>
 
                                                         <td>
                                                             {{ $row->jv2_id_sale ? 'JV2-' . $row->jv2_id_sale : '' }}
